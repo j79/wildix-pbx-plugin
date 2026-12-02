@@ -7,7 +7,7 @@ Toutes les évolutions notables du plugin sont consignées ici, la plus récente
 - Les révisions sans route ajoutée sont notées dans la section « Révisions sans publication », sans changement de version ; leurs écarts sont intégrés à la version suivante.
 - Le détail complet de chaque révision figure dans le rapport des écarts du dossier [`reports/`](reports/).
 
-## [0.3.2] — 2026-11-20 (en attente de fusion)
+## [0.3.2] — 2026-11-20
 
 Révision de la référence API du 2026-11-20, comparée à celle du 2026-11-10. Rapport : [`reports/rapport-ecarts-20261120.md`](reports/rapport-ecarts-20261120.md).
 

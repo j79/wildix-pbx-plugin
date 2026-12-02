@@ -1,0 +1,52 @@
+name: Release de la dernière version
+
+# À chaque fusion sur main, publie la release vX.Y.Z si la version du plugin
+# n'a pas encore la sienne. Le texte reprend l'entrée correspondante de CHANGELOG.md.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Lire la version du plugin
+        id: v
+        run: |
+          V=$(python3 -c "import json;print(json.load(open('plugins/wildix-pbx/.claude-plugin/plugin.json'))['version'])")
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+
+      - name: Vérifier si la release existe déjà
+        id: exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "v${{ steps.v.outputs.version }}" >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Extraire l'entrée du changelog
+        if: steps.exists.outputs.skip == 'false'
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          U="https://github.com/${{ github.repository }}/blob/main"
+          awk -v v="$V" '$0 ~ "^## \\[" v "\\]" {f=1; next} /^## /{f=0} f' CHANGELOG.md \
+            | sed "s#(reports/#($U/reports/#g" > notes.md
+          [ -s notes.md ] || echo "Voir le journal des modifications." > notes.md
+          printf '\nJournal complet : %s/CHANGELOG.md\n' "$U" >> notes.md
+
+      - name: Publier la release
+        if: steps.exists.outputs.skip == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          V="${{ steps.v.outputs.version }}"
+          gh release create "v$V" --target "${{ github.sha }}" --title "wildix-pbx $V" --notes-file notes.md --latest
