@@ -12,11 +12,15 @@ _OpenAPI: Classound Service — version —_
 
 #### `POST` `/v1/a2s/sms`
 
+Sends one SMS from a number of the caller's company. Authorization: a Company API Key with the scope `classound:SendSmsFromApplication`, or an OpenID:User token.
+
 - operationId: `SendSmsFromApplication`
+- **Scopes**: `classound:SendSmsFromApplication`
 - **Request body** (`application/json` — `SendSmsFromApplicationRequestContent`) **(required)**
   - `from` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
   - `to` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
   - `message` — string **(required)**
+  - `extension` — string — The PBX user extension the message is sent as. Required with a Company API Key and always used as the sender; a user extension set on the key in WMS is not used. With an OpenID:User token the token's extension is the sender: leave this out or send the same value; another value is refused. _(pattern=^[0-9]{1,32}$)_
 - **Response 200** (`SendSmsFromApplicationResponseContent`)
   - `type` — string _(default=RESULT)_
   - `success` — boolean
@@ -30,14 +34,18 @@ _OpenAPI: Classound Service — version —_
     - `message` — string
     - `pbx` — string
     - `extension` — string
-- Errors: `400`, `403`, `404`, `408`, `503`
+- Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
 #### `POST` `/v1/a2s/whatsapp/template`
 
+Sends one approved WhatsApp template to up to 5000 recipients, each with its own parameters. Authorization: a Company API Key with the scope `classound:SendWhatsAppTemplateBroadcast`, or an OpenID:User token.
+
 - operationId: `SendWhatsAppTemplateBroadcast`
+- **Scopes**: `classound:SendWhatsAppTemplateBroadcast`
 - **Request body** (`application/json` — `SendWhatsAppTemplateBroadcastRequestContent`) **(required)**
   - `from` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
   - `campaignName` — string — Optional human-readable campaign label; the server generates the batchId
+  - `extension` — string — The PBX user extension the messages are sent as. Required with a Company API Key and always used as the sender; a user extension set on the key in WMS is not used. With an OpenID:User token the token's extension is the sender: leave this out or send the same value; another value is refused. _(pattern=^[0-9]{1,32}$)_
   - `template` — BroadcastTemplate **(required)**
     - `name` — string **(required)**
   - `recipients` — array **(required)** — Per-recipient targets; each may carry its own template body parameters. Max 5000 per call; the server may enforce a lower per-environment cap. _(minItems=1; maxItems=5000)_
@@ -58,7 +66,10 @@ _OpenAPI: Classound Service — version —_
 
 #### `GET` `/v1/a2s/whatsapp/templates`
 
+Lists the approved WhatsApp templates of a company number. Authorization: a Company API Key with the scope `classound:ListWhatsAppTemplatesA2S`, or an OpenID:User token.
+
 - operationId: `ListWhatsAppTemplatesA2S`
+- **Scopes**: `classound:ListWhatsAppTemplatesA2S`
 - **Parameters**
   - `did` (query) — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
 - **Response 200** (`ListWhatsAppTemplatesA2SResponseContent`)
@@ -1706,6 +1717,7 @@ _One suggested reply under an RCS message._
 - `from` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
 - `to` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
 - `message` — string **(required)**
+- `extension` — string — The PBX user extension the message is sent as. Required with a Company API Key and always used as the sender; a user extension set on the key in WMS is not used. With an OpenID:User token the token's extension is the sender: leave this out or send the same value; another value is refused. _(pattern=^[0-9]{1,32}$)_
 
 **`SendSmsFromApplicationResponseContent`**
 
@@ -1922,6 +1934,7 @@ _One suggested reply under an RCS message._
 
 - `from` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
 - `campaignName` — string — Optional human-readable campaign label; the server generates the batchId
+- `extension` — string — The PBX user extension the messages are sent as. Required with a Company API Key and always used as the sender; a user extension set on the key in WMS is not used. With an OpenID:User token the token's extension is the sender: leave this out or send the same value; another value is refused. _(pattern=^[0-9]{1,32}$)_
 - `template` — BroadcastTemplate **(required)**
   - `name` — string **(required)**
 - `recipients` — array **(required)** — Per-recipient targets; each may carry its own template body parameters. Max 5000 per call; the server may enforce a lower per-environment cap. _(minItems=1; maxItems=5000)_

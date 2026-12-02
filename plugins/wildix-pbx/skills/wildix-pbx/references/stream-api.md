@@ -589,6 +589,7 @@ Retrieves information and annotations for ongoing chat.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `chat.annotate`)_
     - `start` — string **(required)**
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -745,6 +746,7 @@ Retrieves information for ongoing conference.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `conference.annotate`)_
     - `start` — string **(required)**
     - `subject` — string **(required)**
     - `participants` — array **(required)**
@@ -808,6 +810,7 @@ Retrieves information and annotations for ongoing conference.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `conference.annotate`)_
     - `start` — string **(required)**
     - `subject` — string **(required)**
     - `participants` — array **(required)**
@@ -900,6 +903,7 @@ Retrieves information and transcription for ongoing conference.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `conference.annotate`)_
     - `start` — string **(required)**
     - `subject` — string **(required)**
     - `participants` — array **(required)**
@@ -1004,7 +1008,7 @@ Retrieves ongoing conversations. Once the conversation ends the item would be di
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `event` — object **(required)**
-      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
       - `start` — string **(required)**
       - `flows` — array **(required)**
         - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -1114,6 +1118,7 @@ Retrieves ongoing conversations. Once the conversation ends the item would be di
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
+      - `eventTrigger` — string _(enum: `conference.annotate`)_
       - `start` — string **(required)**
       - `subject` — string **(required)**
       - `participants` — array **(required)**
@@ -1164,6 +1169,7 @@ Retrieves ongoing conversations. Once the conversation ends the item would be di
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
+      - `eventTrigger` — string _(enum: `chat.annotate`)_
       - `start` — string **(required)**
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
       - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -2128,6 +2134,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
               - _array of_ `ServiceCallAgentData`
                 - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+            - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+            - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+            - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+            - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
       - **`serviceCallUpdate`**
         - `serviceCallUpdate` — ServiceCallUpdateConsumeEvent **(required)**
           - `id` — string **(required)** — The unique identifier of the service.
@@ -2151,6 +2161,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
               - _array of_ `ServiceCallAgentData`
                 - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+            - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+            - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+            - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+            - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
       - **`serviceCallEnd`**
         - `serviceCallEnd` — ServiceCallEndConsumeEvent **(required)**
           - `id` — string **(required)** — The unique identifier of the service.
@@ -2174,6 +2188,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
               - _array of_ `ServiceCallAgentData`
                 - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+            - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+            - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+            - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+            - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
       - **`serviceAgentJoin`**
         - `serviceAgentJoin` — ServiceAgentJoinConsumeEvent **(required)**
           - `id` — string **(required)** — The unique identifier of the service.
@@ -2181,8 +2199,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `time` — number **(required)**
           - `company` — string **(required)** _(minLen=3; maxLen=30)_
           - `type` — object **(required)**
-          - `data` — ServiceAgentConsumeEventData **(required)**
-            - `id` — string **(required)**
+          - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+            - `id` — string **(required)** — The agent's id: the user as a member of this service.
+            - `name` — string — The user's display name.
+            - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
             - `penalty` — string
             - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
             - `paused` — boolean
@@ -2190,10 +2210,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `reason` — string
             - `message` — string
             - `lastQueueCallEnd` — number
-            - `userExtension` — string
             - `userLicense` — string
             - `department` — string
-            - `name` — string
             - `aclGroup` — string
       - **`serviceAgentUpdate`**
         - `serviceAgentUpdate` — ServiceAgentUpdateConsumeEvent **(required)**
@@ -2202,8 +2220,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `time` — number **(required)**
           - `company` — string **(required)** _(minLen=3; maxLen=30)_
           - `type` — object **(required)**
-          - `data` — ServiceAgentConsumeEventData **(required)**
-            - `id` — string **(required)**
+          - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+            - `id` — string **(required)** — The agent's id: the user as a member of this service.
+            - `name` — string — The user's display name.
+            - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
             - `penalty` — string
             - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
             - `paused` — boolean
@@ -2211,10 +2231,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `reason` — string
             - `message` — string
             - `lastQueueCallEnd` — number
-            - `userExtension` — string
             - `userLicense` — string
             - `department` — string
-            - `name` — string
             - `aclGroup` — string
       - **`serviceAgentLeave`**
         - `serviceAgentLeave` — ServiceAgentLeaveConsumeEvent **(required)**
@@ -2223,8 +2241,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `time` — number **(required)**
           - `company` — string **(required)** _(minLen=3; maxLen=30)_
           - `type` — object **(required)**
-          - `data` — ServiceAgentConsumeEventData **(required)**
-            - `id` — string **(required)**
+          - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+            - `id` — string **(required)** — The agent's id: the user as a member of this service.
+            - `name` — string — The user's display name.
+            - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
             - `penalty` — string
             - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
             - `paused` — boolean
@@ -2232,10 +2252,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `reason` — string
             - `message` — string
             - `lastQueueCallEnd` — number
-            - `userExtension` — string
             - `userLicense` — string
             - `department` — string
-            - `name` — string
             - `aclGroup` — string
       - **`usageStt`**
         - `usageStt` — TranscriptionUsageEvent **(required)**
@@ -2414,7 +2432,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `event` — object **(required)**
-    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
     - `start` — string **(required)**
     - `flows` — array **(required)**
       - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -2917,6 +2935,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `chat.annotate`)_
     - `start` — string **(required)**
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -3463,6 +3482,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `conference.annotate`)_
     - `start` — string **(required)**
     - `subject` — string **(required)**
     - `participants` — array **(required)**
@@ -3973,7 +3993,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `event` — object **(required)**
-      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
       - `start` — string **(required)**
       - `flows` — array **(required)**
         - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -4213,7 +4233,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `event` — object **(required)**
-      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
       - `start` — string **(required)**
       - `flows` — array **(required)**
         - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -4332,7 +4352,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `event` — object **(required)**
-      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
       - `start` — string **(required)**
       - `flows` — array **(required)**
         - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -4451,7 +4471,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `event` — object **(required)**
-      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
       - `start` — string **(required)**
       - `flows` — array **(required)**
         - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -4570,7 +4590,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `event` — object **(required)**
-      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+      - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
       - `start` — string **(required)**
       - `flows` — array **(required)**
         - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -5576,6 +5596,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
+      - `eventTrigger` — string _(enum: `conference.annotate`)_
       - `start` — string **(required)**
       - `subject` — string **(required)**
       - `participants` — array **(required)**
@@ -6218,6 +6239,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `phone` — string **(required)**
         - `name` — string
       - `event` — object **(required)**
+      - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+      - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+      - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+      - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
   - `WebhookChatLiveProgressEvent` — WebhookChatLiveProgressEvent
     - `id` — string **(required)**
     - `pbx` — string
@@ -6231,6 +6256,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
+      - `eventTrigger` — string _(enum: `chat.annotate`)_
       - `start` — string **(required)**
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
       - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -7138,7 +7164,9 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
     - `agents` — array — List of agents assigned to the service
       - _array of_ `ServiceAgent`
-        - `id` — string **(required)**
+        - `id` — string **(required)** — The agent's id: the user as a member of this service.
+        - `name` — string — The user's display name.
+        - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
         - `penalty` — string
         - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
         - `paused` — boolean
@@ -7146,10 +7174,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `reason` — string
         - `message` — string
         - `lastQueueCallEnd` — number
-        - `userExtension` — string
         - `userLicense` — string
         - `department` — string
-        - `name` — string
         - `aclGroup` — string
         - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
     - `calls` — array — List of calls in the service
@@ -7246,7 +7272,9 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `type` — object **(required)**
     - `agents` — array **(required)** — List of agent objects for which status was recorded.
       - _array of_ `ServiceAgent`
-        - `id` — string **(required)**
+        - `id` — string **(required)** — The agent's id: the user as a member of this service.
+        - `name` — string — The user's display name.
+        - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
         - `penalty` — string
         - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
         - `paused` — boolean
@@ -7254,10 +7282,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `reason` — string
         - `message` — string
         - `lastQueueCallEnd` — number
-        - `userExtension` — string
         - `userLicense` — string
         - `department` — string
-        - `name` — string
         - `aclGroup` — string
         - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
   - `ServiceStatsSnapshotEvent` — ServiceStatsSnapshotEvent — Snapshot of the service stats state, produced after service call and agent events, at most once per 5 seconds per service. Carries only the periods changed since the previous snapshot (15-minute and hourly), with absolute values, and the open occupancy interval of every known agent. Hourly periods are sent at most once per minute. At every 15-minute UTC bucket boundary a service that was active within the last 24 hours also gets a snapshot, so subscribers can move their lookback windows on; it repeats the period that just closed with all its agents.
@@ -7486,6 +7512,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `phone` — string **(required)**
       - `name` — string
     - `event` — object **(required)**
+    - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+    - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+    - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+    - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
   - `ServiceCallAnalyticsRecordEvent` — ServiceCallAnalyticsRecordEvent — Finalized record representation of a service call lifecycle, containing the full ordered sequence of lifecycle actions from queue entry to end.
     - `id` — string **(required)** — The unique identifier of the service.
     - `pbx` — string **(required)** — The PBX identifier of the service.
@@ -7507,7 +7537,9 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `type` — object **(required)**
     - `agents` — array — Agents assigned to the service at record finalization time.
       - _array of_ `ServiceAgent`
-        - `id` — string **(required)**
+        - `id` — string **(required)** — The agent's id: the user as a member of this service.
+        - `name` — string — The user's display name.
+        - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
         - `penalty` — string
         - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
         - `paused` — boolean
@@ -7515,10 +7547,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `reason` — string
         - `message` — string
         - `lastQueueCallEnd` — number
-        - `userExtension` — string
         - `userLicense` — string
         - `department` — string
-        - `name` — string
         - `aclGroup` — string
         - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
     - `actions` — array **(required)** — Ordered list of lifecycle actions for the service call.
@@ -7530,6 +7560,10 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - _array of_ `string`
         - `time` — number **(required)** — Time when the action was emitted (epoch ms).
         - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
+    - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+    - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+    - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+    - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
   - `CallEventType` — string _(enum: `CallAnalyticsLiveProgressEvent`, `CallAnalyticsLiveCompleteEvent`, `CallAnalyticsLiveInterruptedEvent`, `CallAnalyticsLiveAnnotationEvent`, `CallAnalyticsLiveTranscriptionEvent`, `CallAnalyticsRecordEvent`, `CallAnalyticsAnnotationsRecordEvent`, `CallAnalyticsTranscriptionRecordEvent`, `CallAnalyticsCostRecordEvent`)_
   - `ConferenceEventType` — string _(enum: `ConferenceAnalyticsLiveProgressEvent`, `ConferenceAnalyticsLiveCompleteEvent`, `ConferenceAnalyticsLiveInterruptedEvent`, `ConferenceAnalyticsLiveAnnotationEvent`, `ConferenceAnalyticsLiveTranscriptionEvent`, `ConferenceAnalyticsLiveJoinEvent`, `ConferenceAnalyticsLiveLeaveEvent`, `ConferenceAnalyticsRecordEvent`, `ConferenceAnalyticsAnnotationsRecordEvent`, `ConferenceAnalyticsTranscriptionRecordEvent`)_
   - `ChatEventType` — string _(enum: `ChatAnalyticsLiveCompleteEvent`, `ChatAnalyticsLiveInterruptedEvent`, `ChatAnalyticsLiveProgressEvent`, `ChatAnalyticsLiveAnnotationEvent`, `ChatAnalyticsLiveTranscriptionEvent`, `ChatAnalyticsManagerMissedEvent`, `ChatAnalyticsRecordEvent`, `ChatAnalyticsAnnotationsRecordEvent`, `ChatAnalyticsTranscriptionRecordEvent`)_
@@ -7721,7 +7755,7 @@ Retrieves live snapshot plus statistics for the requested lookback window. Perio
 
 ### Schemas appendix — Stream API
 
-<details><summary>436 component schemas</summary>
+<details><summary>438 component schemas</summary>
 
 **`ActionElement`**
 
@@ -7865,7 +7899,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
   - _oneOf_ — exactly one of:
     - **`link`**
       - `link` — ButtonLinkHandler **(required)**
-        - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+        - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
     - **`reply`**
       - `reply` — ButtonReplyHandler **(required)**
         - `text` — string _(minLen=1; maxLen=128)_
@@ -7880,7 +7914,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - _oneOf_ — exactly one of:
   - **`link`**
     - `link` — ButtonLinkHandler **(required)**
-      - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+      - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
   - **`reply`**
     - `reply` — ButtonReplyHandler **(required)**
       - `text` — string _(minLen=1; maxLen=128)_
@@ -7890,7 +7924,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 **`ButtonLinkHandler`**
 
-- `url` — string **(required)** _(minLen=3; maxLen=2048)_
+- `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`ButtonReplyHandler`**
 
@@ -8091,7 +8125,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `licenses` — array **(required)**
   - _array of_ `License`
 - `event` — object **(required)**
-- `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+- `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
 - `start` — string **(required)**
 - `flows` — array **(required)**
   - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -8348,7 +8382,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 **`CallAnalyticsLiveProgressEventTrigger`**
 
-- string _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+- string _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
 
 **`CallAnalyticsLiveTranscriptionEvent`**
 
@@ -10287,6 +10321,7 @@ _Set when classound refused a reply because the person's messaging window is clo
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — object **(required)**
+- `eventTrigger` — string _(enum: `chat.annotate`)_
 - `start` — string **(required)**
 - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -10380,6 +10415,10 @@ _Set when classound refused a reply because the person's messaging window is clo
       - `type` — string **(required)** _(enum: `chatbot`, `voicebot`, `user`, `system`, `copilot`)_
       - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
       - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
+
+**`ChatAnalyticsLiveProgressEventTrigger`**
+
+- string _(enum: `chat.annotate`)_
 
 **`ChatAnalyticsLiveTranscriptionEvent`**
 
@@ -11866,6 +11905,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — object **(required)**
+- `eventTrigger` — string _(enum: `conference.annotate`)_
 - `start` — string **(required)**
 - `subject` — string **(required)**
 - `participants` — array **(required)**
@@ -11909,6 +11949,10 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
 - `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
   - _array of_ `string`
+
+**`ConferenceAnalyticsLiveProgressEventTrigger`**
+
+- string _(enum: `conference.annotate`)_
 
 **`ConferenceAnalyticsLiveTranscriptionEvent`**
 
@@ -13117,6 +13161,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _(nesting depth limit — see `ServiceCustomer` in the Schemas appendix)_
         - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
           - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+        - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+        - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+        - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+        - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
   - **`serviceCallUpdate`**
     - `serviceCallUpdate` — ServiceCallUpdateConsumeEvent **(required)**
       - `id` — string **(required)** — The unique identifier of the service.
@@ -13138,6 +13186,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _(nesting depth limit — see `ServiceCustomer` in the Schemas appendix)_
         - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
           - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+        - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+        - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+        - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+        - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
   - **`serviceCallEnd`**
     - `serviceCallEnd` — ServiceCallEndConsumeEvent **(required)**
       - `id` — string **(required)** — The unique identifier of the service.
@@ -13159,6 +13211,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _(nesting depth limit — see `ServiceCustomer` in the Schemas appendix)_
         - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
           - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+        - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+        - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+        - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+        - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
   - **`serviceAgentJoin`**
     - `serviceAgentJoin` — ServiceAgentJoinConsumeEvent **(required)**
       - `id` — string **(required)** — The unique identifier of the service.
@@ -13166,8 +13222,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `type` — object **(required)**
-      - `data` — ServiceAgentConsumeEventData **(required)**
-        - `id` — string **(required)**
+      - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+        - `id` — string **(required)** — The agent's id: the user as a member of this service.
+        - `name` — string — The user's display name.
+        - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
         - `penalty` — string
         - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
         - `paused` — boolean
@@ -13175,10 +13233,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `reason` — string
         - `message` — string
         - `lastQueueCallEnd` — number
-        - `userExtension` — string
         - `userLicense` — string
         - `department` — string
-        - `name` — string
         - `aclGroup` — string
   - **`serviceAgentUpdate`**
     - `serviceAgentUpdate` — ServiceAgentUpdateConsumeEvent **(required)**
@@ -13187,8 +13243,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `type` — object **(required)**
-      - `data` — ServiceAgentConsumeEventData **(required)**
-        - `id` — string **(required)**
+      - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+        - `id` — string **(required)** — The agent's id: the user as a member of this service.
+        - `name` — string — The user's display name.
+        - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
         - `penalty` — string
         - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
         - `paused` — boolean
@@ -13196,10 +13254,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `reason` — string
         - `message` — string
         - `lastQueueCallEnd` — number
-        - `userExtension` — string
         - `userLicense` — string
         - `department` — string
-        - `name` — string
         - `aclGroup` — string
   - **`serviceAgentLeave`**
     - `serviceAgentLeave` — ServiceAgentLeaveConsumeEvent **(required)**
@@ -13208,8 +13264,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `type` — object **(required)**
-      - `data` — ServiceAgentConsumeEventData **(required)**
-        - `id` — string **(required)**
+      - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+        - `id` — string **(required)** — The agent's id: the user as a member of this service.
+        - `name` — string — The user's display name.
+        - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
         - `penalty` — string
         - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
         - `paused` — boolean
@@ -13217,10 +13275,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `reason` — string
         - `message` — string
         - `lastQueueCallEnd` — number
-        - `userExtension` — string
         - `userLicense` — string
         - `department` — string
-        - `name` — string
         - `aclGroup` — string
   - **`usageStt`**
     - `usageStt` — TranscriptionUsageEvent **(required)**
@@ -13677,7 +13733,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `company` — string **(required)** _(minLen=3; maxLen=30)_
         - `type` — object **(required)**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-        - `data` — ServiceAgentConsumeEventData **(required)**
+        - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
           - _(nesting depth limit — see `ServiceAgentConsumeEventData` in the Schemas appendix)_
     - **`serviceAgentUpdate`**
       - `serviceAgentUpdate` — ServiceAgentUpdateConsumeEvent **(required)**
@@ -13687,7 +13743,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `company` — string **(required)** _(minLen=3; maxLen=30)_
         - `type` — object **(required)**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-        - `data` — ServiceAgentConsumeEventData **(required)**
+        - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
           - _(nesting depth limit — see `ServiceAgentConsumeEventData` in the Schemas appendix)_
     - **`serviceAgentLeave`**
       - `serviceAgentLeave` — ServiceAgentLeaveConsumeEvent **(required)**
@@ -13697,7 +13753,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `company` — string **(required)** _(minLen=3; maxLen=30)_
         - `type` — object **(required)**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-        - `data` — ServiceAgentConsumeEventData **(required)**
+        - `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
           - _(nesting depth limit — see `ServiceAgentConsumeEventData` in the Schemas appendix)_
     - **`usageStt`**
       - `usageStt` — TranscriptionUsageEvent **(required)**
@@ -13872,7 +13928,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `event` — object **(required)**
-  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
   - `start` — string **(required)**
   - `flows` — array **(required)**
     - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -14196,6 +14252,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
+  - `eventTrigger` — string _(enum: `chat.annotate`)_
   - `start` — string **(required)**
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -14494,6 +14551,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
+  - `eventTrigger` — string _(enum: `conference.annotate`)_
   - `start` — string **(required)**
   - `subject` — string **(required)**
   - `participants` — array **(required)**
@@ -14933,7 +14991,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `event` — object **(required)**
-    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
     - `start` — string **(required)**
     - `flows` — array **(required)**
       - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -15061,7 +15119,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `event` — object **(required)**
-    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
     - `start` — string **(required)**
     - `flows` — array **(required)**
       - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -15083,7 +15141,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `event` — object **(required)**
-    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
     - `start` — string **(required)**
     - `flows` — array **(required)**
       - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -15105,7 +15163,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `event` — object **(required)**
-    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
     - `start` — string **(required)**
     - `flows` — array **(required)**
       - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -15127,7 +15185,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `event` — object **(required)**
-    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
     - `start` — string **(required)**
     - `flows` — array **(required)**
       - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -15548,6 +15606,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `conference.annotate`)_
     - `start` — string **(required)**
     - `subject` — string **(required)**
     - `participants` — array **(required)**
@@ -15968,6 +16027,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `phone` — string **(required)**
       - `name` — string
     - `event` — object **(required)**
+    - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+    - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+    - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+    - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 - `WebhookChatLiveProgressEvent` — WebhookChatLiveProgressEvent
   - `id` — string **(required)**
   - `pbx` — string
@@ -15981,6 +16044,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `chat.annotate`)_
     - `start` — string **(required)**
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -16479,7 +16543,9 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
   - `agents` — array — List of agents assigned to the service
     - _array of_ `ServiceAgent`
-      - `id` — string **(required)**
+      - `id` — string **(required)** — The agent's id: the user as a member of this service.
+      - `name` — string — The user's display name.
+      - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
       - `penalty` — string
       - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
       - `paused` — boolean
@@ -16487,10 +16553,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `reason` — string
       - `message` — string
       - `lastQueueCallEnd` — number
-      - `userExtension` — string
       - `userLicense` — string
       - `department` — string
-      - `name` — string
       - `aclGroup` — string
       - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
   - `calls` — array — List of calls in the service
@@ -16555,7 +16619,9 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `type` — object **(required)**
   - `agents` — array **(required)** — List of agent objects for which status was recorded.
     - _array of_ `ServiceAgent`
-      - `id` — string **(required)**
+      - `id` — string **(required)** — The agent's id: the user as a member of this service.
+      - `name` — string — The user's display name.
+      - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
       - `penalty` — string
       - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
       - `paused` — boolean
@@ -16563,10 +16629,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `reason` — string
       - `message` — string
       - `lastQueueCallEnd` — number
-      - `userExtension` — string
       - `userLicense` — string
       - `department` — string
-      - `name` — string
       - `aclGroup` — string
       - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
 - `ServiceStatsSnapshotEvent` — ServiceStatsSnapshotEvent — Snapshot of the service stats state, produced after service call and agent events, at most once per 5 seconds per service. Carries only the periods changed since the previous snapshot (15-minute and hourly), with absolute values, and the open occupancy interval of every known agent. Hourly periods are sent at most once per minute. At every 15-minute UTC bucket boundary a service that was active within the last 24 hours also gets a snapshot, so subscribers can move their lookback windows on; it repeats the period that just closed with all its agents.
@@ -16733,6 +16797,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `phone` — string **(required)**
     - `name` — string
   - `event` — object **(required)**
+  - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+  - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+  - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+  - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 - `ServiceCallAnalyticsRecordEvent` — ServiceCallAnalyticsRecordEvent — Finalized record representation of a service call lifecycle, containing the full ordered sequence of lifecycle actions from queue entry to end.
   - `id` — string **(required)** — The unique identifier of the service.
   - `pbx` — string **(required)** — The PBX identifier of the service.
@@ -16754,7 +16822,9 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `type` — object **(required)**
   - `agents` — array — Agents assigned to the service at record finalization time.
     - _array of_ `ServiceAgent`
-      - `id` — string **(required)**
+      - `id` — string **(required)** — The agent's id: the user as a member of this service.
+      - `name` — string — The user's display name.
+      - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
       - `penalty` — string
       - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
       - `paused` — boolean
@@ -16762,10 +16832,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `reason` — string
       - `message` — string
       - `lastQueueCallEnd` — number
-      - `userExtension` — string
       - `userLicense` — string
       - `department` — string
-      - `name` — string
       - `aclGroup` — string
       - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
   - `actions` — array **(required)** — Ordered list of lifecycle actions for the service call.
@@ -16777,6 +16845,10 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _array of_ `string`
       - `time` — number **(required)** — Time when the action was emitted (epoch ms).
       - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
+  - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+  - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+  - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+  - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 - `CallEventType` — string _(enum: `CallAnalyticsLiveProgressEvent`, `CallAnalyticsLiveCompleteEvent`, `CallAnalyticsLiveInterruptedEvent`, `CallAnalyticsLiveAnnotationEvent`, `CallAnalyticsLiveTranscriptionEvent`, `CallAnalyticsRecordEvent`, `CallAnalyticsAnnotationsRecordEvent`, `CallAnalyticsTranscriptionRecordEvent`, `CallAnalyticsCostRecordEvent`)_
 - `ConferenceEventType` — string _(enum: `ConferenceAnalyticsLiveProgressEvent`, `ConferenceAnalyticsLiveCompleteEvent`, `ConferenceAnalyticsLiveInterruptedEvent`, `ConferenceAnalyticsLiveAnnotationEvent`, `ConferenceAnalyticsLiveTranscriptionEvent`, `ConferenceAnalyticsLiveJoinEvent`, `ConferenceAnalyticsLiveLeaveEvent`, `ConferenceAnalyticsRecordEvent`, `ConferenceAnalyticsAnnotationsRecordEvent`, `ConferenceAnalyticsTranscriptionRecordEvent`)_
 - `ChatEventType` — string _(enum: `ChatAnalyticsLiveCompleteEvent`, `ChatAnalyticsLiveInterruptedEvent`, `ChatAnalyticsLiveProgressEvent`, `ChatAnalyticsLiveAnnotationEvent`, `ChatAnalyticsLiveTranscriptionEvent`, `ChatAnalyticsManagerMissedEvent`, `ChatAnalyticsRecordEvent`, `ChatAnalyticsAnnotationsRecordEvent`, `ChatAnalyticsTranscriptionRecordEvent`)_
@@ -17205,6 +17277,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
+  - `eventTrigger` — string _(enum: `chat.annotate`)_
   - `start` — string **(required)**
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -17309,6 +17382,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
+  - `eventTrigger` — string _(enum: `conference.annotate`)_
   - `start` — string **(required)**
   - `subject` — string **(required)**
   - `participants` — array **(required)**
@@ -17362,6 +17436,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
+  - `eventTrigger` — string _(enum: `conference.annotate`)_
   - `start` — string **(required)**
   - `subject` — string **(required)**
   - `participants` — array **(required)**
@@ -17401,6 +17476,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
+  - `eventTrigger` — string _(enum: `conference.annotate`)_
   - `start` — string **(required)**
   - `subject` — string **(required)**
   - `participants` — array **(required)**
@@ -18222,7 +18298,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `event` — object **(required)**
-    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+    - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
     - `start` — string **(required)**
     - `flows` — array **(required)**
       - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -18235,6 +18311,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `conference.annotate`)_
     - `start` — string **(required)**
     - `subject` — string **(required)**
     - `participants` — array **(required)**
@@ -18255,6 +18332,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
+    - `eventTrigger` — string _(enum: `chat.annotate`)_
     - `start` — string **(required)**
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -18489,7 +18567,11 @@ _Shaped as the Messenger status event, with the same four differences from the W
 
 **`ServiceAgent`**
 
-- `id` — string **(required)**
+_Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent._
+
+- `id` — string **(required)** — The agent's id: the user as a member of this service.
+- `name` — string — The user's display name.
+- `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
 - `penalty` — string
 - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
 - `paused` — boolean
@@ -18497,16 +18579,18 @@ _Shaped as the Messenger status event, with the same four differences from the W
 - `reason` — string
 - `message` — string
 - `lastQueueCallEnd` — number
-- `userExtension` — string
 - `userLicense` — string
 - `department` — string
-- `name` — string
 - `aclGroup` — string
 - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
 
 **`ServiceAgentConsumeEventData`**
 
-- `id` — string **(required)**
+_Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent._
+
+- `id` — string **(required)** — The agent's id: the user as a member of this service.
+- `name` — string — The user's display name.
+- `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
 - `penalty` — string
 - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
 - `paused` — boolean
@@ -18514,10 +18598,8 @@ _Shaped as the Messenger status event, with the same four differences from the W
 - `reason` — string
 - `message` — string
 - `lastQueueCallEnd` — number
-- `userExtension` — string
 - `userLicense` — string
 - `department` — string
-- `name` — string
 - `aclGroup` — string
 
 **`ServiceAgentJoinConsumeEvent`**
@@ -18527,8 +18609,10 @@ _Shaped as the Messenger status event, with the same four differences from the W
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `type` — object **(required)**
-- `data` — ServiceAgentConsumeEventData **(required)**
-  - `id` — string **(required)**
+- `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+  - `id` — string **(required)** — The agent's id: the user as a member of this service.
+  - `name` — string — The user's display name.
+  - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
   - `penalty` — string
   - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
   - `paused` — boolean
@@ -18536,10 +18620,8 @@ _Shaped as the Messenger status event, with the same four differences from the W
   - `reason` — string
   - `message` — string
   - `lastQueueCallEnd` — number
-  - `userExtension` — string
   - `userLicense` — string
   - `department` — string
-  - `name` — string
   - `aclGroup` — string
 
 **`ServiceAgentLeaveConsumeEvent`**
@@ -18549,8 +18631,10 @@ _Shaped as the Messenger status event, with the same four differences from the W
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `type` — object **(required)**
-- `data` — ServiceAgentConsumeEventData **(required)**
-  - `id` — string **(required)**
+- `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+  - `id` — string **(required)** — The agent's id: the user as a member of this service.
+  - `name` — string — The user's display name.
+  - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
   - `penalty` — string
   - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
   - `paused` — boolean
@@ -18558,10 +18642,8 @@ _Shaped as the Messenger status event, with the same four differences from the W
   - `reason` — string
   - `message` — string
   - `lastQueueCallEnd` — number
-  - `userExtension` — string
   - `userLicense` — string
   - `department` — string
-  - `name` — string
   - `aclGroup` — string
 
 **`ServiceAgentOccupancySnapshot`**
@@ -18640,8 +18722,10 @@ _Absolute per-agent counters of one service stats period, as produced by the sta
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `type` — object **(required)**
-- `data` — ServiceAgentConsumeEventData **(required)**
-  - `id` — string **(required)**
+- `data` — ServiceAgentConsumeEventData **(required)** — Who a service agent is: a user as a member of one service. Shared by the agent's live state and by the reports that name an agent.
+  - `id` — string **(required)** — The agent's id: the user as a member of this service.
+  - `name` — string — The user's display name.
+  - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
   - `penalty` — string
   - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
   - `paused` — boolean
@@ -18649,10 +18733,8 @@ _Absolute per-agent counters of one service stats period, as produced by the sta
   - `reason` — string
   - `message` — string
   - `lastQueueCallEnd` — number
-  - `userExtension` — string
   - `userLicense` — string
   - `department` — string
-  - `name` — string
   - `aclGroup` — string
 
 **`ServiceAgentsStatusAnalyticsRecordEvent`**
@@ -18672,7 +18754,9 @@ _Record representation of a service agent status update._
 - `type` — object **(required)**
 - `agents` — array **(required)** — List of agent objects for which status was recorded.
   - _array of_ `ServiceAgent`
-    - `id` — string **(required)**
+    - `id` — string **(required)** — The agent's id: the user as a member of this service.
+    - `name` — string — The user's display name.
+    - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
     - `penalty` — string
     - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
     - `paused` — boolean
@@ -18680,10 +18764,8 @@ _Record representation of a service agent status update._
     - `reason` — string
     - `message` — string
     - `lastQueueCallEnd` — number
-    - `userExtension` — string
     - `userLicense` — string
     - `department` — string
-    - `name` — string
     - `aclGroup` — string
     - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
 
@@ -18715,7 +18797,9 @@ _Record representation of a service agent status update._
 - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
 - `agents` — array — List of agents assigned to the service
   - _array of_ `ServiceAgent`
-    - `id` — string **(required)**
+    - `id` — string **(required)** — The agent's id: the user as a member of this service.
+    - `name` — string — The user's display name.
+    - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
     - `penalty` — string
     - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
     - `paused` — boolean
@@ -18723,10 +18807,8 @@ _Record representation of a service agent status update._
     - `reason` — string
     - `message` — string
     - `lastQueueCallEnd` — number
-    - `userExtension` — string
     - `userLicense` — string
     - `department` — string
-    - `name` — string
     - `aclGroup` — string
     - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
 - `calls` — array — List of calls in the service
@@ -18835,6 +18917,10 @@ _Base service call structure._
   - `phone` — string **(required)**
   - `name` — string
 - `event` — object **(required)**
+- `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+- `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+- `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+- `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 
 **`ServiceCallAnalyticsLiveProgressEvent`**
 
@@ -18890,7 +18976,9 @@ _Finalized record representation of a service call lifecycle, containing the ful
 - `type` — object **(required)**
 - `agents` — array — Agents assigned to the service at record finalization time.
   - _array of_ `ServiceAgent`
-    - `id` — string **(required)**
+    - `id` — string **(required)** — The agent's id: the user as a member of this service.
+    - `name` — string — The user's display name.
+    - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
     - `penalty` — string
     - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
     - `paused` — boolean
@@ -18898,10 +18986,8 @@ _Finalized record representation of a service call lifecycle, containing the ful
     - `reason` — string
     - `message` — string
     - `lastQueueCallEnd` — number
-    - `userExtension` — string
     - `userLicense` — string
     - `department` — string
-    - `name` — string
     - `aclGroup` — string
     - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
 - `actions` — array **(required)** — Ordered list of lifecycle actions for the service call.
@@ -18913,6 +18999,10 @@ _Finalized record representation of a service call lifecycle, containing the ful
       - _array of_ `string`
     - `time` — number **(required)** — Time when the action was emitted (epoch ms).
     - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
+- `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+- `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+- `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+- `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 
 **`ServiceCallConsumeEventData`**
 
@@ -18935,6 +19025,10 @@ _Base service call structure._
     - `id` — string **(required)**
     - `sipCallId` — string **(required)**
     - `userExtension` — string **(required)**
+- `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+- `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+- `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+- `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 
 **`ServiceCallEndConsumeEvent`**
 
@@ -18961,6 +19055,10 @@ _Base service call structure._
       - `id` — string **(required)**
       - `sipCallId` — string **(required)**
       - `userExtension` — string **(required)**
+  - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+  - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+  - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+  - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 
 **`ServiceCallEventType`**
 
@@ -18991,6 +19089,10 @@ _Base service call structure._
       - `id` — string **(required)**
       - `sipCallId` — string **(required)**
       - `userExtension` — string **(required)**
+  - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+  - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+  - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+  - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 
 **`ServiceCallRecord`**
 
@@ -19029,6 +19131,10 @@ _A single lifecycle entry inside ServiceCallAnalyticsRecordEvent.actions, captur
       - `id` — string **(required)**
       - `sipCallId` — string **(required)**
       - `userExtension` — string **(required)**
+  - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+  - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+  - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+  - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 
 **`ServiceConsumeEventData`**
 
@@ -19040,7 +19146,9 @@ _A single lifecycle entry inside ServiceCallAnalyticsRecordEvent.actions, captur
 - `aclGroup` — string — ACL group identifier associated with the service.
 - `agents` — array
   - _array of_ `ServiceAgent`
-    - `id` — string **(required)**
+    - `id` — string **(required)** — The agent's id: the user as a member of this service.
+    - `name` — string — The user's display name.
+    - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
     - `penalty` — string
     - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
     - `paused` — boolean
@@ -19048,10 +19156,8 @@ _A single lifecycle entry inside ServiceCallAnalyticsRecordEvent.actions, captur
     - `reason` — string
     - `message` — string
     - `lastQueueCallEnd` — number
-    - `userExtension` — string
     - `userLicense` — string
     - `department` — string
-    - `name` — string
     - `aclGroup` — string
     - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
 - `calls` — array
@@ -19103,7 +19209,9 @@ _Basic information about a service, used in list responses._
   - `aclGroup` — string — ACL group identifier associated with the service.
   - `agents` — array
     - _array of_ `ServiceAgent`
-      - `id` — string **(required)**
+      - `id` — string **(required)** — The agent's id: the user as a member of this service.
+      - `name` — string — The user's display name.
+      - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
       - `penalty` — string
       - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
       - `paused` — boolean
@@ -19111,10 +19219,8 @@ _Basic information about a service, used in list responses._
       - `reason` — string
       - `message` — string
       - `lastQueueCallEnd` — number
-      - `userExtension` — string
       - `userLicense` — string
       - `department` — string
-      - `name` — string
       - `aclGroup` — string
       - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
   - `calls` — array
@@ -19523,7 +19629,9 @@ _Snapshot of the service stats state, produced after service call and agent even
   - `aclGroup` — string — ACL group identifier associated with the service.
   - `agents` — array
     - _array of_ `ServiceAgent`
-      - `id` — string **(required)**
+      - `id` — string **(required)** — The agent's id: the user as a member of this service.
+      - `name` — string — The user's display name.
+      - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
       - `penalty` — string
       - `type` — string _(enum: `STATIC`, `DYNAMIC`)_
       - `paused` — boolean
@@ -19531,10 +19639,8 @@ _Snapshot of the service stats state, produced after service call and agent even
       - `reason` — string
       - `message` — string
       - `lastQueueCallEnd` — number
-      - `userExtension` — string
       - `userLicense` — string
       - `department` — string
-      - `name` — string
       - `aclGroup` — string
       - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
   - `calls` — array
@@ -20518,7 +20624,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `event` — object **(required)**
-  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
   - `start` — string **(required)**
   - `flows` — array **(required)**
     - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -20598,7 +20704,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `event` — object **(required)**
-  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
   - `start` — string **(required)**
   - `flows` — array **(required)**
     - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -20678,7 +20784,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `event` — object **(required)**
-  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
   - `start` — string **(required)**
   - `flows` — array **(required)**
     - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -20758,7 +20864,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `event` — object **(required)**
-  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
   - `start` — string **(required)**
   - `flows` — array **(required)**
     - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -20838,7 +20944,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `event` — object **(required)**
-  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`)_
+  - `eventTrigger` — string **(required)** _(enum: `call.start`, `call.update`, `call.split`, `call.agents_start`, `call.agents_cancel`, `call.record_start`, `call.record_stop`, `call.record_pause`, `call.record_unpause`, `call.transcription`, `call.attachment`, `call.annotate`)_
   - `start` — string **(required)**
   - `flows` — array **(required)**
     - _array of_ `CallAnalyticsLiveProgressEventFlow`
@@ -22366,6 +22472,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
+  - `eventTrigger` — string _(enum: `chat.annotate`)_
   - `start` — string **(required)**
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `channelType` — string **(required)** _(enum: `direct`, `group`)_
@@ -23106,6 +23213,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
+  - `eventTrigger` — string _(enum: `conference.annotate`)_
   - `start` — string **(required)**
   - `subject` — string **(required)**
   - `participants` — array **(required)**
@@ -23906,6 +24014,10 @@ _An RCS delivery report, delivered to an integration's webhook_
     - `phone` — string **(required)**
     - `name` — string
   - `event` — object **(required)**
+  - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
+  - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
+  - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
+  - `endedOnHold` — boolean — True when the customer hung up while on hold. False when the visit ended another way (a transfer, the agent hanging up), even with the customer on hold then. Sent with holdTime.
 
 **`WebhookServiceCallLiveProgressEvent`**
 

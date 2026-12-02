@@ -2,13 +2,13 @@
 
 Generated for use as a reference in Claude Code / automation projects targeting the Wildix PBX and collaboration platform.
 
-Source: the live OpenAPI specifications published under `https://docs.wildix.com/codegen/api/*.openapi.json` (plus `https://docs.wildix.com/pbx-openapi.yaml` for the PBX API), fetched 2026-11-20. Previous revision: 2026-11-10.
+Source: the live OpenAPI specifications published under `https://docs.wildix.com/codegen/api/*.openapi.json` (plus `https://docs.wildix.com/pbx-openapi.yaml` for the PBX API), fetched 2026-12-02. Previous revision: 2026-11-20.
 
 Request bodies are **expanded field by field** (name, type, required flag, description, constraints) instead of only naming the OpenAPI component. Unions (`oneOf`) are expanded per variant. Deeply nested or recursive types are cut off and reproduced in each API's Schemas appendix.
 
 ## Statuts de publication
 
-- 🆕 **Nouveau service / Nouvelle route** — publié(e) depuis la révision du 2026-11-10.
+- 🆕 **Nouveau service / Nouvelle route** — publié(e) depuis la révision du 2026-11-20.
 - ⚠️ **Deprecated (non publiée)** — route présente dans une révision antérieure mais retirée de la documentation publiée : en cours de décommissionnement, pas encore supprimée. Ces routes sont regroupées en fin de section API, sous « Routes non publiées », avec leur description d'origine et leur date de retrait.
 - **Company API Key scope** — droit exigé quand la route est appelée avec une Company API Key (`Authorization: Bearer wsk-v1-…`) ; seules les routes PBX qui portent cette mention acceptent ces clés.
 
@@ -25,10 +25,10 @@ Security schemes declared by the services (Bearer unless noted):
 | `session` | Browser session cookie (`PHPSESSID`). Used by the WMS web UI. |
 | `smithy.api.httpBasicAuth` | HTTP Basic authentication |
 | `smithy.api.httpBearerAuth` | HTTP Bearer authentication |
-| `wildix.auth.apiKeys` | Wildix API Keys authentication |
+| `wildix.auth.apiKeys` | Wildix Company API Key, created by the PBX root admin in WMS and sent as `Authorization: Bearer wsk-v1-...`. How to create one and pick its scopes: [API Keys guide](https://docs.wildix.com/guides/2025/10/01/api-keys-auth-guide/). |
 | `wildix.auth.bot` | Wildix x-bees Bot authentication |
 | `wildix.auth.openIdPbx` | Wildix OpenId PBX authentication |
-| `wildix.auth.openIdUser` | Wildix OpenId User authentication |
+| `wildix.auth.openIdUser` | Wildix OpenID:User token, issued to a PBX user. How to get one: [OpenID:User token](https://docs.wildix.com/docs/authorizations/openid-user). For this API, request it with `"aud": "https://auth.wildix.com"`. |
 | `wildix.auth.pbx` | Wildix PBX CPA authentication |
 | `wildix.auth.pbxBasic` | Wildix PBX Basic authentication |
 | `wildix.auth.s2s` | Wildix s2s authentication |
@@ -36,9 +36,16 @@ Security schemes declared by the services (Bearer unless noted):
 
 Tokens are obtained from the Auth Service (see that section). Per-operation scopes are listed inline as **Scopes** under each endpoint.
 
-## Changements depuis la révision du 2026-11-10
+## Changements depuis la révision du 2026-11-20
 
-- **[Wilma Assistant API](#wilma-assistant-api)** — 1 nouvelle(s) route(s) : `POST /v2/assistant/voice/describe`
+- **[Cloud PBX API (Permissions)](#cloud-pbx-api-permissions)** — 2 nouvelle(s) route(s) : `POST /v1/permissions/ai_data_boost/check`, `POST /v1/permissions/use_x_caracal/check`
+- **[Cloud PBX Server API](#cloud-pbx-server-api)** — 1 nouvelle(s) route(s) : `GET /api/v1/pbx/aclgroups/`
+- **[Users & ChatBots API](#users--chatbots-api)** — 1 nouvelle(s) route(s) : `POST /v2/users/reset-chat-history`
+- **[Calendar API](#calendar-api)** — 1 nouvelle(s) route(s) : `GET /calendar/event`
+- **[SSL Service](#ssl-service)** — 1 nouvelle(s) route(s) : `GET /api/v2/ssh-key`
+- **[History API](#history-api)** — 3 nouvelle(s) route(s) : `POST /v2/history/services/conversations`, `POST /v2/history/services/conversations/aggregations`, `POST /v2/history/services/conversations/get`
+- **[x-caracal API](#x-caracal-api)** — ⚠️ spécification introuvable : section précédente conservée telle quelle
+- **[Wilma Assistant API](#wilma-assistant-api)** — 1 nouvelle(s) route(s) : `POST /v2/assistant/dictation/describe`
 
 **Routes publiées mais marquées `deprecated` par Wildix** (22) — toujours documentées, à remplacer à terme :
   - **Conversations API** : `POST /v2/conversations/invite`
@@ -48,7 +55,7 @@ Tokens are obtained from the Auth Service (see that section). Per-operation scop
   - **Insights API** : `DELETE /v2/insights/projections-categories/{id}`, `POST /v2/insights/calls/{callId}/flows/{flowIndex}/schedule_summary_generation`, `POST /v2/insights/conferences/{conferenceId}/schedule_summary_generation`, `POST /v2/insights/conversations/insights`, `POST /v2/insights/conversations/insights/aggregations`, `POST /v2/insights/projections-categories`, `PUT /v2/insights/projections-categories/{id}`
   - **Wilma Assistant API** : `GET /v2/assistant/connectors`
 
-Schémas régénérés à partir des spécifications actuelles : 21 route(s) existante(s) présentent des changements de paramètres, de corps, de réponse ou de codes d'erreur (détail dans le rapport des écarts).
+Schémas régénérés à partir des spécifications actuelles : 58 route(s) existante(s) présentent des changements de paramètres, de corps, de réponse ou de codes d'erreur (détail dans le rapport des écarts).
 
 **Webhooks** — section reprise sans modification de la révision précédente (non revérifiée automatiquement).
 

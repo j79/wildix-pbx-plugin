@@ -280,16 +280,19 @@ Allows for batch updating the weight property of multiple entities
 
 - operationId: `UpdateEntitiesWeight`
 - **Request body** (`application/json` — `UpdateEntitiesWeightRequestContent`) **(required)**
-  - `organizationId` — string **(required)** — Organization identifier _(minLen=15; maxLen=18)_
+  - `organizationId` — string **(required)** — Organization identifier. Requests without target are validated by the service as a Salesforce organization identifier. _(minLen=1; maxLen=30)_
   - `entityIds` — array **(required)** — Unique Entities identifiers _(minItems=1; maxItems=10)_
     - _array of_ `string`
+  - `target` — WeightTarget
+    - `integrationId` — string **(required)** — Integration identifier _(minLen=6; maxLen=6)_
+    - `entityType` — string **(required)** _(enum: `zcrm_contact`, `zcrm_lead`)_
 - **Response 200** (`UpdateEntitiesWeightResponseContent`)
   - `success` — boolean **(required)**
 - Errors: `400`, `403`, `429`
 
 ### Schemas appendix — Cache API
 
-<details><summary>28 component schemas</summary>
+<details><summary>30 component schemas</summary>
 
 **`BatchWriteIntegrationDataRequestContent`**
 
@@ -597,9 +600,12 @@ Allows for batch updating the weight property of multiple entities
 
 **`UpdateEntitiesWeightRequestContent`**
 
-- `organizationId` — string **(required)** — Organization identifier _(minLen=15; maxLen=18)_
+- `organizationId` — string **(required)** — Organization identifier. Requests without target are validated by the service as a Salesforce organization identifier. _(minLen=1; maxLen=30)_
 - `entityIds` — array **(required)** — Unique Entities identifiers _(minItems=1; maxItems=10)_
   - _array of_ `string`
+- `target` — WeightTarget
+  - `integrationId` — string **(required)** — Integration identifier _(minLen=6; maxLen=6)_
+  - `entityType` — string **(required)** _(enum: `zcrm_contact`, `zcrm_lead`)_
 
 **`UpdateEntitiesWeightResponseContent`**
 
@@ -608,5 +614,14 @@ Allows for batch updating the weight property of multiple entities
 **`ValidationExceptionResponseContent`**
 
 - `message` — string **(required)**
+
+**`WeightTarget`**
+
+- `integrationId` — string **(required)** — Integration identifier _(minLen=6; maxLen=6)_
+- `entityType` — string **(required)** _(enum: `zcrm_contact`, `zcrm_lead`)_
+
+**`ZohoWeightEntityType`**
+
+- string _(enum: `zcrm_contact`, `zcrm_lead`)_
 
 </details>

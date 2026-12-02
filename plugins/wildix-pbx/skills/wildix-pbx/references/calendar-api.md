@@ -48,10 +48,54 @@ _OpenAPI: WIM calendar service — version —_
           - `name` — string
           - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
       - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-      - `resource` — string **(required)**
+      - `resource` — string
       - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
       - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 - Errors: `400`
+
+#### `GET` `/calendar/event` 🆕
+
+Get one event of the owner with the context it was booked with (resource and extra data). Returns 404 (BadRequestNotFoundError) when the event does not exist, was cancelled, or belongs to another company; these cases are indistinguishable.
+
+- operationId: `GetEvent`
+- **Parameters**
+  - `company` (query) — string — When given, an event of another company is not found; when absent, the company is not checked.
+  - `email` (query) — string **(required)** — Email of the user who is the owner(agent) of the event. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
+  - `eventId` (query) — string **(required)** _(minLen=1)_
+- **Response 200** (`GetEventResponseContent`)
+  - `success` — boolean
+  - `result` — GetEventOutputResult
+    - `event` — CalendarEvent **(required)**
+      - `id` — string **(required)**
+      - `calendarId` — string **(required)**
+      - `summary` — string **(required)**
+      - `description` — string
+      - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
+      - `end` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
+      - `owner` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
+      - `status` — string **(required)** _(enum: `confirmed`, `tentative`, `cancelled`)_
+      - `attendees` — array **(required)**
+        - _array of_ `CalendarEventAttendee`
+          - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
+          - `name` — string
+          - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
+      - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
+      - `resource` — string
+      - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
+      - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
+    - `eventContext` — CalendarEventContext — Context an event was booked with.
+      - `resource` — string — Used to identify the source of the event. Combination of service(for example 'voicebot') and client identifier(phone number, email or stream id). example: voicebot#1234567890
+      - `extra` — CalendarEventExtraData
+        - `timeZone` — string
+        - `kiteId` — string — Identifier of the Kite widget or agent the event was booked through.
+        - `channelId` — string — Identifier of the x-bees channel of the booking. WIM treats an event that has a channelId as a Kite booking.
+        - `lang` — string — Language of the booking (for example en).
+        - `wizy` — CalendarEventWizyData
+          - `dialInNumbers` — array
+            - _array of_ `CalendarEventWizyDialInNumber`
+              - _(nesting depth limit — see `CalendarEventWizyDialInNumber` in the Schemas appendix)_
+          - `roomPin` — string
+- Errors: `400`, `404`
 
 #### `GET` `/calendar/events`
 
@@ -79,7 +123,7 @@ Get events active for the resource
           - `name` — string
           - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
       - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-      - `resource` — string **(required)**
+      - `resource` — string
       - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
       - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 - Errors: `400`, `404`
@@ -91,7 +135,7 @@ Get events active for the resource
   - `eventId` — string **(required)** _(minLen=1)_
   - `ownerId` — string **(required)** _(minLen=1)_
   - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
-  - `duration` — string **(required)** _(minLen=15; maxLen=360)_
+  - `duration` — number **(required)** — Event duration in minutes. _(min=15; max=360)_
   - `reason` — string
   - `summary` — string — Event title _(maxLen=255)_
   - `attendees` — array
@@ -100,6 +144,7 @@ Get events active for the resource
       - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
       - `name` — string
       - `picture` — string
+      - `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
   - `changed` — array
     - _array of_ `string`
   - `emailNotification` — EventNotification
@@ -123,7 +168,7 @@ Get events active for the resource
           - `name` — string
           - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
       - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-      - `resource` — string **(required)**
+      - `resource` — string
       - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
       - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 - Errors: `400`, `404`, `500`
@@ -138,19 +183,22 @@ Get events active for the resource
     - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `name` — string
     - `picture` — string
+    - `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
   - `attendees` — array
     - _array of_ `CalendarEventParticipant`
       - `id` — string **(required)** _(minLen=12; maxLen=12)_
       - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
       - `name` — string
       - `picture` — string
+      - `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
   - `invitee` — CalendarEventParticipant
     - `id` — string **(required)** _(minLen=12; maxLen=12)_
     - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `name` — string
     - `picture` — string
+    - `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
   - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
-  - `duration` — string **(required)** _(minLen=15; maxLen=360)_
+  - `duration` — number **(required)** — Event duration in minutes. _(min=15; max=360)_
   - `summary` — string — Event title _(maxLen=255)_
   - `description` — string — Event description. If not provided, will be generated automatically using default template.
   - `resource` — string — Used to identify the source of the event. Combination of service(for example 'voicebot') and client identifier(phone number, email or stream id). example: voicebot#1234567890
@@ -158,6 +206,15 @@ Get events active for the resource
     - `enabled` — boolean — If true, will send email notification to attendees, by default, email notification is sent.
   - `extra` — CalendarEventExtraData
     - `timeZone` — string
+    - `kiteId` — string — Identifier of the Kite widget or agent the event was booked through.
+    - `channelId` — string — Identifier of the x-bees channel of the booking. WIM treats an event that has a channelId as a Kite booking.
+    - `lang` — string — Language of the booking (for example en).
+    - `wizy` — CalendarEventWizyData
+      - `dialInNumbers` — array
+        - _array of_ `CalendarEventWizyDialInNumber`
+          - `phone` — string **(required)**
+          - `countryName` — string
+      - `roomPin` — string
 - **Response 200** (`ScheduleEventResponseContent`)
   - `success` — boolean
   - `result` — ScheduleEventOutputResult
@@ -176,7 +233,7 @@ Get events active for the resource
           - `name` — string
           - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
       - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-      - `resource` — string **(required)**
+      - `resource` — string
       - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
       - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 - Errors: `400`, `500`
@@ -189,7 +246,7 @@ Get events active for the resource
   - `email` (query) — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
   - `from` (query) — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])$)_
   - `till` (query) — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])$)_
-  - `duration` (query) — string _(minLen=15; maxLen=360)_
+  - `duration` (query) — number — Event duration in minutes. _(min=15; max=360)_
   - `timeZone` (query) — string **(required)**
   - `excluded` (query) — string
 - **Response 200** (`GetSlotsResponseContent`)
@@ -201,16 +258,16 @@ Get events active for the resource
         - `slots` — array
           - _array of_ `CalendarSlot`
             - `startTime` — string
-    - `duration` — string _(minLen=15; maxLen=360)_
+    - `duration` — number — Event duration in minutes. _(min=15; max=360)_
     - `timeZone` — string
     - `settings` — CalendarAvailabilitySettings
       - `duration` — array
-        - _array of_ `string`
+        - _array of_ `number`
 - Errors: `400`, `404`
 
 ### Schemas appendix — Calendar API
 
-<details><summary>29 component schemas</summary>
+<details><summary>34 component schemas</summary>
 
 **`BadRequestNotFoundErrorResponseContent`**
 
@@ -228,16 +285,16 @@ Get events active for the resource
     - `slots` — array
       - _array of_ `CalendarSlot`
         - _(nesting depth limit — see `CalendarSlot` in the Schemas appendix)_
-- `duration` — string _(minLen=15; maxLen=360)_
+- `duration` — number — Event duration in minutes. _(min=15; max=360)_
 - `timeZone` — string
 - `settings` — CalendarAvailabilitySettings
   - `duration` — array
-    - _array of_ `string`
+    - _array of_ `number`
 
 **`CalendarAvailabilitySettings`**
 
 - `duration` — array
-  - _array of_ `string`
+  - _array of_ `number`
 
 **`CalendarDaySlots`**
 
@@ -262,7 +319,7 @@ Get events active for the resource
     - `name` — string
     - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
 - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-- `resource` — string **(required)**
+- `resource` — string
 - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
 - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 
@@ -276,9 +333,34 @@ Get events active for the resource
 
 - string _(enum: `accepted`, `tentative`, `declined`, `none`)_
 
+**`CalendarEventContext`**
+
+_Context an event was booked with._
+
+- `resource` — string — Used to identify the source of the event. Combination of service(for example 'voicebot') and client identifier(phone number, email or stream id). example: voicebot#1234567890
+- `extra` — CalendarEventExtraData
+  - `timeZone` — string
+  - `kiteId` — string — Identifier of the Kite widget or agent the event was booked through.
+  - `channelId` — string — Identifier of the x-bees channel of the booking. WIM treats an event that has a channelId as a Kite booking.
+  - `lang` — string — Language of the booking (for example en).
+  - `wizy` — CalendarEventWizyData
+    - `dialInNumbers` — array
+      - _array of_ `CalendarEventWizyDialInNumber`
+        - _(nesting depth limit — see `CalendarEventWizyDialInNumber` in the Schemas appendix)_
+    - `roomPin` — string
+
 **`CalendarEventExtraData`**
 
 - `timeZone` — string
+- `kiteId` — string — Identifier of the Kite widget or agent the event was booked through.
+- `channelId` — string — Identifier of the x-bees channel of the booking. WIM treats an event that has a channelId as a Kite booking.
+- `lang` — string — Language of the booking (for example en).
+- `wizy` — CalendarEventWizyData
+  - `dialInNumbers` — array
+    - _array of_ `CalendarEventWizyDialInNumber`
+      - `phone` — string **(required)**
+      - `countryName` — string
+  - `roomPin` — string
 
 **`CalendarEventParticipant`**
 
@@ -286,6 +368,7 @@ Get events active for the resource
 - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
 - `name` — string
 - `picture` — string
+- `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
 
 **`CalendarEventStatus`**
 
@@ -302,6 +385,19 @@ Get events active for the resource
 **`CalendarEventVisibility`**
 
 - string _(enum: `public`, `private`, `confidential`)_
+
+**`CalendarEventWizyData`**
+
+- `dialInNumbers` — array
+  - _array of_ `CalendarEventWizyDialInNumber`
+    - `phone` — string **(required)**
+    - `countryName` — string
+- `roomPin` — string
+
+**`CalendarEventWizyDialInNumber`**
+
+- `phone` — string **(required)**
+- `countryName` — string
 
 **`CalendarSlot`**
 
@@ -324,7 +420,7 @@ Get events active for the resource
       - `name` — string
       - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
   - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-  - `resource` — string **(required)**
+  - `resource` — string
   - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
   - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 
@@ -353,7 +449,7 @@ Get events active for the resource
       - _array of_ `CalendarEventAttendee`
         - _(nesting depth limit — see `CalendarEventAttendee` in the Schemas appendix)_
     - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-    - `resource` — string **(required)**
+    - `resource` — string
     - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
     - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 
@@ -366,6 +462,68 @@ Get events active for the resource
 
 - `enabled` — boolean — If true, will send email notification to attendees, by default, email notification is sent.
 
+**`GetEventOutputResult`**
+
+- `event` — CalendarEvent **(required)**
+  - `id` — string **(required)**
+  - `calendarId` — string **(required)**
+  - `summary` — string **(required)**
+  - `description` — string
+  - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
+  - `end` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
+  - `owner` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
+  - `status` — string **(required)** _(enum: `confirmed`, `tentative`, `cancelled`)_
+  - `attendees` — array **(required)**
+    - _array of_ `CalendarEventAttendee`
+      - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
+      - `name` — string
+      - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
+  - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
+  - `resource` — string
+  - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
+  - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
+- `eventContext` — CalendarEventContext — Context an event was booked with.
+  - `resource` — string — Used to identify the source of the event. Combination of service(for example 'voicebot') and client identifier(phone number, email or stream id). example: voicebot#1234567890
+  - `extra` — CalendarEventExtraData
+    - `timeZone` — string
+    - `kiteId` — string — Identifier of the Kite widget or agent the event was booked through.
+    - `channelId` — string — Identifier of the x-bees channel of the booking. WIM treats an event that has a channelId as a Kite booking.
+    - `lang` — string — Language of the booking (for example en).
+    - `wizy` — CalendarEventWizyData
+      - `dialInNumbers` — array
+        - _(nesting depth limit — see `CalendarEventWizyDialInNumber` in the Schemas appendix)_
+      - `roomPin` — string
+
+**`GetEventResponseContent`**
+
+- `success` — boolean
+- `result` — GetEventOutputResult
+  - `event` — CalendarEvent **(required)**
+    - `id` — string **(required)**
+    - `calendarId` — string **(required)**
+    - `summary` — string **(required)**
+    - `description` — string
+    - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
+    - `end` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
+    - `owner` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
+    - `status` — string **(required)** _(enum: `confirmed`, `tentative`, `cancelled`)_
+    - `attendees` — array **(required)**
+      - _array of_ `CalendarEventAttendee`
+        - _(nesting depth limit — see `CalendarEventAttendee` in the Schemas appendix)_
+    - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
+    - `resource` — string
+    - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
+    - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
+  - `eventContext` — CalendarEventContext — Context an event was booked with.
+    - `resource` — string — Used to identify the source of the event. Combination of service(for example 'voicebot') and client identifier(phone number, email or stream id). example: voicebot#1234567890
+    - `extra` — CalendarEventExtraData
+      - `timeZone` — string
+      - `kiteId` — string — Identifier of the Kite widget or agent the event was booked through.
+      - `channelId` — string — Identifier of the x-bees channel of the booking. WIM treats an event that has a channelId as a Kite booking.
+      - `lang` — string — Language of the booking (for example en).
+      - `wizy` — CalendarEventWizyData
+        - _(nesting depth limit — see `CalendarEventWizyData` in the Schemas appendix)_
+
 **`GetSlotsResponseContent`**
 
 - `success` — boolean
@@ -375,11 +533,11 @@ Get events active for the resource
       - `date` — string
       - `slots` — array
         - _(nesting depth limit — see `CalendarSlot` in the Schemas appendix)_
-  - `duration` — string _(minLen=15; maxLen=360)_
+  - `duration` — number — Event duration in minutes. _(min=15; max=360)_
   - `timeZone` — string
   - `settings` — CalendarAvailabilitySettings
     - `duration` — array
-      - _array of_ `string`
+      - _array of_ `number`
 
 **`InternalServerErrorResponseContent`**
 
@@ -401,7 +559,7 @@ Get events active for the resource
       - _array of_ `CalendarEventAttendee`
         - _(nesting depth limit — see `CalendarEventAttendee` in the Schemas appendix)_
     - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-    - `resource` — string **(required)**
+    - `resource` — string
     - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
     - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 
@@ -422,7 +580,7 @@ Get events active for the resource
       - `name` — string
       - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
   - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-  - `resource` — string **(required)**
+  - `resource` — string
   - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
   - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 
@@ -431,7 +589,7 @@ Get events active for the resource
 - `eventId` — string **(required)** _(minLen=1)_
 - `ownerId` — string **(required)** _(minLen=1)_
 - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
-- `duration` — string **(required)** _(minLen=15; maxLen=360)_
+- `duration` — number **(required)** — Event duration in minutes. _(min=15; max=360)_
 - `reason` — string
 - `summary` — string — Event title _(maxLen=255)_
 - `attendees` — array
@@ -440,6 +598,7 @@ Get events active for the resource
     - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `name` — string
     - `picture` — string
+    - `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
 - `changed` — array
   - _array of_ `string`
 - `emailNotification` — EventNotification
@@ -463,7 +622,7 @@ Get events active for the resource
       - _array of_ `CalendarEventAttendee`
         - _(nesting depth limit — see `CalendarEventAttendee` in the Schemas appendix)_
     - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-    - `resource` — string **(required)**
+    - `resource` — string
     - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
     - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 
@@ -484,7 +643,7 @@ Get events active for the resource
       - `name` — string
       - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
   - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-  - `resource` — string **(required)**
+  - `resource` — string
   - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
   - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 
@@ -496,19 +655,22 @@ Get events active for the resource
   - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
   - `name` — string
   - `picture` — string
+  - `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
 - `attendees` — array
   - _array of_ `CalendarEventParticipant`
     - `id` — string **(required)** _(minLen=12; maxLen=12)_
     - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `name` — string
     - `picture` — string
+    - `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
 - `invitee` — CalendarEventParticipant
   - `id` — string **(required)** _(minLen=12; maxLen=12)_
   - `email` — string **(required)** _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
   - `name` — string
   - `picture` — string
+  - `locale` — string — Participant locale (for example en or it). WIM picks the language of the e-mails sent to the participant from it.
 - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
-- `duration` — string **(required)** _(minLen=15; maxLen=360)_
+- `duration` — number **(required)** — Event duration in minutes. _(min=15; max=360)_
 - `summary` — string — Event title _(maxLen=255)_
 - `description` — string — Event description. If not provided, will be generated automatically using default template.
 - `resource` — string — Used to identify the source of the event. Combination of service(for example 'voicebot') and client identifier(phone number, email or stream id). example: voicebot#1234567890
@@ -516,6 +678,14 @@ Get events active for the resource
   - `enabled` — boolean — If true, will send email notification to attendees, by default, email notification is sent.
 - `extra` — CalendarEventExtraData
   - `timeZone` — string
+  - `kiteId` — string — Identifier of the Kite widget or agent the event was booked through.
+  - `channelId` — string — Identifier of the x-bees channel of the booking. WIM treats an event that has a channelId as a Kite booking.
+  - `lang` — string — Language of the booking (for example en).
+  - `wizy` — CalendarEventWizyData
+    - `dialInNumbers` — array
+      - _array of_ `CalendarEventWizyDialInNumber`
+        - _(nesting depth limit — see `CalendarEventWizyDialInNumber` in the Schemas appendix)_
+    - `roomPin` — string
 
 **`ScheduleEventResponseContent`**
 
@@ -534,7 +704,7 @@ Get events active for the resource
       - _array of_ `CalendarEventAttendee`
         - _(nesting depth limit — see `CalendarEventAttendee` in the Schemas appendix)_
     - `type` — string **(required)** _(enum: `default`, `outOfOffice`)_
-    - `resource` — string **(required)**
+    - `resource` — string
     - `transparency` — string **(required)** _(enum: `opaque`, `transparent`)_
     - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 

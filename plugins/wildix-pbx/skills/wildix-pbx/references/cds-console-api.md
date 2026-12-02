@@ -74,6 +74,8 @@ Refresh statistic usage
 Get space usage
 
 - operationId: `GetUsage`
+- **Parameters**
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
 - **Response 200** (`GetUsageResponseContent`)
   - `company` — string **(required)** — Company id
   - `items` — array **(required)** — List of files types in different regions

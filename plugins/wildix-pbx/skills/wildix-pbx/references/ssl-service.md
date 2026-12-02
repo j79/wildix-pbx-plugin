@@ -35,9 +35,18 @@ Get SSL certificate for the auto.wildixin.com service domain
       - `fullchainPem` — string — Fullchain PEM
 - Errors: `400`, `401`, `403`, `500`
 
+#### `GET` `/api/v2/ssh-key` 🆕
+
+Get the SSH public key that Wildix support uses to access the PBX
+
+- operationId: `GetSupportSshKey`
+- **Response 200** (`GetSupportSshKeyResponseContent`)
+  - `publicKey` — string **(required)** — SSH public key in OpenSSH authorized_keys format
+- Errors: `400`, `401`, `403`, `500`
+
 ### Schemas appendix — SSL Service
 
-<details><summary>8 component schemas</summary>
+<details><summary>9 component schemas</summary>
 
 **`BadRequestErrorResponseContent`**
 
@@ -85,6 +94,10 @@ _Deprecated structure, only for PBXs_
   - `certificate` — Certificate
     - `privateKey` — string — SSL certificate private key
     - `fullchainPem` — string — Fullchain PEM
+
+**`GetSupportSshKeyResponseContent`**
+
+- `publicKey` — string **(required)** — SSH public key in OpenSSH authorized_keys format
 
 **`UnauthorizedResponseContent`**
 

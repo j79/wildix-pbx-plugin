@@ -1399,6 +1399,473 @@ Retrieves list of conversations using filters.
             - `type` — object **(required)**
 - Errors: `400`
 
+#### `POST` `/v2/history/services/conversations` 🆕
+
+The service conversations themselves: one row per stay of a conversation in one service, newest first, keyset-paginated. Cheap: one page read through an index, however long the window; pages are requested one at a time. A value that matches few conversations can read the whole window before a page fills. Conversations whose outcome could not be determined are listed with outcome unknown. A user token needs a premium licence.
+
+- operationId: `ListServiceConversations`
+- **Scopes**: `history:ListServiceConversations`, `history:read`
+- **Parameters**
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+- **Request body** (`application/json` — `ListServiceConversationsRequestContent`) **(required)**
+  - `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
+    - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
+    - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400.
+      - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+      - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+      - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+    - `pbx` — string — Serial of the PBX. With a user or PBX token, any PBX of the token's company, and the token's own PBX when omitted; a PBX of another company gives empty figures. Required with a service or API-key token.
+    - `serviceIds` — array — Services (call groups, queues) to include, by id. _(maxItems=1000)_
+      - _array of_ `string`
+    - `extensions` — array — Users to include, by extension, across every service: the conversations one of them answered, and the conversations nobody answered that rang one of them. Only all-digit extensions are accepted. SLOW PATH. _(maxItems=1000)_
+      - _array of_ `string`
+    - `outcomes` — array — Keep the conversations of the counts named, combined with OR; each value selects exactly the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred). A selection that keeps every conversation is answered as no filter. lost, overflow and received are judged over the whole call, whatever services the request names. SLOW PATH, except a selection that keeps every conversation. _(maxItems=1000)_
+      - _array of_ `ServiceConversationsOutcome`
+    - `hourRange` — ServiceConversationsHourRange — A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to.
+      - `from` — string **(required)** _(pattern=^([01]\d|2[0-3]):[0-5]\d$)_
+      - `to` — string **(required)** _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+    - `daysOfWeek` — array — ISO weekdays to include, 1 = Monday to 7 = Sunday, judged on the queue entry time in the window's timezone. SLOW PATH.
+      - _array of_ `number`
+    - `waitSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+      - `from` — number **(required)** _(min=0; max=216000)_
+      - `to` — number _(min=1; max=216000)_
+    - `talkAndHoldSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+      - `from` — number **(required)** _(min=0; max=216000)_
+      - `to` — number _(min=1; max=216000)_
+    - `disconnectReasons` — array — Keep only the conversations with these disconnect reasons (ServiceConversation.disconnectReason); an empty string keeps the conversations without one. SLOW PATH. _(maxItems=1000)_
+      - _array of_ `string`
+    - `slaSeconds` — number — SLA threshold in seconds, the default for every service not named in serviceSlaSeconds. A multiple of 5 from 5 to 120; 20 when omitted. _(default=20; min=5; max=120)_
+    - `serviceSlaSeconds` — array — Per-service SLA thresholds overriding slaSeconds for the services named. A duplicate serviceId is rejected with 400. _(maxItems=1000)_
+      - _array of_ `ServiceSlaSeconds`
+        - `serviceId` — string **(required)**
+        - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+  - `conversationId` — string — Only the service conversations of this one conversation, by its id: with filter.entity call, the call's id (its session id, shared by all its flows, as in ServiceConversationCall.callId). A drill-down uses it to show every service a call went through. The filter still applies; a key lookup, however long the window.
+  - `cursor` — string — The previous page's nextCursor, passed back unchanged; omit it, or send it empty, for the first page. A malformed cursor is rejected with 400. _(maxLen=2048)_
+  - `limit` — number — Rows per page, 1 to 200; 50 when omitted. _(default=50; min=1; max=200)_
+- **Response 200** (`ListServiceConversationsResponseContent`)
+  - `timeZone` — string **(required)** — The IANA timezone the dates and buckets of this response are in: the PBX's own zone unless the request named one of the zones that PBX has stamped.
+  - `pbx` — string **(required)** — The PBX serial this response covers: from filter.pbx or from the caller's token.
+  - `items` — array **(required)**
+    - _array of_ `ServiceConversation`
+      - `entity` — union **(required)** — What is specific to a kind of conversation. A client must tolerate a member it does not know.
+        - _oneOf_ — exactly one of:
+          - **`call`**
+            - `call` — ServiceConversationCall **(required)** — The call side of a service conversation: the call flow it belongs to, and what only a call has.
+              - `callId` — string **(required)** — The call's id (its session id), shared by every flow of the call.
+              - `flowIndex` — number **(required)** — The call flow, as in the call flow record: the PBX's step number within the call; not guaranteed to be consecutive.
+              - `customer` — ServiceCustomer
+                - _(nesting depth limit — see `ServiceCustomer` in the Schemas appendix)_
+              - `ringMs` — number — From the first ring to any agent to the answer or the end; inside waitMs. Absent when no agent was rung. The call flow record calls ringing connectTime.
+              - `answeringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer. Absent when nobody answered or no ring was recorded for that agent.
+              - `answeringAgentRingMs` — number — How long the answering agent's phone actually rang, its rings added up. Absent when nobody answered or no ring was recorded for that agent.
+              - `totalQueueRingMs` — number **(required)** — The call's total ringing: ringMs summed over every service conversation of the call, services outside the filter included.
+      - `serviceId` — string **(required)**
+      - `serviceName` — string — The service's name as stored with the conversation. Absent when the PBX sent none.
+      - `enteredAt` — string **(required)** — When the conversation joined the service's queue. _(format=date-time)_
+      - `answeredAt` — string — When an agent answered. Absent when nobody did. _(format=date-time)_
+      - `endedAt` — string **(required)** — When this conversation ended in the service. _(format=date-time)_
+      - `waitMs` — number **(required)** — Time in the service's queue, from entering it to the answer or the exit. The call flow record calls this queueTime; its waitTime is the time in IVR.
+      - `talkAndHoldMs` — number **(required)** — From the answer to the end, hold included; 0 when nobody answered. The call flow record's talkTime excludes hold.
+      - `holdMs` — number — The part of talkAndHoldMs the caller spent on hold. Absent when nobody answered or the PBX did not send it (older PBXs, conversations before the hold time was collected).
+      - `holdCount` — number — How many times the caller was put on hold. Absent when holdMs is.
+      - `maxHoldMs` — number — The longest single hold. Absent when holdMs is.
+      - `endedOnHold` — boolean — True when the caller hung up while on hold. False when the conversation left the service another way (a transfer, the agent hanging up), even with the caller on hold then. Absent when holdMs is.
+      - `talkMs` — number — talkAndHoldMs minus holdMs: the talk without hold. Absent when holdMs is.
+      - `durationMs` — number **(required)** — waitMs plus talkAndHoldMs.
+      - `answered` — boolean **(required)** — True exactly when an agent of the service answered; an unknown row can have answered true.
+      - `answeredBy` — ServiceConversationAgent — Who a service agent is: a user as a member of one service.
+        - `id` — string **(required)** — The agent's id: the user as a member of this service.
+        - `name` — string — The user's display name.
+        - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+      - `agentsRung` — number **(required)** — How many different agents the service offered this conversation to.
+      - `startPosition` — number — The place in line on joining, as the PBX sends it (1 = first).
+      - `finalPosition` — number — The place in line when the wait ended, as the PBX sends it.
+      - `outcome` — string **(required)** — completed | transferred | abandoned | unanswered | unknown. An open vocabulary: a client must tolerate a value not listed here.
+      - `disconnectReason` — string — The reason the conversation left the service, as the PBX gave it on the END event, upper-cased: HANGUP, TRANSFER, FORWARD, PICKUP, TIMEOUT, EMPTY, EXITWITHKEY, JOINEMPTY, FULL, COMPATIBILITY, UNKNOWN. Absent when the END carried none.
+      - `lost` — boolean — Set on abandoned and unanswered rows only: true when this was the last service conversation of its conversation (lost), false when a later one followed (overflow).
+      - `totalQueueWaitMs` — number **(required)** — The total queue wait: waitMs summed over every service conversation of the same conversation, services outside the filter included.
+      - `serviceConversationsCount` — number **(required)** — How many service conversations the same conversation has, services outside the filter included.
+  - `nextCursor` — string — Cursor for the next page; absent on the last page.
+- Errors: `400`, `403`
+
+#### `POST` `/v2/history/services/conversations/aggregations` 🆕
+
+Figures over the service conversations of one PBX: one metrics block for the whole filter, or one bucket per value of groupBy. Every bucket carries the filter that lists its conversations with ListServiceConversations. Cost: without groupBy, and with groupBy service (without a base) or period (except granularity hour), closed days come from pre-computed daily rows, and the individual conversations are read only for today, for yesterday until its daily rows exist (early each morning in the PBX's zone), and whenever the filter names extensions, outcomes, disconnect reasons, an hour range, days of week or a band of wait or of talk and hold; suitable for a page's first request. The other groupings read every conversation of the window on each request; request them when the user asks for them, not on page open. More than 1000 buckets is rejected with 400. A user token needs a premium licence; PBX, API-key and service tokens are not limited by licence.
+
+- operationId: `ListServiceConversationsAggregations`
+- **Scopes**: `history:ListServiceConversationsAggregations`, `history:read`
+- **Parameters**
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+- **Request body** (`application/json` — `ListServiceConversationsAggregationsRequestContent`) **(required)**
+  - `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
+    - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
+    - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400.
+      - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+      - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+      - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+    - `pbx` — string — Serial of the PBX. With a user or PBX token, any PBX of the token's company, and the token's own PBX when omitted; a PBX of another company gives empty figures. Required with a service or API-key token.
+    - `serviceIds` — array — Services (call groups, queues) to include, by id. _(maxItems=1000)_
+      - _array of_ `string`
+    - `extensions` — array — Users to include, by extension, across every service: the conversations one of them answered, and the conversations nobody answered that rang one of them. Only all-digit extensions are accepted. SLOW PATH. _(maxItems=1000)_
+      - _array of_ `string`
+    - `outcomes` — array — Keep the conversations of the counts named, combined with OR; each value selects exactly the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred). A selection that keeps every conversation is answered as no filter. lost, overflow and received are judged over the whole call, whatever services the request names. SLOW PATH, except a selection that keeps every conversation. _(maxItems=1000)_
+      - _array of_ `ServiceConversationsOutcome`
+    - `hourRange` — ServiceConversationsHourRange — A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to.
+      - `from` — string **(required)** _(pattern=^([01]\d|2[0-3]):[0-5]\d$)_
+      - `to` — string **(required)** _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+    - `daysOfWeek` — array — ISO weekdays to include, 1 = Monday to 7 = Sunday, judged on the queue entry time in the window's timezone. SLOW PATH.
+      - _array of_ `number`
+    - `waitSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+      - `from` — number **(required)** _(min=0; max=216000)_
+      - `to` — number _(min=1; max=216000)_
+    - `talkAndHoldSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+      - `from` — number **(required)** _(min=0; max=216000)_
+      - `to` — number _(min=1; max=216000)_
+    - `disconnectReasons` — array — Keep only the conversations with these disconnect reasons (ServiceConversation.disconnectReason); an empty string keeps the conversations without one. SLOW PATH. _(maxItems=1000)_
+      - _array of_ `string`
+    - `slaSeconds` — number — SLA threshold in seconds, the default for every service not named in serviceSlaSeconds. A multiple of 5 from 5 to 120; 20 when omitted. _(default=20; min=5; max=120)_
+    - `serviceSlaSeconds` — array — Per-service SLA thresholds overriding slaSeconds for the services named. A duplicate serviceId is rejected with 400. _(maxItems=1000)_
+      - _array of_ `ServiceSlaSeconds`
+        - `serviceId` — string **(required)**
+        - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+  - `groupBy` — union — The dimension of the aggregation buckets. Each member carries the settings of its grouping and no others.
+    - _oneOf_ — exactly one of:
+      - **`service`**
+        - `service` — ServiceConversationsGroupByService **(required)**
+          - `base` — string — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+      - **`period`**
+        - `period` — ServiceConversationsGroupByPeriod **(required)**
+          - `granularity` — string **(required)** — Time-bucketing axis. WEEK is ISO-8601, Monday-start. HOUR and DAY_OF_WEEK are recurring buckets (hour of day, ISO day 1-7) over the whole window. _(enum: `hour`, `day`, `week`, `month`, `dayOfWeek`)_
+      - **`agent`**
+        - `agent` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+      - **`user`**
+        - `user` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+      - **`disconnectReason`**
+        - `disconnectReason` — ServiceConversationsGroupByDisconnectReason **(required)**
+          - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+      - **`talkAndHoldTime`**
+        - `talkAndHoldTime` — ServiceConversationsGroupByTalkAndHoldTime **(required)** — The ladder of talk and hold time: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default.
+          - `bandSeconds` — number _(default=20; min=1; max=3600)_
+          - `bandSteps` — number _(default=7; min=1; max=60)_
+      - **`waitTime`**
+        - `waitTime` — ServiceConversationsGroupByWaitTime **(required)** — The wait ladder: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default. bandSeconds must be a multiple of 5 and the closed bands must end at or under 120 s, else 400.
+          - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+          - `bandSeconds` — number _(default=20; min=5; max=120)_
+          - `bandSteps` — number _(default=7; min=1; max=60)_
+- **Response 200** (`ListServiceConversationsAggregationsResponseContent`)
+  - `timeZone` — string **(required)** — The IANA timezone the dates and buckets of this response are in: the PBX's own zone unless the request named one of the zones that PBX has stamped.
+  - `pbx` — string **(required)** — The PBX serial this response covers: from filter.pbx or from the caller's token.
+  - `groupBy` — union — The dimension of the aggregation buckets. Each member carries the settings of its grouping and no others.
+    - _oneOf_ — exactly one of:
+      - **`service`**
+        - `service` — ServiceConversationsGroupByService **(required)**
+          - `base` — string — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+      - **`period`**
+        - `period` — ServiceConversationsGroupByPeriod **(required)**
+          - `granularity` — string **(required)** — Time-bucketing axis. WEEK is ISO-8601, Monday-start. HOUR and DAY_OF_WEEK are recurring buckets (hour of day, ISO day 1-7) over the whole window. _(enum: `hour`, `day`, `week`, `month`, `dayOfWeek`)_
+      - **`agent`**
+        - `agent` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+      - **`user`**
+        - `user` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+      - **`disconnectReason`**
+        - `disconnectReason` — ServiceConversationsGroupByDisconnectReason **(required)**
+          - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+      - **`talkAndHoldTime`**
+        - `talkAndHoldTime` — ServiceConversationsGroupByTalkAndHoldTime **(required)** — The ladder of talk and hold time: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default.
+          - `bandSeconds` — number _(default=20; min=1; max=3600)_
+          - `bandSteps` — number _(default=7; min=1; max=60)_
+      - **`waitTime`**
+        - `waitTime` — ServiceConversationsGroupByWaitTime **(required)** — The wait ladder: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default. bandSeconds must be a multiple of 5 and the closed bands must end at or under 120 s, else 400.
+          - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+          - `bandSeconds` — number _(default=20; min=5; max=120)_
+          - `bandSteps` — number _(default=7; min=1; max=60)_
+  - `metrics` — ServiceConversationsMetrics — The metrics of a set of conversations. Every figure is per service conversation: a call that went through several services counts in each with that service's own wait and ringing. Averages are absent when their base is empty.
+    - `counts` — ServiceConversationsCounts **(required)** — Conversation counts by outcome. completed + transferred + abandoned + unanswered + unknown = offered. Conversations whose outcome could not be determined stay in the total as a count of their own and are left out of every average and SLA figure.
+      - `offered` — number **(required)** — Every conversation, all outcomes, unknown included.
+      - `received` — number **(required)** — The conversations that ended in this service: offered - overflow = completed + transferred + lost + unknown.
+      - `completed` — number **(required)** — Answered by an agent and kept: the disconnect reason is neither TRANSFER nor FORWARD.
+      - `transferred` — number **(required)** — Answered by an agent and then handed on (disconnect reason TRANSFER or FORWARD).
+      - `abandoned` — number **(required)** — Nobody answered and the disconnect reason is a hang-up: the caller hung up, or a rule took the call out of the queue.
+      - `shortAbandoned` — number **(required)** — Of abandoned, the conversations whose wait, ring included, was at most 5 seconds.
+      - `unanswered` — number **(required)** — Nobody answered and the wait ended for any other reason: a timeout, an empty queue, the caller leaving by a keypad option, a reason the classification does not name, or a hand-off before anyone answered.
+      - `unknown` — number **(required)** — Conversations whose outcome could not be determined from their events.
+      - `lost` — number **(required)** — Of abandoned and unanswered, those that were the last service conversation of their call: no later service took the caller.
+      - `lostAbandoned` — number **(required)** — Of lost, those that were abandoned.
+      - `lostUnanswered` — number **(required)** — Of lost, those that ended unanswered. lostAbandoned + lostUnanswered = lost.
+      - `overflow` — number **(required)** — abandoned + unanswered - lost: a later service conversation of the call followed.
+    - `rates` — ServiceConversationsRates **(required)** — The shares, as fractions from 0 to 1, computed from the counts of the same block. A rate is absent when its denominator is 0. Over several services or periods do not average them: add the counts and divide once.
+      - `answered` — number — (completed + transferred) / received. _(format=double)_
+      - `transferred` — number — transferred / received. _(format=double)_
+      - `lost` — number — lost / received. _(format=double)_
+      - `abandoned` — number — abandoned / offered. _(format=double)_
+      - `unanswered` — number — unanswered / offered. _(format=double)_
+      - `answeredWithin` — number — sla.answeredWithin / sla.eligible: the service level. _(format=double)_
+      - `abandonedWithin` — number — sla.abandonedWithin / sla.eligible. _(format=double)_
+      - `held` — number — heldConversations / holdKnownConversations: the share of the answered conversations put on hold. Absent when no hold is known. _(format=double)_
+    - `sla` — ServiceConversationsSlaCounts **(required)** — The SLA counts. Over several services or periods, add the counts first and divide once; never average the rates.
+      - `thresholdSeconds` — number **(required)** — The default threshold that applied; in a service bucket, that service's own threshold.
+      - `answeredWithin` — number **(required)** — Completed or transferred conversations whose wait, ring included, is at most the threshold of their service.
+      - `abandonedWithin` — number **(required)** — Abandoned conversations whose wait is at most the threshold of their service, without the short abandons.
+      - `eligible` — number **(required)** — The denominator: counts.offered minus counts.unknown minus counts.shortAbandoned.
+      - `serviceSlaSeconds` — array — Present only when the request sent serviceSlaSeconds: the overrides that applied, i.e. for services with at least one conversation in the window.
+        - _array of_ `ServiceSlaSeconds`
+          - `serviceId` — string **(required)**
+          - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+    - `avgWaitMs` — number — Average wait, ring included, over the conversations whose outcome could be determined. _(format=double)_
+    - `maxWaitMs` — number — The longest wait over the same conversations as avgWaitMs.
+    - `answeredAvgWaitMs` — number — Average wait over completed and transferred conversations. _(format=double)_
+    - `answeredMaxWaitMs` — number — The longest wait over completed and transferred conversations.
+    - `unansweredAvgWaitMs` — number — Average wait over abandoned and unanswered conversations together. _(format=double)_
+    - `unansweredMaxWaitMs` — number — The longest wait over abandoned and unanswered conversations.
+    - `abandonedAvgWaitMs` — number — Average wait over abandoned conversations only: how long callers held before giving up. _(format=double)_
+    - `avgTalkAndHoldMs` — number — Average talk and hold time over completed and transferred conversations. _(format=double)_
+    - `totalTalkAndHoldMs` — number — Total talk and hold time over completed and transferred conversations.
+    - `avgHoldMs` — number — Average hold time over the completed and transferred conversations that were put on hold (hold time above 0). Absent when none was. totalHoldMs / holdKnownConversations gives the average over every conversation whose hold is known. _(format=double)_
+    - `totalHoldMs` — number — Total hold time over completed and transferred conversations whose hold time is known. Absent when none is.
+    - `holdKnownConversations` — number — Completed and transferred conversations whose hold time is known: the base of rates.held. PBXs before the hold time was collected send none.
+    - `heldConversations` — number — Completed and transferred conversations put on hold at least once.
+    - `totalHoldCount` — number — Times the customers were put on hold, over the completed and transferred conversations whose hold count is known.
+    - `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+    - `maxHoldMs` — number — The longest single hold over completed and transferred conversations. Absent when none was held.
+    - `abandonedOnHold` — number — Completed and transferred conversations the customer hung up while on hold.
+    - `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over completed and transferred conversations whose hold time is known. Absent when none is. _(format=double)_
+    - `totalTalkMs` — number — Total talk time without hold over completed and transferred conversations whose hold time is known. Absent when none is.
+    - `avgRingMs` — number — The service's ring time: from the first ring to any agent to the answer or the end, over the conversations of known outcome that rang an agent. _(format=double)_
+    - `avgAnsweringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer, over completed and transferred conversations that carry one. _(format=double)_
+    - `avgAnsweringAgentRingMs` — number — How long the answering agent's phone actually rang, over completed and transferred conversations that carry one. _(format=double)_
+    - `abandonedAvgStartPosition` — number — Average queue position on entry, over abandoned conversations. _(format=double)_
+    - `abandonedAvgFinalPosition` — number — Average queue position when the conversation ended, over abandoned conversations. _(format=double)_
+    - `maxStartPosition` — number **(required)** — The highest place in line any caller had on joining, over every conversation; with several services, the busiest one's.
+    - `maxStartPositionAnswered` — number **(required)** — The deepest place in line on joining, over completed and transferred conversations.
+    - `maxStartPositionAbandonedOrUnanswered` — number **(required)** — The deepest place in line on joining, over abandoned and unanswered conversations.
+    - `maxFinalPositionAbandoned` — number **(required)** — The deepest place in line when the caller hung up while waiting.
+    - `maxFinalPositionUnanswered` — number **(required)** — The deepest place in line when the wait ended unanswered.
+  - `total` — number — Set with a breakdown or a wait ladder (bucket figures answered, unanswered or waitBand): the conversations the buckets count together; a bucket's share is its count divided by total. With agent and user only conversations with a recorded answering agent are in a bucket, so total can be lower than the answered count.
+  - `buckets` — array — Set with groupBy: one bucket per value, in the order of the dimension (services and agents by id, periods by time, bands by band number, disconnect reasons by count, highest first). Bands and periods are dense: an empty one has zero counts.
+    - _array of_ `ServiceConversationsBucket`
+      - `key` — string **(required)** — Identifies the bucket within the response: the serviceId (service), the period key (period: HH:00, 1-7, YYYY-MM-DD, YYYY-Www or YYYY-MM), the agent's id (agent), the extension (user), outcome/disconnectReason (disconnectReason), or the band number from 1 (talkAndHoldTime, waitTime).
+      - `group` — union **(required)** — What a bucket is: the member is the one of the request's groupBy.
+        - _oneOf_ — exactly one of:
+          - **`service`**
+            - `service` — ServiceConversationsServiceGroup **(required)**
+              - `serviceId` — string **(required)**
+              - `serviceName` — string — The service's name as stored with its conversations. Absent when the PBX sent none.
+          - **`period`**
+            - `period` — ServiceConversationsPeriodGroup **(required)**
+              - `sortKey` — number **(required)** — The bucket's place in the series, counted from 1; the buckets are returned in this order.
+              - `bucketStart` — string — Set with granularity day, week or month: the bucket's local start. _(format=date-time)_
+          - **`agent`**
+            - `agent` — ServiceConversationsAgentGroup **(required)**
+              - `agent` — ServiceConversationAgent **(required)** — Who a service agent is: a user as a member of one service.
+                - _(nesting depth limit — see `ServiceConversationAgent` in the Schemas appendix)_
+              - `serviceId` — string **(required)** — The service the agent is a member of.
+              - `serviceName` — string
+          - **`user`**
+            - `user` — ServiceConversationsUserGroup **(required)** — A user across every service of the filter.
+              - `userExtension` — string **(required)**
+              - `name` — string — A non-empty name the conversations of the window carry for this user; resolve the display name from the PBX user list by extension and use this as the fallback.
+          - **`disconnectReason`**
+            - `disconnectReason` — ServiceConversationsDisconnectReasonGroup **(required)**
+              - `outcome` — string **(required)** — The outcome value.
+              - `disconnectReason` — string — The disconnect reason beside the outcome. Absent for the conversations without one.
+          - **`talkAndHoldTime`**
+            - `talkAndHoldTime` — ServiceConversationsTalkAndHoldBand **(required)** — A band of talk and hold time: bandNo from 1, fromSeconds and toSeconds inclusive, toSeconds absent on the open last band.
+              - `bandNo` — number **(required)**
+              - `fromSeconds` — number **(required)** — Lowest whole second in the band. Band 1 starts at 1 but also holds the conversations with under 1 s.
+              - `toSeconds` — number — Highest whole second in the band. Absent on the last band.
+          - **`waitTime`**
+            - `waitTime` — ServiceConversationsWaitBandGroup **(required)**
+              - `bandNo` — number **(required)**
+              - `withinSeconds` — number — The band's upper bound, seconds. Absent on the open last band.
+      - `figures` — union **(required)** — What a bucket counts. metrics: service without a base, and period. answered and unanswered: the breakdown of that base (agent, user, disconnectReason, talkAndHoldTime, and service with a base). waitBand: waitTime.
+        - _oneOf_ — exactly one of:
+          - **`metrics`**
+            - `metrics` — ServiceConversationsMetrics **(required)** — The metrics of a set of conversations. Every figure is per service conversation: a call that went through several services counts in each with that service's own wait and ringing. Averages are absent when their base is empty.
+              - `counts` — ServiceConversationsCounts **(required)** — Conversation counts by outcome. completed + transferred + abandoned + unanswered + unknown = offered. Conversations whose outcome could not be determined stay in the total as a count of their own and are left out of every average and SLA figure.
+                - _(nesting depth limit — see `ServiceConversationsCounts` in the Schemas appendix)_
+              - `rates` — ServiceConversationsRates **(required)** — The shares, as fractions from 0 to 1, computed from the counts of the same block. A rate is absent when its denominator is 0. Over several services or periods do not average them: add the counts and divide once.
+                - _(nesting depth limit — see `ServiceConversationsRates` in the Schemas appendix)_
+              - `sla` — ServiceConversationsSlaCounts **(required)** — The SLA counts. Over several services or periods, add the counts first and divide once; never average the rates.
+                - _(nesting depth limit — see `ServiceConversationsSlaCounts` in the Schemas appendix)_
+              - `avgWaitMs` — number — Average wait, ring included, over the conversations whose outcome could be determined. _(format=double)_
+              - `maxWaitMs` — number — The longest wait over the same conversations as avgWaitMs.
+              - `answeredAvgWaitMs` — number — Average wait over completed and transferred conversations. _(format=double)_
+              - `answeredMaxWaitMs` — number — The longest wait over completed and transferred conversations.
+              - `unansweredAvgWaitMs` — number — Average wait over abandoned and unanswered conversations together. _(format=double)_
+              - `unansweredMaxWaitMs` — number — The longest wait over abandoned and unanswered conversations.
+              - `abandonedAvgWaitMs` — number — Average wait over abandoned conversations only: how long callers held before giving up. _(format=double)_
+              - `avgTalkAndHoldMs` — number — Average talk and hold time over completed and transferred conversations. _(format=double)_
+              - `totalTalkAndHoldMs` — number — Total talk and hold time over completed and transferred conversations.
+              - `avgHoldMs` — number — Average hold time over the completed and transferred conversations that were put on hold (hold time above 0). Absent when none was. totalHoldMs / holdKnownConversations gives the average over every conversation whose hold is known. _(format=double)_
+              - `totalHoldMs` — number — Total hold time over completed and transferred conversations whose hold time is known. Absent when none is.
+              - `holdKnownConversations` — number — Completed and transferred conversations whose hold time is known: the base of rates.held. PBXs before the hold time was collected send none.
+              - `heldConversations` — number — Completed and transferred conversations put on hold at least once.
+              - `totalHoldCount` — number — Times the customers were put on hold, over the completed and transferred conversations whose hold count is known.
+              - `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+              - `maxHoldMs` — number — The longest single hold over completed and transferred conversations. Absent when none was held.
+              - `abandonedOnHold` — number — Completed and transferred conversations the customer hung up while on hold.
+              - `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over completed and transferred conversations whose hold time is known. Absent when none is. _(format=double)_
+              - `totalTalkMs` — number — Total talk time without hold over completed and transferred conversations whose hold time is known. Absent when none is.
+              - `avgRingMs` — number — The service's ring time: from the first ring to any agent to the answer or the end, over the conversations of known outcome that rang an agent. _(format=double)_
+              - `avgAnsweringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer, over completed and transferred conversations that carry one. _(format=double)_
+              - `avgAnsweringAgentRingMs` — number — How long the answering agent's phone actually rang, over completed and transferred conversations that carry one. _(format=double)_
+              - `abandonedAvgStartPosition` — number — Average queue position on entry, over abandoned conversations. _(format=double)_
+              - `abandonedAvgFinalPosition` — number — Average queue position when the conversation ended, over abandoned conversations. _(format=double)_
+              - `maxStartPosition` — number **(required)** — The highest place in line any caller had on joining, over every conversation; with several services, the busiest one's.
+              - `maxStartPositionAnswered` — number **(required)** — The deepest place in line on joining, over completed and transferred conversations.
+              - `maxStartPositionAbandonedOrUnanswered` — number **(required)** — The deepest place in line on joining, over abandoned and unanswered conversations.
+              - `maxFinalPositionAbandoned` — number **(required)** — The deepest place in line when the caller hung up while waiting.
+              - `maxFinalPositionUnanswered` — number **(required)** — The deepest place in line when the wait ended unanswered.
+          - **`answered`**
+            - `answered` — ServiceConversationsAnsweredFigures **(required)** — The breakdown figures of a bucket over answered conversations.
+              - `conversations` — number **(required)** — Conversations in this bucket; summed over the buckets it is total.
+              - `completed` — number **(required)** — The completed ones. completed + transferred = conversations.
+              - `transferred` — number **(required)** — The transferred ones.
+              - `avgWaitMs` — number — Average wait, ring included. Absent on an empty band. _(format=double)_
+              - `maxWaitMs` — number — The longest wait. Absent on an empty band.
+              - `totalWaitMs` — number — Sum of the waits; avgWaitMs times conversations.
+              - `avgTalkAndHoldMs` — number — Average talk and hold time. Absent on an empty band. _(format=double)_
+              - `totalTalkAndHoldMs` — number — Total talk and hold time.
+              - `avgHoldMs` — number — Average hold time over the held conversations (hold time above 0). Absent when none was held. _(format=double)_
+              - `totalHoldMs` — number — Total hold time over the conversations whose hold time is known. Absent when none is.
+              - `holdKnownConversations` — number — Conversations whose hold time is known: the base of the held share. PBXs before the hold time was collected send none.
+              - `heldConversations` — number — Conversations put on hold at least once.
+              - `totalHoldCount` — number — Times the customers were put on hold, over the conversations whose hold count is known.
+              - `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+              - `maxHoldMs` — number — The longest single hold. Absent when none was held.
+              - `abandonedOnHold` — number — Conversations the customer hung up while on hold.
+              - `totalTalkMs` — number — Total talk time without hold (talkAndHold minus hold) over the conversations whose hold time is known. Absent when none is.
+              - `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over the conversations whose hold time is known. Absent when none is. _(format=double)_
+              - `totalAnsweringAgentRingToAnswerMs` — number — Sum of the ring-to-answer times of the answering agents, over the conversations that carry one.
+              - `totalAnsweringAgentRingMs` — number — Sum of the times the answering agents' phones actually rang, over the conversations that carry one.
+              - `avgFinalPosition` — number — With groupBy service: the average queue position at answer. _(format=double)_
+          - **`unanswered`**
+            - `unanswered` — ServiceConversationsUnansweredFigures **(required)** — The breakdown figures of a bucket over abandoned and unanswered conversations.
+              - `conversations` — number **(required)** — Conversations in this bucket; summed over the buckets it is total.
+              - `abandoned` — number — With groupBy service: the abandoned ones. abandoned + unanswered = conversations.
+              - `unanswered` — number — With groupBy service: the unanswered ones.
+              - `lost` — number — Those that were the last of their call.
+              - `lostAbandoned` — number — Of lost, the abandoned ones.
+              - `lostUnanswered` — number — Of lost, the unanswered ones.
+              - `overflow` — number — Those a later service conversation followed. lost + overflow = conversations.
+              - `avgWaitMs` — number — Average wait, ring included. _(format=double)_
+              - `maxWaitMs` — number — The longest wait.
+              - `totalWaitMs` — number — Sum of the waits; avgWaitMs times conversations.
+              - `avgFinalPosition` — number — With groupBy service: the average queue position at exit, over abandoned conversations. _(format=double)_
+          - **`waitBand`**
+            - `waitBand` — ServiceConversationsWaitBandFigures **(required)** — The counts of one band of the cumulative wait ladder. count is cumulative (this band and every earlier one); delta is this band's own.
+              - `count` — number **(required)**
+              - `delta` — number **(required)**
+              - `lost` — number — Base unanswered: of count, the lost conversations, cumulative.
+              - `lostDelta` — number — Base unanswered: of delta, the lost conversations.
+              - `overflow` — number — Base unanswered: of count, the overflow conversations, cumulative. lost + overflow = count.
+              - `overflowDelta` — number — Base unanswered: of delta, the overflow conversations.
+      - `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
+        - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
+        - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400.
+          - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+          - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+          - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+        - `pbx` — string — Serial of the PBX. With a user or PBX token, any PBX of the token's company, and the token's own PBX when omitted; a PBX of another company gives empty figures. Required with a service or API-key token.
+        - `serviceIds` — array — Services (call groups, queues) to include, by id. _(maxItems=1000)_
+          - _array of_ `string`
+        - `extensions` — array — Users to include, by extension, across every service: the conversations one of them answered, and the conversations nobody answered that rang one of them. Only all-digit extensions are accepted. SLOW PATH. _(maxItems=1000)_
+          - _array of_ `string`
+        - `outcomes` — array — Keep the conversations of the counts named, combined with OR; each value selects exactly the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred). A selection that keeps every conversation is answered as no filter. lost, overflow and received are judged over the whole call, whatever services the request names. SLOW PATH, except a selection that keeps every conversation. _(maxItems=1000)_
+          - _array of_ `ServiceConversationsOutcome`
+        - `hourRange` — ServiceConversationsHourRange — A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to.
+          - `from` — string **(required)** _(pattern=^([01]\d|2[0-3]):[0-5]\d$)_
+          - `to` — string **(required)** _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+        - `daysOfWeek` — array — ISO weekdays to include, 1 = Monday to 7 = Sunday, judged on the queue entry time in the window's timezone. SLOW PATH.
+          - _array of_ `number`
+        - `waitSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+          - `from` — number **(required)** _(min=0; max=216000)_
+          - `to` — number _(min=1; max=216000)_
+        - `talkAndHoldSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+          - `from` — number **(required)** _(min=0; max=216000)_
+          - `to` — number _(min=1; max=216000)_
+        - `disconnectReasons` — array — Keep only the conversations with these disconnect reasons (ServiceConversation.disconnectReason); an empty string keeps the conversations without one. SLOW PATH. _(maxItems=1000)_
+          - _array of_ `string`
+        - `slaSeconds` — number — SLA threshold in seconds, the default for every service not named in serviceSlaSeconds. A multiple of 5 from 5 to 120; 20 when omitted. _(default=20; min=5; max=120)_
+        - `serviceSlaSeconds` — array — Per-service SLA thresholds overriding slaSeconds for the services named. A duplicate serviceId is rejected with 400. _(maxItems=1000)_
+          - _array of_ `ServiceSlaSeconds`
+            - `serviceId` — string **(required)**
+            - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+- Errors: `400`, `403`
+
+#### `POST` `/v2/history/services/conversations/get` 🆕
+
+One service conversation, looked up by key: its row, and with includeEvents also the steps of its life (INIT, WAIT, RING, REJECT, CANCEL, ANSWER, END) in time order, whole, never paged, with the agents they name. A step that concerns several agents is one event naming them all. Cheap. 404 when the conversation does not exist for the company. A user token needs a premium licence.
+
+- operationId: `GetServiceConversation`
+- **Scopes**: `history:GetServiceConversation`, `history:read`
+- **Parameters**
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+- **Request body** (`application/json` — `GetServiceConversationRequestContent`) **(required)**
+  - `target` — union **(required)** — Which service conversation: the member names the kind.
+    - _oneOf_ — exactly one of:
+      - **`call`**
+        - `call` — ServiceConversationCallTarget **(required)** — The service conversation of one call flow.
+          - `callId` — string **(required)** — The call's id, as in ServiceConversationCall.callId.
+          - `flowIndex` — number **(required)** — The call flow, as in ServiceConversationCall.flowIndex. _(min=0)_
+          - `serviceId` — string — The service, needed only in the rare case where one call flow entered two services. Absent: the service conversation that entered first.
+  - `includeEvents` — boolean — True: the response also carries the conversation's lifecycle events. Absent or false: the row only.
+- **Response 200** (`GetServiceConversationResponseContent`)
+  - `conversation` — ServiceConversation **(required)** — One service conversation: the stay of one conversation in one service. The fields here hold for any kind of conversation; what is specific to a kind is in entity.
+    - `entity` — union **(required)** — What is specific to a kind of conversation. A client must tolerate a member it does not know.
+      - _oneOf_ — exactly one of:
+        - **`call`**
+          - `call` — ServiceConversationCall **(required)** — The call side of a service conversation: the call flow it belongs to, and what only a call has.
+            - `callId` — string **(required)** — The call's id (its session id), shared by every flow of the call.
+            - `flowIndex` — number **(required)** — The call flow, as in the call flow record: the PBX's step number within the call; not guaranteed to be consecutive.
+            - `customer` — ServiceCustomer
+              - `phone` — string **(required)**
+              - `name` — string
+            - `ringMs` — number — From the first ring to any agent to the answer or the end; inside waitMs. Absent when no agent was rung. The call flow record calls ringing connectTime.
+            - `answeringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer. Absent when nobody answered or no ring was recorded for that agent.
+            - `answeringAgentRingMs` — number — How long the answering agent's phone actually rang, its rings added up. Absent when nobody answered or no ring was recorded for that agent.
+            - `totalQueueRingMs` — number **(required)** — The call's total ringing: ringMs summed over every service conversation of the call, services outside the filter included.
+    - `serviceId` — string **(required)**
+    - `serviceName` — string — The service's name as stored with the conversation. Absent when the PBX sent none.
+    - `enteredAt` — string **(required)** — When the conversation joined the service's queue. _(format=date-time)_
+    - `answeredAt` — string — When an agent answered. Absent when nobody did. _(format=date-time)_
+    - `endedAt` — string **(required)** — When this conversation ended in the service. _(format=date-time)_
+    - `waitMs` — number **(required)** — Time in the service's queue, from entering it to the answer or the exit. The call flow record calls this queueTime; its waitTime is the time in IVR.
+    - `talkAndHoldMs` — number **(required)** — From the answer to the end, hold included; 0 when nobody answered. The call flow record's talkTime excludes hold.
+    - `holdMs` — number — The part of talkAndHoldMs the caller spent on hold. Absent when nobody answered or the PBX did not send it (older PBXs, conversations before the hold time was collected).
+    - `holdCount` — number — How many times the caller was put on hold. Absent when holdMs is.
+    - `maxHoldMs` — number — The longest single hold. Absent when holdMs is.
+    - `endedOnHold` — boolean — True when the caller hung up while on hold. False when the conversation left the service another way (a transfer, the agent hanging up), even with the caller on hold then. Absent when holdMs is.
+    - `talkMs` — number — talkAndHoldMs minus holdMs: the talk without hold. Absent when holdMs is.
+    - `durationMs` — number **(required)** — waitMs plus talkAndHoldMs.
+    - `answered` — boolean **(required)** — True exactly when an agent of the service answered; an unknown row can have answered true.
+    - `answeredBy` — ServiceConversationAgent — Who a service agent is: a user as a member of one service.
+      - `id` — string **(required)** — The agent's id: the user as a member of this service.
+      - `name` — string — The user's display name.
+      - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+    - `agentsRung` — number **(required)** — How many different agents the service offered this conversation to.
+    - `startPosition` — number — The place in line on joining, as the PBX sends it (1 = first).
+    - `finalPosition` — number — The place in line when the wait ended, as the PBX sends it.
+    - `outcome` — string **(required)** — completed | transferred | abandoned | unanswered | unknown. An open vocabulary: a client must tolerate a value not listed here.
+    - `disconnectReason` — string — The reason the conversation left the service, as the PBX gave it on the END event, upper-cased: HANGUP, TRANSFER, FORWARD, PICKUP, TIMEOUT, EMPTY, EXITWITHKEY, JOINEMPTY, FULL, COMPATIBILITY, UNKNOWN. Absent when the END carried none.
+    - `lost` — boolean — Set on abandoned and unanswered rows only: true when this was the last service conversation of its conversation (lost), false when a later one followed (overflow).
+    - `totalQueueWaitMs` — number **(required)** — The total queue wait: waitMs summed over every service conversation of the same conversation, services outside the filter included.
+    - `serviceConversationsCount` — number **(required)** — How many service conversations the same conversation has, services outside the filter included.
+  - `events` — array — Set when the request asked for them with includeEvents: the steps of its life in time order, whole; an empty list when there are none. The time to the next step is the next event's time.
+    - _array of_ `ServiceConversationEvent`
+      - `action` — string _(enum: `INIT`, `WAIT`, `RING`, `REJECT`, `CANCEL`, `ANSWER`, `END`)_
+      - `reason` — string — The raw reason the PBX gave, upper-cased; on END it is the row's disconnectReason.
+      - `queuePosition` — number — The place in line at this step, as the PBX sends it.
+      - `relatedAgents` — array — The ids of the agents this step concerns: those offered the conversation, cancelled, or answering. Who they are is in the response's agents list. Absent on a step without an agent.
+        - _array of_ `string`
+      - `time` — string **(required)** — When the step happened. _(format=date-time)_
+  - `agents` — array — Set with events: who the agents named in the events' relatedAgents are, each once.
+    - _array of_ `ServiceConversationAgent`
+      - `id` — string **(required)** — The agent's id: the user as a member of this service.
+      - `name` — string — The user's display name.
+      - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+- Errors: `400`, `403`, `404`
+
 #### `POST` `/v2/history/user/calls`
 
 Retrieves list of user calls using filters.
@@ -1582,7 +2049,7 @@ Retrieves list of user calls using filters.
 
 ### Schemas appendix — History API
 
-<details><summary>140 component schemas</summary>
+<details><summary>189 component schemas</summary>
 
 **`ActionElement`**
 
@@ -1722,7 +2189,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
   - _oneOf_ — exactly one of:
     - **`link`**
       - `link` — ButtonLinkHandler **(required)**
-        - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+        - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
     - **`reply`**
       - `reply` — ButtonReplyHandler **(required)**
         - `text` — string _(minLen=1; maxLen=128)_
@@ -1737,7 +2204,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - _oneOf_ — exactly one of:
   - **`link`**
     - `link` — ButtonLinkHandler **(required)**
-      - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+      - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
   - **`reply`**
     - `reply` — ButtonReplyHandler **(required)**
       - `text` — string _(minLen=1; maxLen=128)_
@@ -1747,7 +2214,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 **`ButtonLinkHandler`**
 
-- `url` — string **(required)** _(minLen=3; maxLen=2048)_
+- `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`ButtonReplyHandler`**
 
@@ -3645,9 +4112,348 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `time` — string **(required)**
     - `offset` — number **(required)**
 
+**`GetServiceConversationRequestContent`**
+
+- `target` — union **(required)** — Which service conversation: the member names the kind.
+  - _oneOf_ — exactly one of:
+    - **`call`**
+      - `call` — ServiceConversationCallTarget **(required)** — The service conversation of one call flow.
+        - `callId` — string **(required)** — The call's id, as in ServiceConversationCall.callId.
+        - `flowIndex` — number **(required)** — The call flow, as in ServiceConversationCall.flowIndex. _(min=0)_
+        - `serviceId` — string — The service, needed only in the rare case where one call flow entered two services. Absent: the service conversation that entered first.
+- `includeEvents` — boolean — True: the response also carries the conversation's lifecycle events. Absent or false: the row only.
+
+**`GetServiceConversationResponseContent`**
+
+- `conversation` — ServiceConversation **(required)** — One service conversation: the stay of one conversation in one service. The fields here hold for any kind of conversation; what is specific to a kind is in entity.
+  - `entity` — union **(required)** — What is specific to a kind of conversation. A client must tolerate a member it does not know.
+    - _oneOf_ — exactly one of:
+      - **`call`**
+        - `call` — ServiceConversationCall **(required)** — The call side of a service conversation: the call flow it belongs to, and what only a call has.
+          - _(nesting depth limit — see `ServiceConversationCall` in the Schemas appendix)_
+  - `serviceId` — string **(required)**
+  - `serviceName` — string — The service's name as stored with the conversation. Absent when the PBX sent none.
+  - `enteredAt` — string **(required)** — When the conversation joined the service's queue. _(format=date-time)_
+  - `answeredAt` — string — When an agent answered. Absent when nobody did. _(format=date-time)_
+  - `endedAt` — string **(required)** — When this conversation ended in the service. _(format=date-time)_
+  - `waitMs` — number **(required)** — Time in the service's queue, from entering it to the answer or the exit. The call flow record calls this queueTime; its waitTime is the time in IVR.
+  - `talkAndHoldMs` — number **(required)** — From the answer to the end, hold included; 0 when nobody answered. The call flow record's talkTime excludes hold.
+  - `holdMs` — number — The part of talkAndHoldMs the caller spent on hold. Absent when nobody answered or the PBX did not send it (older PBXs, conversations before the hold time was collected).
+  - `holdCount` — number — How many times the caller was put on hold. Absent when holdMs is.
+  - `maxHoldMs` — number — The longest single hold. Absent when holdMs is.
+  - `endedOnHold` — boolean — True when the caller hung up while on hold. False when the conversation left the service another way (a transfer, the agent hanging up), even with the caller on hold then. Absent when holdMs is.
+  - `talkMs` — number — talkAndHoldMs minus holdMs: the talk without hold. Absent when holdMs is.
+  - `durationMs` — number **(required)** — waitMs plus talkAndHoldMs.
+  - `answered` — boolean **(required)** — True exactly when an agent of the service answered; an unknown row can have answered true.
+  - `answeredBy` — ServiceConversationAgent — Who a service agent is: a user as a member of one service.
+    - `id` — string **(required)** — The agent's id: the user as a member of this service.
+    - `name` — string — The user's display name.
+    - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+  - `agentsRung` — number **(required)** — How many different agents the service offered this conversation to.
+  - `startPosition` — number — The place in line on joining, as the PBX sends it (1 = first).
+  - `finalPosition` — number — The place in line when the wait ended, as the PBX sends it.
+  - `outcome` — string **(required)** — completed | transferred | abandoned | unanswered | unknown. An open vocabulary: a client must tolerate a value not listed here.
+  - `disconnectReason` — string — The reason the conversation left the service, as the PBX gave it on the END event, upper-cased: HANGUP, TRANSFER, FORWARD, PICKUP, TIMEOUT, EMPTY, EXITWITHKEY, JOINEMPTY, FULL, COMPATIBILITY, UNKNOWN. Absent when the END carried none.
+  - `lost` — boolean — Set on abandoned and unanswered rows only: true when this was the last service conversation of its conversation (lost), false when a later one followed (overflow).
+  - `totalQueueWaitMs` — number **(required)** — The total queue wait: waitMs summed over every service conversation of the same conversation, services outside the filter included.
+  - `serviceConversationsCount` — number **(required)** — How many service conversations the same conversation has, services outside the filter included.
+- `events` — array — Set when the request asked for them with includeEvents: the steps of its life in time order, whole; an empty list when there are none. The time to the next step is the next event's time.
+  - _array of_ `ServiceConversationEvent`
+    - `action` — string _(enum: `INIT`, `WAIT`, `RING`, `REJECT`, `CANCEL`, `ANSWER`, `END`)_
+    - `reason` — string — The raw reason the PBX gave, upper-cased; on END it is the row's disconnectReason.
+    - `queuePosition` — number — The place in line at this step, as the PBX sends it.
+    - `relatedAgents` — array — The ids of the agents this step concerns: those offered the conversation, cancelled, or answering. Who they are is in the response's agents list. Absent on a step without an agent.
+      - _array of_ `string`
+    - `time` — string **(required)** — When the step happened. _(format=date-time)_
+- `agents` — array — Set with events: who the agents named in the events' relatedAgents are, each once.
+  - _array of_ `ServiceConversationAgent`
+    - `id` — string **(required)** — The agent's id: the user as a member of this service.
+    - `name` — string — The user's display name.
+    - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+
 **`License`**
 
 - string _(enum: `x-bees`, `uc`)_
+
+**`ListServiceConversationsAggregationsRequestContent`**
+
+- `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
+  - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
+  - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400.
+    - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+    - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+    - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+  - `pbx` — string — Serial of the PBX. With a user or PBX token, any PBX of the token's company, and the token's own PBX when omitted; a PBX of another company gives empty figures. Required with a service or API-key token.
+  - `serviceIds` — array — Services (call groups, queues) to include, by id. _(maxItems=1000)_
+    - _array of_ `string`
+  - `extensions` — array — Users to include, by extension, across every service: the conversations one of them answered, and the conversations nobody answered that rang one of them. Only all-digit extensions are accepted. SLOW PATH. _(maxItems=1000)_
+    - _array of_ `string`
+  - `outcomes` — array — Keep the conversations of the counts named, combined with OR; each value selects exactly the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred). A selection that keeps every conversation is answered as no filter. lost, overflow and received are judged over the whole call, whatever services the request names. SLOW PATH, except a selection that keeps every conversation. _(maxItems=1000)_
+    - _array of_ `ServiceConversationsOutcome`
+  - `hourRange` — ServiceConversationsHourRange — A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to.
+    - `from` — string **(required)** _(pattern=^([01]\d|2[0-3]):[0-5]\d$)_
+    - `to` — string **(required)** _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+  - `daysOfWeek` — array — ISO weekdays to include, 1 = Monday to 7 = Sunday, judged on the queue entry time in the window's timezone. SLOW PATH.
+    - _array of_ `number`
+  - `waitSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+    - `from` — number **(required)** _(min=0; max=216000)_
+    - `to` — number _(min=1; max=216000)_
+  - `talkAndHoldSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+    - `from` — number **(required)** _(min=0; max=216000)_
+    - `to` — number _(min=1; max=216000)_
+  - `disconnectReasons` — array — Keep only the conversations with these disconnect reasons (ServiceConversation.disconnectReason); an empty string keeps the conversations without one. SLOW PATH. _(maxItems=1000)_
+    - _array of_ `string`
+  - `slaSeconds` — number — SLA threshold in seconds, the default for every service not named in serviceSlaSeconds. A multiple of 5 from 5 to 120; 20 when omitted. _(default=20; min=5; max=120)_
+  - `serviceSlaSeconds` — array — Per-service SLA thresholds overriding slaSeconds for the services named. A duplicate serviceId is rejected with 400. _(maxItems=1000)_
+    - _array of_ `ServiceSlaSeconds`
+      - `serviceId` — string **(required)**
+      - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+- `groupBy` — union — The dimension of the aggregation buckets. Each member carries the settings of its grouping and no others.
+  - _oneOf_ — exactly one of:
+    - **`service`**
+      - `service` — ServiceConversationsGroupByService **(required)**
+        - `base` — string — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+    - **`period`**
+      - `period` — ServiceConversationsGroupByPeriod **(required)**
+        - `granularity` — string **(required)** — Time-bucketing axis. WEEK is ISO-8601, Monday-start. HOUR and DAY_OF_WEEK are recurring buckets (hour of day, ISO day 1-7) over the whole window. _(enum: `hour`, `day`, `week`, `month`, `dayOfWeek`)_
+    - **`agent`**
+      - `agent` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+    - **`user`**
+      - `user` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+    - **`disconnectReason`**
+      - `disconnectReason` — ServiceConversationsGroupByDisconnectReason **(required)**
+        - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+    - **`talkAndHoldTime`**
+      - `talkAndHoldTime` — ServiceConversationsGroupByTalkAndHoldTime **(required)** — The ladder of talk and hold time: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default.
+        - `bandSeconds` — number _(default=20; min=1; max=3600)_
+        - `bandSteps` — number _(default=7; min=1; max=60)_
+    - **`waitTime`**
+      - `waitTime` — ServiceConversationsGroupByWaitTime **(required)** — The wait ladder: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default. bandSeconds must be a multiple of 5 and the closed bands must end at or under 120 s, else 400.
+        - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+        - `bandSeconds` — number _(default=20; min=5; max=120)_
+        - `bandSteps` — number _(default=7; min=1; max=60)_
+
+**`ListServiceConversationsAggregationsResponseContent`**
+
+_Fields every response over a window carries besides its figures. Figures lag the live system by up to about a minute._
+
+- `timeZone` — string **(required)** — The IANA timezone the dates and buckets of this response are in: the PBX's own zone unless the request named one of the zones that PBX has stamped.
+- `pbx` — string **(required)** — The PBX serial this response covers: from filter.pbx or from the caller's token.
+- `groupBy` — union — The dimension of the aggregation buckets. Each member carries the settings of its grouping and no others.
+  - _oneOf_ — exactly one of:
+    - **`service`**
+      - `service` — ServiceConversationsGroupByService **(required)**
+        - `base` — string — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+    - **`period`**
+      - `period` — ServiceConversationsGroupByPeriod **(required)**
+        - `granularity` — string **(required)** — Time-bucketing axis. WEEK is ISO-8601, Monday-start. HOUR and DAY_OF_WEEK are recurring buckets (hour of day, ISO day 1-7) over the whole window. _(enum: `hour`, `day`, `week`, `month`, `dayOfWeek`)_
+    - **`agent`**
+      - `agent` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+    - **`user`**
+      - `user` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+    - **`disconnectReason`**
+      - `disconnectReason` — ServiceConversationsGroupByDisconnectReason **(required)**
+        - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+    - **`talkAndHoldTime`**
+      - `talkAndHoldTime` — ServiceConversationsGroupByTalkAndHoldTime **(required)** — The ladder of talk and hold time: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default.
+        - `bandSeconds` — number _(default=20; min=1; max=3600)_
+        - `bandSteps` — number _(default=7; min=1; max=60)_
+    - **`waitTime`**
+      - `waitTime` — ServiceConversationsGroupByWaitTime **(required)** — The wait ladder: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default. bandSeconds must be a multiple of 5 and the closed bands must end at or under 120 s, else 400.
+        - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+        - `bandSeconds` — number _(default=20; min=5; max=120)_
+        - `bandSteps` — number _(default=7; min=1; max=60)_
+- `metrics` — ServiceConversationsMetrics — The metrics of a set of conversations. Every figure is per service conversation: a call that went through several services counts in each with that service's own wait and ringing. Averages are absent when their base is empty.
+  - `counts` — ServiceConversationsCounts **(required)** — Conversation counts by outcome. completed + transferred + abandoned + unanswered + unknown = offered. Conversations whose outcome could not be determined stay in the total as a count of their own and are left out of every average and SLA figure.
+    - `offered` — number **(required)** — Every conversation, all outcomes, unknown included.
+    - `received` — number **(required)** — The conversations that ended in this service: offered - overflow = completed + transferred + lost + unknown.
+    - `completed` — number **(required)** — Answered by an agent and kept: the disconnect reason is neither TRANSFER nor FORWARD.
+    - `transferred` — number **(required)** — Answered by an agent and then handed on (disconnect reason TRANSFER or FORWARD).
+    - `abandoned` — number **(required)** — Nobody answered and the disconnect reason is a hang-up: the caller hung up, or a rule took the call out of the queue.
+    - `shortAbandoned` — number **(required)** — Of abandoned, the conversations whose wait, ring included, was at most 5 seconds.
+    - `unanswered` — number **(required)** — Nobody answered and the wait ended for any other reason: a timeout, an empty queue, the caller leaving by a keypad option, a reason the classification does not name, or a hand-off before anyone answered.
+    - `unknown` — number **(required)** — Conversations whose outcome could not be determined from their events.
+    - `lost` — number **(required)** — Of abandoned and unanswered, those that were the last service conversation of their call: no later service took the caller.
+    - `lostAbandoned` — number **(required)** — Of lost, those that were abandoned.
+    - `lostUnanswered` — number **(required)** — Of lost, those that ended unanswered. lostAbandoned + lostUnanswered = lost.
+    - `overflow` — number **(required)** — abandoned + unanswered - lost: a later service conversation of the call followed.
+  - `rates` — ServiceConversationsRates **(required)** — The shares, as fractions from 0 to 1, computed from the counts of the same block. A rate is absent when its denominator is 0. Over several services or periods do not average them: add the counts and divide once.
+    - `answered` — number — (completed + transferred) / received. _(format=double)_
+    - `transferred` — number — transferred / received. _(format=double)_
+    - `lost` — number — lost / received. _(format=double)_
+    - `abandoned` — number — abandoned / offered. _(format=double)_
+    - `unanswered` — number — unanswered / offered. _(format=double)_
+    - `answeredWithin` — number — sla.answeredWithin / sla.eligible: the service level. _(format=double)_
+    - `abandonedWithin` — number — sla.abandonedWithin / sla.eligible. _(format=double)_
+    - `held` — number — heldConversations / holdKnownConversations: the share of the answered conversations put on hold. Absent when no hold is known. _(format=double)_
+  - `sla` — ServiceConversationsSlaCounts **(required)** — The SLA counts. Over several services or periods, add the counts first and divide once; never average the rates.
+    - `thresholdSeconds` — number **(required)** — The default threshold that applied; in a service bucket, that service's own threshold.
+    - `answeredWithin` — number **(required)** — Completed or transferred conversations whose wait, ring included, is at most the threshold of their service.
+    - `abandonedWithin` — number **(required)** — Abandoned conversations whose wait is at most the threshold of their service, without the short abandons.
+    - `eligible` — number **(required)** — The denominator: counts.offered minus counts.unknown minus counts.shortAbandoned.
+    - `serviceSlaSeconds` — array — Present only when the request sent serviceSlaSeconds: the overrides that applied, i.e. for services with at least one conversation in the window.
+      - _array of_ `ServiceSlaSeconds`
+        - _(nesting depth limit — see `ServiceSlaSeconds` in the Schemas appendix)_
+  - `avgWaitMs` — number — Average wait, ring included, over the conversations whose outcome could be determined. _(format=double)_
+  - `maxWaitMs` — number — The longest wait over the same conversations as avgWaitMs.
+  - `answeredAvgWaitMs` — number — Average wait over completed and transferred conversations. _(format=double)_
+  - `answeredMaxWaitMs` — number — The longest wait over completed and transferred conversations.
+  - `unansweredAvgWaitMs` — number — Average wait over abandoned and unanswered conversations together. _(format=double)_
+  - `unansweredMaxWaitMs` — number — The longest wait over abandoned and unanswered conversations.
+  - `abandonedAvgWaitMs` — number — Average wait over abandoned conversations only: how long callers held before giving up. _(format=double)_
+  - `avgTalkAndHoldMs` — number — Average talk and hold time over completed and transferred conversations. _(format=double)_
+  - `totalTalkAndHoldMs` — number — Total talk and hold time over completed and transferred conversations.
+  - `avgHoldMs` — number — Average hold time over the completed and transferred conversations that were put on hold (hold time above 0). Absent when none was. totalHoldMs / holdKnownConversations gives the average over every conversation whose hold is known. _(format=double)_
+  - `totalHoldMs` — number — Total hold time over completed and transferred conversations whose hold time is known. Absent when none is.
+  - `holdKnownConversations` — number — Completed and transferred conversations whose hold time is known: the base of rates.held. PBXs before the hold time was collected send none.
+  - `heldConversations` — number — Completed and transferred conversations put on hold at least once.
+  - `totalHoldCount` — number — Times the customers were put on hold, over the completed and transferred conversations whose hold count is known.
+  - `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+  - `maxHoldMs` — number — The longest single hold over completed and transferred conversations. Absent when none was held.
+  - `abandonedOnHold` — number — Completed and transferred conversations the customer hung up while on hold.
+  - `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over completed and transferred conversations whose hold time is known. Absent when none is. _(format=double)_
+  - `totalTalkMs` — number — Total talk time without hold over completed and transferred conversations whose hold time is known. Absent when none is.
+  - `avgRingMs` — number — The service's ring time: from the first ring to any agent to the answer or the end, over the conversations of known outcome that rang an agent. _(format=double)_
+  - `avgAnsweringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer, over completed and transferred conversations that carry one. _(format=double)_
+  - `avgAnsweringAgentRingMs` — number — How long the answering agent's phone actually rang, over completed and transferred conversations that carry one. _(format=double)_
+  - `abandonedAvgStartPosition` — number — Average queue position on entry, over abandoned conversations. _(format=double)_
+  - `abandonedAvgFinalPosition` — number — Average queue position when the conversation ended, over abandoned conversations. _(format=double)_
+  - `maxStartPosition` — number **(required)** — The highest place in line any caller had on joining, over every conversation; with several services, the busiest one's.
+  - `maxStartPositionAnswered` — number **(required)** — The deepest place in line on joining, over completed and transferred conversations.
+  - `maxStartPositionAbandonedOrUnanswered` — number **(required)** — The deepest place in line on joining, over abandoned and unanswered conversations.
+  - `maxFinalPositionAbandoned` — number **(required)** — The deepest place in line when the caller hung up while waiting.
+  - `maxFinalPositionUnanswered` — number **(required)** — The deepest place in line when the wait ended unanswered.
+- `total` — number — Set with a breakdown or a wait ladder (bucket figures answered, unanswered or waitBand): the conversations the buckets count together; a bucket's share is its count divided by total. With agent and user only conversations with a recorded answering agent are in a bucket, so total can be lower than the answered count.
+- `buckets` — array — Set with groupBy: one bucket per value, in the order of the dimension (services and agents by id, periods by time, bands by band number, disconnect reasons by count, highest first). Bands and periods are dense: an empty one has zero counts.
+  - _array of_ `ServiceConversationsBucket`
+    - `key` — string **(required)** — Identifies the bucket within the response: the serviceId (service), the period key (period: HH:00, 1-7, YYYY-MM-DD, YYYY-Www or YYYY-MM), the agent's id (agent), the extension (user), outcome/disconnectReason (disconnectReason), or the band number from 1 (talkAndHoldTime, waitTime).
+    - `group` — union **(required)** — What a bucket is: the member is the one of the request's groupBy.
+      - _oneOf_ — exactly one of:
+        - **`service`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`period`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`agent`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`user`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`disconnectReason`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`talkAndHoldTime`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`waitTime`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `figures` — union **(required)** — What a bucket counts. metrics: service without a base, and period. answered and unanswered: the breakdown of that base (agent, user, disconnectReason, talkAndHoldTime, and service with a base). waitBand: waitTime.
+      - _oneOf_ — exactly one of:
+        - **`metrics`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`answered`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`unanswered`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`waitBand`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
+      - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
+      - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400.
+        - _(nesting depth limit — see `ServiceConversationsDate` in the Schemas appendix)_
+      - `pbx` — string — Serial of the PBX. With a user or PBX token, any PBX of the token's company, and the token's own PBX when omitted; a PBX of another company gives empty figures. Required with a service or API-key token.
+      - `serviceIds` — array — Services (call groups, queues) to include, by id. _(maxItems=1000)_
+        - _array of_ `string`
+      - `extensions` — array — Users to include, by extension, across every service: the conversations one of them answered, and the conversations nobody answered that rang one of them. Only all-digit extensions are accepted. SLOW PATH. _(maxItems=1000)_
+        - _array of_ `string`
+      - `outcomes` — array — Keep the conversations of the counts named, combined with OR; each value selects exactly the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred). A selection that keeps every conversation is answered as no filter. lost, overflow and received are judged over the whole call, whatever services the request names. SLOW PATH, except a selection that keeps every conversation. _(maxItems=1000)_
+        - _(nesting depth limit — see `ServiceConversationsOutcome` in the Schemas appendix)_
+      - `hourRange` — ServiceConversationsHourRange — A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to.
+        - _(nesting depth limit — see `ServiceConversationsHourRange` in the Schemas appendix)_
+      - `daysOfWeek` — array — ISO weekdays to include, 1 = Monday to 7 = Sunday, judged on the queue entry time in the window's timezone. SLOW PATH.
+        - _array of_ `number`
+      - `waitSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+        - _(nesting depth limit — see `ServiceConversationsSecondsRange` in the Schemas appendix)_
+      - `talkAndHoldSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+        - _(nesting depth limit — see `ServiceConversationsSecondsRange` in the Schemas appendix)_
+      - `disconnectReasons` — array — Keep only the conversations with these disconnect reasons (ServiceConversation.disconnectReason); an empty string keeps the conversations without one. SLOW PATH. _(maxItems=1000)_
+        - _array of_ `string`
+      - `slaSeconds` — number — SLA threshold in seconds, the default for every service not named in serviceSlaSeconds. A multiple of 5 from 5 to 120; 20 when omitted. _(default=20; min=5; max=120)_
+      - `serviceSlaSeconds` — array — Per-service SLA thresholds overriding slaSeconds for the services named. A duplicate serviceId is rejected with 400. _(maxItems=1000)_
+        - _(nesting depth limit — see `ServiceSlaSeconds` in the Schemas appendix)_
+
+**`ListServiceConversationsRequestContent`**
+
+- `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
+  - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
+  - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400.
+    - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+    - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+    - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+  - `pbx` — string — Serial of the PBX. With a user or PBX token, any PBX of the token's company, and the token's own PBX when omitted; a PBX of another company gives empty figures. Required with a service or API-key token.
+  - `serviceIds` — array — Services (call groups, queues) to include, by id. _(maxItems=1000)_
+    - _array of_ `string`
+  - `extensions` — array — Users to include, by extension, across every service: the conversations one of them answered, and the conversations nobody answered that rang one of them. Only all-digit extensions are accepted. SLOW PATH. _(maxItems=1000)_
+    - _array of_ `string`
+  - `outcomes` — array — Keep the conversations of the counts named, combined with OR; each value selects exactly the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred). A selection that keeps every conversation is answered as no filter. lost, overflow and received are judged over the whole call, whatever services the request names. SLOW PATH, except a selection that keeps every conversation. _(maxItems=1000)_
+    - _array of_ `ServiceConversationsOutcome`
+  - `hourRange` — ServiceConversationsHourRange — A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to.
+    - `from` — string **(required)** _(pattern=^([01]\d|2[0-3]):[0-5]\d$)_
+    - `to` — string **(required)** _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+  - `daysOfWeek` — array — ISO weekdays to include, 1 = Monday to 7 = Sunday, judged on the queue entry time in the window's timezone. SLOW PATH.
+    - _array of_ `number`
+  - `waitSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+    - `from` — number **(required)** _(min=0; max=216000)_
+    - `to` — number _(min=1; max=216000)_
+  - `talkAndHoldSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+    - `from` — number **(required)** _(min=0; max=216000)_
+    - `to` — number _(min=1; max=216000)_
+  - `disconnectReasons` — array — Keep only the conversations with these disconnect reasons (ServiceConversation.disconnectReason); an empty string keeps the conversations without one. SLOW PATH. _(maxItems=1000)_
+    - _array of_ `string`
+  - `slaSeconds` — number — SLA threshold in seconds, the default for every service not named in serviceSlaSeconds. A multiple of 5 from 5 to 120; 20 when omitted. _(default=20; min=5; max=120)_
+  - `serviceSlaSeconds` — array — Per-service SLA thresholds overriding slaSeconds for the services named. A duplicate serviceId is rejected with 400. _(maxItems=1000)_
+    - _array of_ `ServiceSlaSeconds`
+      - `serviceId` — string **(required)**
+      - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+- `conversationId` — string — Only the service conversations of this one conversation, by its id: with filter.entity call, the call's id (its session id, shared by all its flows, as in ServiceConversationCall.callId). A drill-down uses it to show every service a call went through. The filter still applies; a key lookup, however long the window.
+- `cursor` — string — The previous page's nextCursor, passed back unchanged; omit it, or send it empty, for the first page. A malformed cursor is rejected with 400. _(maxLen=2048)_
+- `limit` — number — Rows per page, 1 to 200; 50 when omitted. _(default=50; min=1; max=200)_
+
+**`ListServiceConversationsResponseContent`**
+
+_Fields every response over a window carries besides its figures. Figures lag the live system by up to about a minute._
+
+- `timeZone` — string **(required)** — The IANA timezone the dates and buckets of this response are in: the PBX's own zone unless the request named one of the zones that PBX has stamped.
+- `pbx` — string **(required)** — The PBX serial this response covers: from filter.pbx or from the caller's token.
+- `items` — array **(required)**
+  - _array of_ `ServiceConversation`
+    - `entity` — union **(required)** — What is specific to a kind of conversation. A client must tolerate a member it does not know.
+      - _oneOf_ — exactly one of:
+        - **`call`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `serviceId` — string **(required)**
+    - `serviceName` — string — The service's name as stored with the conversation. Absent when the PBX sent none.
+    - `enteredAt` — string **(required)** — When the conversation joined the service's queue. _(format=date-time)_
+    - `answeredAt` — string — When an agent answered. Absent when nobody did. _(format=date-time)_
+    - `endedAt` — string **(required)** — When this conversation ended in the service. _(format=date-time)_
+    - `waitMs` — number **(required)** — Time in the service's queue, from entering it to the answer or the exit. The call flow record calls this queueTime; its waitTime is the time in IVR.
+    - `talkAndHoldMs` — number **(required)** — From the answer to the end, hold included; 0 when nobody answered. The call flow record's talkTime excludes hold.
+    - `holdMs` — number — The part of talkAndHoldMs the caller spent on hold. Absent when nobody answered or the PBX did not send it (older PBXs, conversations before the hold time was collected).
+    - `holdCount` — number — How many times the caller was put on hold. Absent when holdMs is.
+    - `maxHoldMs` — number — The longest single hold. Absent when holdMs is.
+    - `endedOnHold` — boolean — True when the caller hung up while on hold. False when the conversation left the service another way (a transfer, the agent hanging up), even with the caller on hold then. Absent when holdMs is.
+    - `talkMs` — number — talkAndHoldMs minus holdMs: the talk without hold. Absent when holdMs is.
+    - `durationMs` — number **(required)** — waitMs plus talkAndHoldMs.
+    - `answered` — boolean **(required)** — True exactly when an agent of the service answered; an unknown row can have answered true.
+    - `answeredBy` — ServiceConversationAgent — Who a service agent is: a user as a member of one service.
+      - `id` — string **(required)** — The agent's id: the user as a member of this service.
+      - `name` — string — The user's display name.
+      - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+    - `agentsRung` — number **(required)** — How many different agents the service offered this conversation to.
+    - `startPosition` — number — The place in line on joining, as the PBX sends it (1 = first).
+    - `finalPosition` — number — The place in line when the wait ended, as the PBX sends it.
+    - `outcome` — string **(required)** — completed | transferred | abandoned | unanswered | unknown. An open vocabulary: a client must tolerate a value not listed here.
+    - `disconnectReason` — string — The reason the conversation left the service, as the PBX gave it on the END event, upper-cased: HANGUP, TRANSFER, FORWARD, PICKUP, TIMEOUT, EMPTY, EXITWITHKEY, JOINEMPTY, FULL, COMPATIBILITY, UNKNOWN. Absent when the END carried none.
+    - `lost` — boolean — Set on abandoned and unanswered rows only: true when this was the last service conversation of its conversation (lost), false when a later one followed (overflow).
+    - `totalQueueWaitMs` — number **(required)** — The total queue wait: waitMs summed over every service conversation of the same conversation, services outside the filter included.
+    - `serviceConversationsCount` — number **(required)** — How many service conversations the same conversation has, services outside the filter included.
+- `nextCursor` — string — Cursor for the next page; absent on the last page.
 
 **`Message`**
 
@@ -4175,6 +4981,787 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 **`RecordType`**
 
 - string _(enum: `call`, `call_transcription`, `call_annotations`, `conference`, `conference_transcription`, `conference_annotations`, `chat`, `chat_transcription`, `chat_annotations`)_
+
+**`ServiceCallAction`**
+
+- string _(enum: `INIT`, `WAIT`, `RING`, `REJECT`, `CANCEL`, `ANSWER`, `END`)_
+
+**`ServiceConversation`**
+
+_One service conversation: the stay of one conversation in one service. The fields here hold for any kind of conversation; what is specific to a kind is in entity._
+
+- `entity` — union **(required)** — What is specific to a kind of conversation. A client must tolerate a member it does not know.
+  - _oneOf_ — exactly one of:
+    - **`call`**
+      - `call` — ServiceConversationCall **(required)** — The call side of a service conversation: the call flow it belongs to, and what only a call has.
+        - `callId` — string **(required)** — The call's id (its session id), shared by every flow of the call.
+        - `flowIndex` — number **(required)** — The call flow, as in the call flow record: the PBX's step number within the call; not guaranteed to be consecutive.
+        - `customer` — ServiceCustomer
+          - _(nesting depth limit — see `ServiceCustomer` in the Schemas appendix)_
+        - `ringMs` — number — From the first ring to any agent to the answer or the end; inside waitMs. Absent when no agent was rung. The call flow record calls ringing connectTime.
+        - `answeringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer. Absent when nobody answered or no ring was recorded for that agent.
+        - `answeringAgentRingMs` — number — How long the answering agent's phone actually rang, its rings added up. Absent when nobody answered or no ring was recorded for that agent.
+        - `totalQueueRingMs` — number **(required)** — The call's total ringing: ringMs summed over every service conversation of the call, services outside the filter included.
+- `serviceId` — string **(required)**
+- `serviceName` — string — The service's name as stored with the conversation. Absent when the PBX sent none.
+- `enteredAt` — string **(required)** — When the conversation joined the service's queue. _(format=date-time)_
+- `answeredAt` — string — When an agent answered. Absent when nobody did. _(format=date-time)_
+- `endedAt` — string **(required)** — When this conversation ended in the service. _(format=date-time)_
+- `waitMs` — number **(required)** — Time in the service's queue, from entering it to the answer or the exit. The call flow record calls this queueTime; its waitTime is the time in IVR.
+- `talkAndHoldMs` — number **(required)** — From the answer to the end, hold included; 0 when nobody answered. The call flow record's talkTime excludes hold.
+- `holdMs` — number — The part of talkAndHoldMs the caller spent on hold. Absent when nobody answered or the PBX did not send it (older PBXs, conversations before the hold time was collected).
+- `holdCount` — number — How many times the caller was put on hold. Absent when holdMs is.
+- `maxHoldMs` — number — The longest single hold. Absent when holdMs is.
+- `endedOnHold` — boolean — True when the caller hung up while on hold. False when the conversation left the service another way (a transfer, the agent hanging up), even with the caller on hold then. Absent when holdMs is.
+- `talkMs` — number — talkAndHoldMs minus holdMs: the talk without hold. Absent when holdMs is.
+- `durationMs` — number **(required)** — waitMs plus talkAndHoldMs.
+- `answered` — boolean **(required)** — True exactly when an agent of the service answered; an unknown row can have answered true.
+- `answeredBy` — ServiceConversationAgent — Who a service agent is: a user as a member of one service.
+  - `id` — string **(required)** — The agent's id: the user as a member of this service.
+  - `name` — string — The user's display name.
+  - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+- `agentsRung` — number **(required)** — How many different agents the service offered this conversation to.
+- `startPosition` — number — The place in line on joining, as the PBX sends it (1 = first).
+- `finalPosition` — number — The place in line when the wait ended, as the PBX sends it.
+- `outcome` — string **(required)** — completed | transferred | abandoned | unanswered | unknown. An open vocabulary: a client must tolerate a value not listed here.
+- `disconnectReason` — string — The reason the conversation left the service, as the PBX gave it on the END event, upper-cased: HANGUP, TRANSFER, FORWARD, PICKUP, TIMEOUT, EMPTY, EXITWITHKEY, JOINEMPTY, FULL, COMPATIBILITY, UNKNOWN. Absent when the END carried none.
+- `lost` — boolean — Set on abandoned and unanswered rows only: true when this was the last service conversation of its conversation (lost), false when a later one followed (overflow).
+- `totalQueueWaitMs` — number **(required)** — The total queue wait: waitMs summed over every service conversation of the same conversation, services outside the filter included.
+- `serviceConversationsCount` — number **(required)** — How many service conversations the same conversation has, services outside the filter included.
+
+**`ServiceConversationAgent`**
+
+_Who a service agent is: a user as a member of one service._
+
+- `id` — string **(required)** — The agent's id: the user as a member of this service.
+- `name` — string — The user's display name.
+- `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+
+**`ServiceConversationCall`**
+
+_The call side of a service conversation: the call flow it belongs to, and what only a call has._
+
+- `callId` — string **(required)** — The call's id (its session id), shared by every flow of the call.
+- `flowIndex` — number **(required)** — The call flow, as in the call flow record: the PBX's step number within the call; not guaranteed to be consecutive.
+- `customer` — ServiceCustomer
+  - `phone` — string **(required)**
+  - `name` — string
+- `ringMs` — number — From the first ring to any agent to the answer or the end; inside waitMs. Absent when no agent was rung. The call flow record calls ringing connectTime.
+- `answeringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer. Absent when nobody answered or no ring was recorded for that agent.
+- `answeringAgentRingMs` — number — How long the answering agent's phone actually rang, its rings added up. Absent when nobody answered or no ring was recorded for that agent.
+- `totalQueueRingMs` — number **(required)** — The call's total ringing: ringMs summed over every service conversation of the call, services outside the filter included.
+
+**`ServiceConversationCallTarget`**
+
+_The service conversation of one call flow._
+
+- `callId` — string **(required)** — The call's id, as in ServiceConversationCall.callId.
+- `flowIndex` — number **(required)** — The call flow, as in ServiceConversationCall.flowIndex. _(min=0)_
+- `serviceId` — string — The service, needed only in the rare case where one call flow entered two services. Absent: the service conversation that entered first.
+
+**`ServiceConversationEntity`**
+
+_What is specific to a kind of conversation. A client must tolerate a member it does not know._
+
+- _oneOf_ — exactly one of:
+  - **`call`**
+    - `call` — ServiceConversationCall **(required)** — The call side of a service conversation: the call flow it belongs to, and what only a call has.
+      - `callId` — string **(required)** — The call's id (its session id), shared by every flow of the call.
+      - `flowIndex` — number **(required)** — The call flow, as in the call flow record: the PBX's step number within the call; not guaranteed to be consecutive.
+      - `customer` — ServiceCustomer
+        - `phone` — string **(required)**
+        - `name` — string
+      - `ringMs` — number — From the first ring to any agent to the answer or the end; inside waitMs. Absent when no agent was rung. The call flow record calls ringing connectTime.
+      - `answeringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer. Absent when nobody answered or no ring was recorded for that agent.
+      - `answeringAgentRingMs` — number — How long the answering agent's phone actually rang, its rings added up. Absent when nobody answered or no ring was recorded for that agent.
+      - `totalQueueRingMs` — number **(required)** — The call's total ringing: ringMs summed over every service conversation of the call, services outside the filter included.
+
+**`ServiceConversationEntityType`**
+
+_The kinds of conversation a service handles._
+
+- string _(enum: `call`)_
+
+**`ServiceConversationEvent`**
+
+_One step in the life of a service conversation, as the stream API's service-call record has it: the action, its reason, the place in line, and the ids of the agents the step concerns (relatedAgents); who those agents are is in the response's agents list. action and reason are returned upper-cased. time can be in whole seconds on some calls._
+
+- `action` — string _(enum: `INIT`, `WAIT`, `RING`, `REJECT`, `CANCEL`, `ANSWER`, `END`)_
+- `reason` — string — The raw reason the PBX gave, upper-cased; on END it is the row's disconnectReason.
+- `queuePosition` — number — The place in line at this step, as the PBX sends it.
+- `relatedAgents` — array — The ids of the agents this step concerns: those offered the conversation, cancelled, or answering. Who they are is in the response's agents list. Absent on a step without an agent.
+  - _array of_ `string`
+- `time` — string **(required)** — When the step happened. _(format=date-time)_
+
+**`ServiceConversationNotFoundExceptionResponseContent`**
+
+- `message` — string
+
+**`ServiceConversationTarget`**
+
+_Which service conversation: the member names the kind._
+
+- _oneOf_ — exactly one of:
+  - **`call`**
+    - `call` — ServiceConversationCallTarget **(required)** — The service conversation of one call flow.
+      - `callId` — string **(required)** — The call's id, as in ServiceConversationCall.callId.
+      - `flowIndex` — number **(required)** — The call flow, as in ServiceConversationCall.flowIndex. _(min=0)_
+      - `serviceId` — string — The service, needed only in the rare case where one call flow entered two services. Absent: the service conversation that entered first.
+
+**`ServiceConversationsAgentGroup`**
+
+- `agent` — ServiceConversationAgent **(required)** — Who a service agent is: a user as a member of one service.
+  - `id` — string **(required)** — The agent's id: the user as a member of this service.
+  - `name` — string — The user's display name.
+  - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+- `serviceId` — string **(required)** — The service the agent is a member of.
+- `serviceName` — string
+
+**`ServiceConversationsAnsweredFigures`**
+
+_The breakdown figures of a bucket over answered conversations._
+
+- `conversations` — number **(required)** — Conversations in this bucket; summed over the buckets it is total.
+- `completed` — number **(required)** — The completed ones. completed + transferred = conversations.
+- `transferred` — number **(required)** — The transferred ones.
+- `avgWaitMs` — number — Average wait, ring included. Absent on an empty band. _(format=double)_
+- `maxWaitMs` — number — The longest wait. Absent on an empty band.
+- `totalWaitMs` — number — Sum of the waits; avgWaitMs times conversations.
+- `avgTalkAndHoldMs` — number — Average talk and hold time. Absent on an empty band. _(format=double)_
+- `totalTalkAndHoldMs` — number — Total talk and hold time.
+- `avgHoldMs` — number — Average hold time over the held conversations (hold time above 0). Absent when none was held. _(format=double)_
+- `totalHoldMs` — number — Total hold time over the conversations whose hold time is known. Absent when none is.
+- `holdKnownConversations` — number — Conversations whose hold time is known: the base of the held share. PBXs before the hold time was collected send none.
+- `heldConversations` — number — Conversations put on hold at least once.
+- `totalHoldCount` — number — Times the customers were put on hold, over the conversations whose hold count is known.
+- `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+- `maxHoldMs` — number — The longest single hold. Absent when none was held.
+- `abandonedOnHold` — number — Conversations the customer hung up while on hold.
+- `totalTalkMs` — number — Total talk time without hold (talkAndHold minus hold) over the conversations whose hold time is known. Absent when none is.
+- `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over the conversations whose hold time is known. Absent when none is. _(format=double)_
+- `totalAnsweringAgentRingToAnswerMs` — number — Sum of the ring-to-answer times of the answering agents, over the conversations that carry one.
+- `totalAnsweringAgentRingMs` — number — Sum of the times the answering agents' phones actually rang, over the conversations that carry one.
+- `avgFinalPosition` — number — With groupBy service: the average queue position at answer. _(format=double)_
+
+**`ServiceConversationsBase`**
+
+_The conversations a grouping counts._
+
+- string _(enum: `answered`, `unanswered`)_
+
+**`ServiceConversationsBucket`**
+
+_One aggregation bucket: what it is (group), what it counts (figures) and the filter that lists its conversations._
+
+- `key` — string **(required)** — Identifies the bucket within the response: the serviceId (service), the period key (period: HH:00, 1-7, YYYY-MM-DD, YYYY-Www or YYYY-MM), the agent's id (agent), the extension (user), outcome/disconnectReason (disconnectReason), or the band number from 1 (talkAndHoldTime, waitTime).
+- `group` — union **(required)** — What a bucket is: the member is the one of the request's groupBy.
+  - _oneOf_ — exactly one of:
+    - **`service`**
+      - `service` — ServiceConversationsServiceGroup **(required)**
+        - `serviceId` — string **(required)**
+        - `serviceName` — string — The service's name as stored with its conversations. Absent when the PBX sent none.
+    - **`period`**
+      - `period` — ServiceConversationsPeriodGroup **(required)**
+        - `sortKey` — number **(required)** — The bucket's place in the series, counted from 1; the buckets are returned in this order.
+        - `bucketStart` — string — Set with granularity day, week or month: the bucket's local start. _(format=date-time)_
+    - **`agent`**
+      - `agent` — ServiceConversationsAgentGroup **(required)**
+        - `agent` — ServiceConversationAgent **(required)** — Who a service agent is: a user as a member of one service.
+          - _(nesting depth limit — see `ServiceConversationAgent` in the Schemas appendix)_
+        - `serviceId` — string **(required)** — The service the agent is a member of.
+        - `serviceName` — string
+    - **`user`**
+      - `user` — ServiceConversationsUserGroup **(required)** — A user across every service of the filter.
+        - `userExtension` — string **(required)**
+        - `name` — string — A non-empty name the conversations of the window carry for this user; resolve the display name from the PBX user list by extension and use this as the fallback.
+    - **`disconnectReason`**
+      - `disconnectReason` — ServiceConversationsDisconnectReasonGroup **(required)**
+        - `outcome` — string **(required)** — The outcome value.
+        - `disconnectReason` — string — The disconnect reason beside the outcome. Absent for the conversations without one.
+    - **`talkAndHoldTime`**
+      - `talkAndHoldTime` — ServiceConversationsTalkAndHoldBand **(required)** — A band of talk and hold time: bandNo from 1, fromSeconds and toSeconds inclusive, toSeconds absent on the open last band.
+        - `bandNo` — number **(required)**
+        - `fromSeconds` — number **(required)** — Lowest whole second in the band. Band 1 starts at 1 but also holds the conversations with under 1 s.
+        - `toSeconds` — number — Highest whole second in the band. Absent on the last band.
+    - **`waitTime`**
+      - `waitTime` — ServiceConversationsWaitBandGroup **(required)**
+        - `bandNo` — number **(required)**
+        - `withinSeconds` — number — The band's upper bound, seconds. Absent on the open last band.
+- `figures` — union **(required)** — What a bucket counts. metrics: service without a base, and period. answered and unanswered: the breakdown of that base (agent, user, disconnectReason, talkAndHoldTime, and service with a base). waitBand: waitTime.
+  - _oneOf_ — exactly one of:
+    - **`metrics`**
+      - `metrics` — ServiceConversationsMetrics **(required)** — The metrics of a set of conversations. Every figure is per service conversation: a call that went through several services counts in each with that service's own wait and ringing. Averages are absent when their base is empty.
+        - `counts` — ServiceConversationsCounts **(required)** — Conversation counts by outcome. completed + transferred + abandoned + unanswered + unknown = offered. Conversations whose outcome could not be determined stay in the total as a count of their own and are left out of every average and SLA figure.
+          - _(nesting depth limit — see `ServiceConversationsCounts` in the Schemas appendix)_
+        - `rates` — ServiceConversationsRates **(required)** — The shares, as fractions from 0 to 1, computed from the counts of the same block. A rate is absent when its denominator is 0. Over several services or periods do not average them: add the counts and divide once.
+          - _(nesting depth limit — see `ServiceConversationsRates` in the Schemas appendix)_
+        - `sla` — ServiceConversationsSlaCounts **(required)** — The SLA counts. Over several services or periods, add the counts first and divide once; never average the rates.
+          - _(nesting depth limit — see `ServiceConversationsSlaCounts` in the Schemas appendix)_
+        - `avgWaitMs` — number — Average wait, ring included, over the conversations whose outcome could be determined. _(format=double)_
+        - `maxWaitMs` — number — The longest wait over the same conversations as avgWaitMs.
+        - `answeredAvgWaitMs` — number — Average wait over completed and transferred conversations. _(format=double)_
+        - `answeredMaxWaitMs` — number — The longest wait over completed and transferred conversations.
+        - `unansweredAvgWaitMs` — number — Average wait over abandoned and unanswered conversations together. _(format=double)_
+        - `unansweredMaxWaitMs` — number — The longest wait over abandoned and unanswered conversations.
+        - `abandonedAvgWaitMs` — number — Average wait over abandoned conversations only: how long callers held before giving up. _(format=double)_
+        - `avgTalkAndHoldMs` — number — Average talk and hold time over completed and transferred conversations. _(format=double)_
+        - `totalTalkAndHoldMs` — number — Total talk and hold time over completed and transferred conversations.
+        - `avgHoldMs` — number — Average hold time over the completed and transferred conversations that were put on hold (hold time above 0). Absent when none was. totalHoldMs / holdKnownConversations gives the average over every conversation whose hold is known. _(format=double)_
+        - `totalHoldMs` — number — Total hold time over completed and transferred conversations whose hold time is known. Absent when none is.
+        - `holdKnownConversations` — number — Completed and transferred conversations whose hold time is known: the base of rates.held. PBXs before the hold time was collected send none.
+        - `heldConversations` — number — Completed and transferred conversations put on hold at least once.
+        - `totalHoldCount` — number — Times the customers were put on hold, over the completed and transferred conversations whose hold count is known.
+        - `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+        - `maxHoldMs` — number — The longest single hold over completed and transferred conversations. Absent when none was held.
+        - `abandonedOnHold` — number — Completed and transferred conversations the customer hung up while on hold.
+        - `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over completed and transferred conversations whose hold time is known. Absent when none is. _(format=double)_
+        - `totalTalkMs` — number — Total talk time without hold over completed and transferred conversations whose hold time is known. Absent when none is.
+        - `avgRingMs` — number — The service's ring time: from the first ring to any agent to the answer or the end, over the conversations of known outcome that rang an agent. _(format=double)_
+        - `avgAnsweringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer, over completed and transferred conversations that carry one. _(format=double)_
+        - `avgAnsweringAgentRingMs` — number — How long the answering agent's phone actually rang, over completed and transferred conversations that carry one. _(format=double)_
+        - `abandonedAvgStartPosition` — number — Average queue position on entry, over abandoned conversations. _(format=double)_
+        - `abandonedAvgFinalPosition` — number — Average queue position when the conversation ended, over abandoned conversations. _(format=double)_
+        - `maxStartPosition` — number **(required)** — The highest place in line any caller had on joining, over every conversation; with several services, the busiest one's.
+        - `maxStartPositionAnswered` — number **(required)** — The deepest place in line on joining, over completed and transferred conversations.
+        - `maxStartPositionAbandonedOrUnanswered` — number **(required)** — The deepest place in line on joining, over abandoned and unanswered conversations.
+        - `maxFinalPositionAbandoned` — number **(required)** — The deepest place in line when the caller hung up while waiting.
+        - `maxFinalPositionUnanswered` — number **(required)** — The deepest place in line when the wait ended unanswered.
+    - **`answered`**
+      - `answered` — ServiceConversationsAnsweredFigures **(required)** — The breakdown figures of a bucket over answered conversations.
+        - `conversations` — number **(required)** — Conversations in this bucket; summed over the buckets it is total.
+        - `completed` — number **(required)** — The completed ones. completed + transferred = conversations.
+        - `transferred` — number **(required)** — The transferred ones.
+        - `avgWaitMs` — number — Average wait, ring included. Absent on an empty band. _(format=double)_
+        - `maxWaitMs` — number — The longest wait. Absent on an empty band.
+        - `totalWaitMs` — number — Sum of the waits; avgWaitMs times conversations.
+        - `avgTalkAndHoldMs` — number — Average talk and hold time. Absent on an empty band. _(format=double)_
+        - `totalTalkAndHoldMs` — number — Total talk and hold time.
+        - `avgHoldMs` — number — Average hold time over the held conversations (hold time above 0). Absent when none was held. _(format=double)_
+        - `totalHoldMs` — number — Total hold time over the conversations whose hold time is known. Absent when none is.
+        - `holdKnownConversations` — number — Conversations whose hold time is known: the base of the held share. PBXs before the hold time was collected send none.
+        - `heldConversations` — number — Conversations put on hold at least once.
+        - `totalHoldCount` — number — Times the customers were put on hold, over the conversations whose hold count is known.
+        - `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+        - `maxHoldMs` — number — The longest single hold. Absent when none was held.
+        - `abandonedOnHold` — number — Conversations the customer hung up while on hold.
+        - `totalTalkMs` — number — Total talk time without hold (talkAndHold minus hold) over the conversations whose hold time is known. Absent when none is.
+        - `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over the conversations whose hold time is known. Absent when none is. _(format=double)_
+        - `totalAnsweringAgentRingToAnswerMs` — number — Sum of the ring-to-answer times of the answering agents, over the conversations that carry one.
+        - `totalAnsweringAgentRingMs` — number — Sum of the times the answering agents' phones actually rang, over the conversations that carry one.
+        - `avgFinalPosition` — number — With groupBy service: the average queue position at answer. _(format=double)_
+    - **`unanswered`**
+      - `unanswered` — ServiceConversationsUnansweredFigures **(required)** — The breakdown figures of a bucket over abandoned and unanswered conversations.
+        - `conversations` — number **(required)** — Conversations in this bucket; summed over the buckets it is total.
+        - `abandoned` — number — With groupBy service: the abandoned ones. abandoned + unanswered = conversations.
+        - `unanswered` — number — With groupBy service: the unanswered ones.
+        - `lost` — number — Those that were the last of their call.
+        - `lostAbandoned` — number — Of lost, the abandoned ones.
+        - `lostUnanswered` — number — Of lost, the unanswered ones.
+        - `overflow` — number — Those a later service conversation followed. lost + overflow = conversations.
+        - `avgWaitMs` — number — Average wait, ring included. _(format=double)_
+        - `maxWaitMs` — number — The longest wait.
+        - `totalWaitMs` — number — Sum of the waits; avgWaitMs times conversations.
+        - `avgFinalPosition` — number — With groupBy service: the average queue position at exit, over abandoned conversations. _(format=double)_
+    - **`waitBand`**
+      - `waitBand` — ServiceConversationsWaitBandFigures **(required)** — The counts of one band of the cumulative wait ladder. count is cumulative (this band and every earlier one); delta is this band's own.
+        - `count` — number **(required)**
+        - `delta` — number **(required)**
+        - `lost` — number — Base unanswered: of count, the lost conversations, cumulative.
+        - `lostDelta` — number — Base unanswered: of delta, the lost conversations.
+        - `overflow` — number — Base unanswered: of count, the overflow conversations, cumulative. lost + overflow = count.
+        - `overflowDelta` — number — Base unanswered: of delta, the overflow conversations.
+- `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
+  - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
+  - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400.
+    - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+    - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+    - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+  - `pbx` — string — Serial of the PBX. With a user or PBX token, any PBX of the token's company, and the token's own PBX when omitted; a PBX of another company gives empty figures. Required with a service or API-key token.
+  - `serviceIds` — array — Services (call groups, queues) to include, by id. _(maxItems=1000)_
+    - _array of_ `string`
+  - `extensions` — array — Users to include, by extension, across every service: the conversations one of them answered, and the conversations nobody answered that rang one of them. Only all-digit extensions are accepted. SLOW PATH. _(maxItems=1000)_
+    - _array of_ `string`
+  - `outcomes` — array — Keep the conversations of the counts named, combined with OR; each value selects exactly the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred). A selection that keeps every conversation is answered as no filter. lost, overflow and received are judged over the whole call, whatever services the request names. SLOW PATH, except a selection that keeps every conversation. _(maxItems=1000)_
+    - _array of_ `ServiceConversationsOutcome`
+  - `hourRange` — ServiceConversationsHourRange — A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to.
+    - `from` — string **(required)** _(pattern=^([01]\d|2[0-3]):[0-5]\d$)_
+    - `to` — string **(required)** _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+  - `daysOfWeek` — array — ISO weekdays to include, 1 = Monday to 7 = Sunday, judged on the queue entry time in the window's timezone. SLOW PATH.
+    - _array of_ `number`
+  - `waitSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+    - `from` — number **(required)** _(min=0; max=216000)_
+    - `to` — number _(min=1; max=216000)_
+  - `talkAndHoldSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+    - `from` — number **(required)** _(min=0; max=216000)_
+    - `to` — number _(min=1; max=216000)_
+  - `disconnectReasons` — array — Keep only the conversations with these disconnect reasons (ServiceConversation.disconnectReason); an empty string keeps the conversations without one. SLOW PATH. _(maxItems=1000)_
+    - _array of_ `string`
+  - `slaSeconds` — number — SLA threshold in seconds, the default for every service not named in serviceSlaSeconds. A multiple of 5 from 5 to 120; 20 when omitted. _(default=20; min=5; max=120)_
+  - `serviceSlaSeconds` — array — Per-service SLA thresholds overriding slaSeconds for the services named. A duplicate serviceId is rejected with 400. _(maxItems=1000)_
+    - _array of_ `ServiceSlaSeconds`
+      - `serviceId` — string **(required)**
+      - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+
+**`ServiceConversationsBucketFigures`**
+
+_What a bucket counts. metrics: service without a base, and period. answered and unanswered: the breakdown of that base (agent, user, disconnectReason, talkAndHoldTime, and service with a base). waitBand: waitTime._
+
+- _oneOf_ — exactly one of:
+  - **`metrics`**
+    - `metrics` — ServiceConversationsMetrics **(required)** — The metrics of a set of conversations. Every figure is per service conversation: a call that went through several services counts in each with that service's own wait and ringing. Averages are absent when their base is empty.
+      - `counts` — ServiceConversationsCounts **(required)** — Conversation counts by outcome. completed + transferred + abandoned + unanswered + unknown = offered. Conversations whose outcome could not be determined stay in the total as a count of their own and are left out of every average and SLA figure.
+        - `offered` — number **(required)** — Every conversation, all outcomes, unknown included.
+        - `received` — number **(required)** — The conversations that ended in this service: offered - overflow = completed + transferred + lost + unknown.
+        - `completed` — number **(required)** — Answered by an agent and kept: the disconnect reason is neither TRANSFER nor FORWARD.
+        - `transferred` — number **(required)** — Answered by an agent and then handed on (disconnect reason TRANSFER or FORWARD).
+        - `abandoned` — number **(required)** — Nobody answered and the disconnect reason is a hang-up: the caller hung up, or a rule took the call out of the queue.
+        - `shortAbandoned` — number **(required)** — Of abandoned, the conversations whose wait, ring included, was at most 5 seconds.
+        - `unanswered` — number **(required)** — Nobody answered and the wait ended for any other reason: a timeout, an empty queue, the caller leaving by a keypad option, a reason the classification does not name, or a hand-off before anyone answered.
+        - `unknown` — number **(required)** — Conversations whose outcome could not be determined from their events.
+        - `lost` — number **(required)** — Of abandoned and unanswered, those that were the last service conversation of their call: no later service took the caller.
+        - `lostAbandoned` — number **(required)** — Of lost, those that were abandoned.
+        - `lostUnanswered` — number **(required)** — Of lost, those that ended unanswered. lostAbandoned + lostUnanswered = lost.
+        - `overflow` — number **(required)** — abandoned + unanswered - lost: a later service conversation of the call followed.
+      - `rates` — ServiceConversationsRates **(required)** — The shares, as fractions from 0 to 1, computed from the counts of the same block. A rate is absent when its denominator is 0. Over several services or periods do not average them: add the counts and divide once.
+        - `answered` — number — (completed + transferred) / received. _(format=double)_
+        - `transferred` — number — transferred / received. _(format=double)_
+        - `lost` — number — lost / received. _(format=double)_
+        - `abandoned` — number — abandoned / offered. _(format=double)_
+        - `unanswered` — number — unanswered / offered. _(format=double)_
+        - `answeredWithin` — number — sla.answeredWithin / sla.eligible: the service level. _(format=double)_
+        - `abandonedWithin` — number — sla.abandonedWithin / sla.eligible. _(format=double)_
+        - `held` — number — heldConversations / holdKnownConversations: the share of the answered conversations put on hold. Absent when no hold is known. _(format=double)_
+      - `sla` — ServiceConversationsSlaCounts **(required)** — The SLA counts. Over several services or periods, add the counts first and divide once; never average the rates.
+        - `thresholdSeconds` — number **(required)** — The default threshold that applied; in a service bucket, that service's own threshold.
+        - `answeredWithin` — number **(required)** — Completed or transferred conversations whose wait, ring included, is at most the threshold of their service.
+        - `abandonedWithin` — number **(required)** — Abandoned conversations whose wait is at most the threshold of their service, without the short abandons.
+        - `eligible` — number **(required)** — The denominator: counts.offered minus counts.unknown minus counts.shortAbandoned.
+        - `serviceSlaSeconds` — array — Present only when the request sent serviceSlaSeconds: the overrides that applied, i.e. for services with at least one conversation in the window.
+          - _(nesting depth limit — see `ServiceSlaSeconds` in the Schemas appendix)_
+      - `avgWaitMs` — number — Average wait, ring included, over the conversations whose outcome could be determined. _(format=double)_
+      - `maxWaitMs` — number — The longest wait over the same conversations as avgWaitMs.
+      - `answeredAvgWaitMs` — number — Average wait over completed and transferred conversations. _(format=double)_
+      - `answeredMaxWaitMs` — number — The longest wait over completed and transferred conversations.
+      - `unansweredAvgWaitMs` — number — Average wait over abandoned and unanswered conversations together. _(format=double)_
+      - `unansweredMaxWaitMs` — number — The longest wait over abandoned and unanswered conversations.
+      - `abandonedAvgWaitMs` — number — Average wait over abandoned conversations only: how long callers held before giving up. _(format=double)_
+      - `avgTalkAndHoldMs` — number — Average talk and hold time over completed and transferred conversations. _(format=double)_
+      - `totalTalkAndHoldMs` — number — Total talk and hold time over completed and transferred conversations.
+      - `avgHoldMs` — number — Average hold time over the completed and transferred conversations that were put on hold (hold time above 0). Absent when none was. totalHoldMs / holdKnownConversations gives the average over every conversation whose hold is known. _(format=double)_
+      - `totalHoldMs` — number — Total hold time over completed and transferred conversations whose hold time is known. Absent when none is.
+      - `holdKnownConversations` — number — Completed and transferred conversations whose hold time is known: the base of rates.held. PBXs before the hold time was collected send none.
+      - `heldConversations` — number — Completed and transferred conversations put on hold at least once.
+      - `totalHoldCount` — number — Times the customers were put on hold, over the completed and transferred conversations whose hold count is known.
+      - `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+      - `maxHoldMs` — number — The longest single hold over completed and transferred conversations. Absent when none was held.
+      - `abandonedOnHold` — number — Completed and transferred conversations the customer hung up while on hold.
+      - `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over completed and transferred conversations whose hold time is known. Absent when none is. _(format=double)_
+      - `totalTalkMs` — number — Total talk time without hold over completed and transferred conversations whose hold time is known. Absent when none is.
+      - `avgRingMs` — number — The service's ring time: from the first ring to any agent to the answer or the end, over the conversations of known outcome that rang an agent. _(format=double)_
+      - `avgAnsweringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer, over completed and transferred conversations that carry one. _(format=double)_
+      - `avgAnsweringAgentRingMs` — number — How long the answering agent's phone actually rang, over completed and transferred conversations that carry one. _(format=double)_
+      - `abandonedAvgStartPosition` — number — Average queue position on entry, over abandoned conversations. _(format=double)_
+      - `abandonedAvgFinalPosition` — number — Average queue position when the conversation ended, over abandoned conversations. _(format=double)_
+      - `maxStartPosition` — number **(required)** — The highest place in line any caller had on joining, over every conversation; with several services, the busiest one's.
+      - `maxStartPositionAnswered` — number **(required)** — The deepest place in line on joining, over completed and transferred conversations.
+      - `maxStartPositionAbandonedOrUnanswered` — number **(required)** — The deepest place in line on joining, over abandoned and unanswered conversations.
+      - `maxFinalPositionAbandoned` — number **(required)** — The deepest place in line when the caller hung up while waiting.
+      - `maxFinalPositionUnanswered` — number **(required)** — The deepest place in line when the wait ended unanswered.
+  - **`answered`**
+    - `answered` — ServiceConversationsAnsweredFigures **(required)** — The breakdown figures of a bucket over answered conversations.
+      - `conversations` — number **(required)** — Conversations in this bucket; summed over the buckets it is total.
+      - `completed` — number **(required)** — The completed ones. completed + transferred = conversations.
+      - `transferred` — number **(required)** — The transferred ones.
+      - `avgWaitMs` — number — Average wait, ring included. Absent on an empty band. _(format=double)_
+      - `maxWaitMs` — number — The longest wait. Absent on an empty band.
+      - `totalWaitMs` — number — Sum of the waits; avgWaitMs times conversations.
+      - `avgTalkAndHoldMs` — number — Average talk and hold time. Absent on an empty band. _(format=double)_
+      - `totalTalkAndHoldMs` — number — Total talk and hold time.
+      - `avgHoldMs` — number — Average hold time over the held conversations (hold time above 0). Absent when none was held. _(format=double)_
+      - `totalHoldMs` — number — Total hold time over the conversations whose hold time is known. Absent when none is.
+      - `holdKnownConversations` — number — Conversations whose hold time is known: the base of the held share. PBXs before the hold time was collected send none.
+      - `heldConversations` — number — Conversations put on hold at least once.
+      - `totalHoldCount` — number — Times the customers were put on hold, over the conversations whose hold count is known.
+      - `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+      - `maxHoldMs` — number — The longest single hold. Absent when none was held.
+      - `abandonedOnHold` — number — Conversations the customer hung up while on hold.
+      - `totalTalkMs` — number — Total talk time without hold (talkAndHold minus hold) over the conversations whose hold time is known. Absent when none is.
+      - `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over the conversations whose hold time is known. Absent when none is. _(format=double)_
+      - `totalAnsweringAgentRingToAnswerMs` — number — Sum of the ring-to-answer times of the answering agents, over the conversations that carry one.
+      - `totalAnsweringAgentRingMs` — number — Sum of the times the answering agents' phones actually rang, over the conversations that carry one.
+      - `avgFinalPosition` — number — With groupBy service: the average queue position at answer. _(format=double)_
+  - **`unanswered`**
+    - `unanswered` — ServiceConversationsUnansweredFigures **(required)** — The breakdown figures of a bucket over abandoned and unanswered conversations.
+      - `conversations` — number **(required)** — Conversations in this bucket; summed over the buckets it is total.
+      - `abandoned` — number — With groupBy service: the abandoned ones. abandoned + unanswered = conversations.
+      - `unanswered` — number — With groupBy service: the unanswered ones.
+      - `lost` — number — Those that were the last of their call.
+      - `lostAbandoned` — number — Of lost, the abandoned ones.
+      - `lostUnanswered` — number — Of lost, the unanswered ones.
+      - `overflow` — number — Those a later service conversation followed. lost + overflow = conversations.
+      - `avgWaitMs` — number — Average wait, ring included. _(format=double)_
+      - `maxWaitMs` — number — The longest wait.
+      - `totalWaitMs` — number — Sum of the waits; avgWaitMs times conversations.
+      - `avgFinalPosition` — number — With groupBy service: the average queue position at exit, over abandoned conversations. _(format=double)_
+  - **`waitBand`**
+    - `waitBand` — ServiceConversationsWaitBandFigures **(required)** — The counts of one band of the cumulative wait ladder. count is cumulative (this band and every earlier one); delta is this band's own.
+      - `count` — number **(required)**
+      - `delta` — number **(required)**
+      - `lost` — number — Base unanswered: of count, the lost conversations, cumulative.
+      - `lostDelta` — number — Base unanswered: of delta, the lost conversations.
+      - `overflow` — number — Base unanswered: of count, the overflow conversations, cumulative. lost + overflow = count.
+      - `overflowDelta` — number — Base unanswered: of delta, the overflow conversations.
+
+**`ServiceConversationsBucketGroup`**
+
+_What a bucket is: the member is the one of the request's groupBy._
+
+- _oneOf_ — exactly one of:
+  - **`service`**
+    - `service` — ServiceConversationsServiceGroup **(required)**
+      - `serviceId` — string **(required)**
+      - `serviceName` — string — The service's name as stored with its conversations. Absent when the PBX sent none.
+  - **`period`**
+    - `period` — ServiceConversationsPeriodGroup **(required)**
+      - `sortKey` — number **(required)** — The bucket's place in the series, counted from 1; the buckets are returned in this order.
+      - `bucketStart` — string — Set with granularity day, week or month: the bucket's local start. _(format=date-time)_
+  - **`agent`**
+    - `agent` — ServiceConversationsAgentGroup **(required)**
+      - `agent` — ServiceConversationAgent **(required)** — Who a service agent is: a user as a member of one service.
+        - `id` — string **(required)** — The agent's id: the user as a member of this service.
+        - `name` — string — The user's display name.
+        - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+      - `serviceId` — string **(required)** — The service the agent is a member of.
+      - `serviceName` — string
+  - **`user`**
+    - `user` — ServiceConversationsUserGroup **(required)** — A user across every service of the filter.
+      - `userExtension` — string **(required)**
+      - `name` — string — A non-empty name the conversations of the window carry for this user; resolve the display name from the PBX user list by extension and use this as the fallback.
+  - **`disconnectReason`**
+    - `disconnectReason` — ServiceConversationsDisconnectReasonGroup **(required)**
+      - `outcome` — string **(required)** — The outcome value.
+      - `disconnectReason` — string — The disconnect reason beside the outcome. Absent for the conversations without one.
+  - **`talkAndHoldTime`**
+    - `talkAndHoldTime` — ServiceConversationsTalkAndHoldBand **(required)** — A band of talk and hold time: bandNo from 1, fromSeconds and toSeconds inclusive, toSeconds absent on the open last band.
+      - `bandNo` — number **(required)**
+      - `fromSeconds` — number **(required)** — Lowest whole second in the band. Band 1 starts at 1 but also holds the conversations with under 1 s.
+      - `toSeconds` — number — Highest whole second in the band. Absent on the last band.
+  - **`waitTime`**
+    - `waitTime` — ServiceConversationsWaitBandGroup **(required)**
+      - `bandNo` — number **(required)**
+      - `withinSeconds` — number — The band's upper bound, seconds. Absent on the open last band.
+
+**`ServiceConversationsCounts`**
+
+_Conversation counts by outcome. completed + transferred + abandoned + unanswered + unknown = offered. Conversations whose outcome could not be determined stay in the total as a count of their own and are left out of every average and SLA figure._
+
+- `offered` — number **(required)** — Every conversation, all outcomes, unknown included.
+- `received` — number **(required)** — The conversations that ended in this service: offered - overflow = completed + transferred + lost + unknown.
+- `completed` — number **(required)** — Answered by an agent and kept: the disconnect reason is neither TRANSFER nor FORWARD.
+- `transferred` — number **(required)** — Answered by an agent and then handed on (disconnect reason TRANSFER or FORWARD).
+- `abandoned` — number **(required)** — Nobody answered and the disconnect reason is a hang-up: the caller hung up, or a rule took the call out of the queue.
+- `shortAbandoned` — number **(required)** — Of abandoned, the conversations whose wait, ring included, was at most 5 seconds.
+- `unanswered` — number **(required)** — Nobody answered and the wait ended for any other reason: a timeout, an empty queue, the caller leaving by a keypad option, a reason the classification does not name, or a hand-off before anyone answered.
+- `unknown` — number **(required)** — Conversations whose outcome could not be determined from their events.
+- `lost` — number **(required)** — Of abandoned and unanswered, those that were the last service conversation of their call: no later service took the caller.
+- `lostAbandoned` — number **(required)** — Of lost, those that were abandoned.
+- `lostUnanswered` — number **(required)** — Of lost, those that ended unanswered. lostAbandoned + lostUnanswered = lost.
+- `overflow` — number **(required)** — abandoned + unanswered - lost: a later service conversation of the call followed.
+
+**`ServiceConversationsDate`**
+
+_The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400._
+
+- `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+- `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+- `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+
+**`ServiceConversationsDisconnectReasonGroup`**
+
+- `outcome` — string **(required)** — The outcome value.
+- `disconnectReason` — string — The disconnect reason beside the outcome. Absent for the conversations without one.
+
+**`ServiceConversationsFilter`**
+
+_What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page._
+
+- `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
+- `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400.
+  - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+  - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+  - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+- `pbx` — string — Serial of the PBX. With a user or PBX token, any PBX of the token's company, and the token's own PBX when omitted; a PBX of another company gives empty figures. Required with a service or API-key token.
+- `serviceIds` — array — Services (call groups, queues) to include, by id. _(maxItems=1000)_
+  - _array of_ `string`
+- `extensions` — array — Users to include, by extension, across every service: the conversations one of them answered, and the conversations nobody answered that rang one of them. Only all-digit extensions are accepted. SLOW PATH. _(maxItems=1000)_
+  - _array of_ `string`
+- `outcomes` — array — Keep the conversations of the counts named, combined with OR; each value selects exactly the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred). A selection that keeps every conversation is answered as no filter. lost, overflow and received are judged over the whole call, whatever services the request names. SLOW PATH, except a selection that keeps every conversation. _(maxItems=1000)_
+  - _array of_ `ServiceConversationsOutcome`
+- `hourRange` — ServiceConversationsHourRange — A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to.
+  - `from` — string **(required)** _(pattern=^([01]\d|2[0-3]):[0-5]\d$)_
+  - `to` — string **(required)** _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+- `daysOfWeek` — array — ISO weekdays to include, 1 = Monday to 7 = Sunday, judged on the queue entry time in the window's timezone. SLOW PATH.
+  - _array of_ `number`
+- `waitSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+  - `from` — number **(required)** _(min=0; max=216000)_
+  - `to` — number _(min=1; max=216000)_
+- `talkAndHoldSecondsRange` — ServiceConversationsSecondsRange — A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound.
+  - `from` — number **(required)** _(min=0; max=216000)_
+  - `to` — number _(min=1; max=216000)_
+- `disconnectReasons` — array — Keep only the conversations with these disconnect reasons (ServiceConversation.disconnectReason); an empty string keeps the conversations without one. SLOW PATH. _(maxItems=1000)_
+  - _array of_ `string`
+- `slaSeconds` — number — SLA threshold in seconds, the default for every service not named in serviceSlaSeconds. A multiple of 5 from 5 to 120; 20 when omitted. _(default=20; min=5; max=120)_
+- `serviceSlaSeconds` — array — Per-service SLA thresholds overriding slaSeconds for the services named. A duplicate serviceId is rejected with 400. _(maxItems=1000)_
+  - _array of_ `ServiceSlaSeconds`
+    - `serviceId` — string **(required)**
+    - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+
+**`ServiceConversationsGranularity`**
+
+_Time-bucketing axis. WEEK is ISO-8601, Monday-start. HOUR and DAY_OF_WEEK are recurring buckets (hour of day, ISO day 1-7) over the whole window._
+
+- string _(enum: `hour`, `day`, `week`, `month`, `dayOfWeek`)_
+
+**`ServiceConversationsGroupBy`**
+
+_The dimension of the aggregation buckets. Each member carries the settings of its grouping and no others._
+
+- _oneOf_ — exactly one of:
+  - **`service`**
+    - `service` — ServiceConversationsGroupByService **(required)**
+      - `base` — string — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+  - **`period`**
+    - `period` — ServiceConversationsGroupByPeriod **(required)**
+      - `granularity` — string **(required)** — Time-bucketing axis. WEEK is ISO-8601, Monday-start. HOUR and DAY_OF_WEEK are recurring buckets (hour of day, ISO day 1-7) over the whole window. _(enum: `hour`, `day`, `week`, `month`, `dayOfWeek`)_
+  - **`agent`**
+    - `agent` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+  - **`user`**
+    - `user` — ServiceConversationsGroupByNoSettings **(required)** — A grouping without settings.
+  - **`disconnectReason`**
+    - `disconnectReason` — ServiceConversationsGroupByDisconnectReason **(required)**
+      - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+  - **`talkAndHoldTime`**
+    - `talkAndHoldTime` — ServiceConversationsGroupByTalkAndHoldTime **(required)** — The ladder of talk and hold time: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default.
+      - `bandSeconds` — number _(default=20; min=1; max=3600)_
+      - `bandSteps` — number _(default=7; min=1; max=60)_
+  - **`waitTime`**
+    - `waitTime` — ServiceConversationsGroupByWaitTime **(required)** — The wait ladder: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default. bandSeconds must be a multiple of 5 and the closed bands must end at or under 120 s, else 400.
+      - `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+      - `bandSeconds` — number _(default=20; min=5; max=120)_
+      - `bandSteps` — number _(default=7; min=1; max=60)_
+
+**`ServiceConversationsGroupByDisconnectReason`**
+
+- `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+
+**`ServiceConversationsGroupByNoSettings`**
+
+_A grouping without settings._
+
+- ServiceConversationsGroupByNoSettings
+
+**`ServiceConversationsGroupByPeriod`**
+
+- `granularity` — string **(required)** — Time-bucketing axis. WEEK is ISO-8601, Monday-start. HOUR and DAY_OF_WEEK are recurring buckets (hour of day, ISO day 1-7) over the whole window. _(enum: `hour`, `day`, `week`, `month`, `dayOfWeek`)_
+
+**`ServiceConversationsGroupByService`**
+
+- `base` — string — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+
+**`ServiceConversationsGroupByTalkAndHoldTime`**
+
+_The ladder of talk and hold time: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default._
+
+- `bandSeconds` — number _(default=20; min=1; max=3600)_
+- `bandSteps` — number _(default=7; min=1; max=60)_
+
+**`ServiceConversationsGroupByWaitTime`**
+
+_The wait ladder: bandSteps bands of bandSeconds seconds, the last one open-ended; 20 x 7 by default. bandSeconds must be a multiple of 5 and the closed bands must end at or under 120 s, else 400._
+
+- `base` — string **(required)** — The conversations a grouping counts. _(enum: `answered`, `unanswered`)_
+- `bandSeconds` — number _(default=20; min=5; max=120)_
+- `bandSteps` — number _(default=7; min=1; max=60)_
+
+**`ServiceConversationsHourRange`**
+
+_A time-of-day window: from inclusive, to exclusive, both HH:MM (24-hour); to may be 24:00; from must be before to._
+
+- `from` — string **(required)** _(pattern=^([01]\d|2[0-3]):[0-5]\d$)_
+- `to` — string **(required)** _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+
+**`ServiceConversationsMetrics`**
+
+_The metrics of a set of conversations. Every figure is per service conversation: a call that went through several services counts in each with that service's own wait and ringing. Averages are absent when their base is empty._
+
+- `counts` — ServiceConversationsCounts **(required)** — Conversation counts by outcome. completed + transferred + abandoned + unanswered + unknown = offered. Conversations whose outcome could not be determined stay in the total as a count of their own and are left out of every average and SLA figure.
+  - `offered` — number **(required)** — Every conversation, all outcomes, unknown included.
+  - `received` — number **(required)** — The conversations that ended in this service: offered - overflow = completed + transferred + lost + unknown.
+  - `completed` — number **(required)** — Answered by an agent and kept: the disconnect reason is neither TRANSFER nor FORWARD.
+  - `transferred` — number **(required)** — Answered by an agent and then handed on (disconnect reason TRANSFER or FORWARD).
+  - `abandoned` — number **(required)** — Nobody answered and the disconnect reason is a hang-up: the caller hung up, or a rule took the call out of the queue.
+  - `shortAbandoned` — number **(required)** — Of abandoned, the conversations whose wait, ring included, was at most 5 seconds.
+  - `unanswered` — number **(required)** — Nobody answered and the wait ended for any other reason: a timeout, an empty queue, the caller leaving by a keypad option, a reason the classification does not name, or a hand-off before anyone answered.
+  - `unknown` — number **(required)** — Conversations whose outcome could not be determined from their events.
+  - `lost` — number **(required)** — Of abandoned and unanswered, those that were the last service conversation of their call: no later service took the caller.
+  - `lostAbandoned` — number **(required)** — Of lost, those that were abandoned.
+  - `lostUnanswered` — number **(required)** — Of lost, those that ended unanswered. lostAbandoned + lostUnanswered = lost.
+  - `overflow` — number **(required)** — abandoned + unanswered - lost: a later service conversation of the call followed.
+- `rates` — ServiceConversationsRates **(required)** — The shares, as fractions from 0 to 1, computed from the counts of the same block. A rate is absent when its denominator is 0. Over several services or periods do not average them: add the counts and divide once.
+  - `answered` — number — (completed + transferred) / received. _(format=double)_
+  - `transferred` — number — transferred / received. _(format=double)_
+  - `lost` — number — lost / received. _(format=double)_
+  - `abandoned` — number — abandoned / offered. _(format=double)_
+  - `unanswered` — number — unanswered / offered. _(format=double)_
+  - `answeredWithin` — number — sla.answeredWithin / sla.eligible: the service level. _(format=double)_
+  - `abandonedWithin` — number — sla.abandonedWithin / sla.eligible. _(format=double)_
+  - `held` — number — heldConversations / holdKnownConversations: the share of the answered conversations put on hold. Absent when no hold is known. _(format=double)_
+- `sla` — ServiceConversationsSlaCounts **(required)** — The SLA counts. Over several services or periods, add the counts first and divide once; never average the rates.
+  - `thresholdSeconds` — number **(required)** — The default threshold that applied; in a service bucket, that service's own threshold.
+  - `answeredWithin` — number **(required)** — Completed or transferred conversations whose wait, ring included, is at most the threshold of their service.
+  - `abandonedWithin` — number **(required)** — Abandoned conversations whose wait is at most the threshold of their service, without the short abandons.
+  - `eligible` — number **(required)** — The denominator: counts.offered minus counts.unknown minus counts.shortAbandoned.
+  - `serviceSlaSeconds` — array — Present only when the request sent serviceSlaSeconds: the overrides that applied, i.e. for services with at least one conversation in the window.
+    - _array of_ `ServiceSlaSeconds`
+      - `serviceId` — string **(required)**
+      - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+- `avgWaitMs` — number — Average wait, ring included, over the conversations whose outcome could be determined. _(format=double)_
+- `maxWaitMs` — number — The longest wait over the same conversations as avgWaitMs.
+- `answeredAvgWaitMs` — number — Average wait over completed and transferred conversations. _(format=double)_
+- `answeredMaxWaitMs` — number — The longest wait over completed and transferred conversations.
+- `unansweredAvgWaitMs` — number — Average wait over abandoned and unanswered conversations together. _(format=double)_
+- `unansweredMaxWaitMs` — number — The longest wait over abandoned and unanswered conversations.
+- `abandonedAvgWaitMs` — number — Average wait over abandoned conversations only: how long callers held before giving up. _(format=double)_
+- `avgTalkAndHoldMs` — number — Average talk and hold time over completed and transferred conversations. _(format=double)_
+- `totalTalkAndHoldMs` — number — Total talk and hold time over completed and transferred conversations.
+- `avgHoldMs` — number — Average hold time over the completed and transferred conversations that were put on hold (hold time above 0). Absent when none was. totalHoldMs / holdKnownConversations gives the average over every conversation whose hold is known. _(format=double)_
+- `totalHoldMs` — number — Total hold time over completed and transferred conversations whose hold time is known. Absent when none is.
+- `holdKnownConversations` — number — Completed and transferred conversations whose hold time is known: the base of rates.held. PBXs before the hold time was collected send none.
+- `heldConversations` — number — Completed and transferred conversations put on hold at least once.
+- `totalHoldCount` — number — Times the customers were put on hold, over the completed and transferred conversations whose hold count is known.
+- `avgHoldCount` — number — Average number of holds per held conversation. Absent when none was held. _(format=double)_
+- `maxHoldMs` — number — The longest single hold over completed and transferred conversations. Absent when none was held.
+- `abandonedOnHold` — number — Completed and transferred conversations the customer hung up while on hold.
+- `avgTalkMs` — number — Average talk time without hold (talkAndHold minus hold) over completed and transferred conversations whose hold time is known. Absent when none is. _(format=double)_
+- `totalTalkMs` — number — Total talk time without hold over completed and transferred conversations whose hold time is known. Absent when none is.
+- `avgRingMs` — number — The service's ring time: from the first ring to any agent to the answer or the end, over the conversations of known outcome that rang an agent. _(format=double)_
+- `avgAnsweringAgentRingToAnswerMs` — number — From the first ring of the agent who answered to the answer, over completed and transferred conversations that carry one. _(format=double)_
+- `avgAnsweringAgentRingMs` — number — How long the answering agent's phone actually rang, over completed and transferred conversations that carry one. _(format=double)_
+- `abandonedAvgStartPosition` — number — Average queue position on entry, over abandoned conversations. _(format=double)_
+- `abandonedAvgFinalPosition` — number — Average queue position when the conversation ended, over abandoned conversations. _(format=double)_
+- `maxStartPosition` — number **(required)** — The highest place in line any caller had on joining, over every conversation; with several services, the busiest one's.
+- `maxStartPositionAnswered` — number **(required)** — The deepest place in line on joining, over completed and transferred conversations.
+- `maxStartPositionAbandonedOrUnanswered` — number **(required)** — The deepest place in line on joining, over abandoned and unanswered conversations.
+- `maxFinalPositionAbandoned` — number **(required)** — The deepest place in line when the caller hung up while waiting.
+- `maxFinalPositionUnanswered` — number **(required)** — The deepest place in line when the wait ended unanswered.
+
+**`ServiceConversationsOutcome`**
+
+_The count names filter.outcomes accepts, each selecting the conversations of the ServiceConversationsCounts member of the same name (answered: completed + transferred)._
+
+- string _(enum: `offered`, `received`, `answered`, `completed`, `transferred`, `abandoned`, `unanswered`, `unknown`, `lost`, `lostAbandoned`, `lostUnanswered`, `overflow`)_
+
+**`ServiceConversationsPeriodGroup`**
+
+- `sortKey` — number **(required)** — The bucket's place in the series, counted from 1; the buckets are returned in this order.
+- `bucketStart` — string — Set with granularity day, week or month: the bucket's local start. _(format=date-time)_
+
+**`ServiceConversationsRates`**
+
+_The shares, as fractions from 0 to 1, computed from the counts of the same block. A rate is absent when its denominator is 0. Over several services or periods do not average them: add the counts and divide once._
+
+- `answered` — number — (completed + transferred) / received. _(format=double)_
+- `transferred` — number — transferred / received. _(format=double)_
+- `lost` — number — lost / received. _(format=double)_
+- `abandoned` — number — abandoned / offered. _(format=double)_
+- `unanswered` — number — unanswered / offered. _(format=double)_
+- `answeredWithin` — number — sla.answeredWithin / sla.eligible: the service level. _(format=double)_
+- `abandonedWithin` — number — sla.abandonedWithin / sla.eligible. _(format=double)_
+- `held` — number — heldConversations / holdKnownConversations: the share of the answered conversations put on hold. Absent when no hold is known. _(format=double)_
+
+**`ServiceConversationsSecondsRange`**
+
+_A right-closed band of seconds, as the ladders cut them: more than from and at most to, except that a band from 0 includes a zero value; to omitted means no upper bound._
+
+- `from` — number **(required)** _(min=0; max=216000)_
+- `to` — number _(min=1; max=216000)_
+
+**`ServiceConversationsServiceGroup`**
+
+- `serviceId` — string **(required)**
+- `serviceName` — string — The service's name as stored with its conversations. Absent when the PBX sent none.
+
+**`ServiceConversationsSlaCounts`**
+
+_The SLA counts. Over several services or periods, add the counts first and divide once; never average the rates._
+
+- `thresholdSeconds` — number **(required)** — The default threshold that applied; in a service bucket, that service's own threshold.
+- `answeredWithin` — number **(required)** — Completed or transferred conversations whose wait, ring included, is at most the threshold of their service.
+- `abandonedWithin` — number **(required)** — Abandoned conversations whose wait is at most the threshold of their service, without the short abandons.
+- `eligible` — number **(required)** — The denominator: counts.offered minus counts.unknown minus counts.shortAbandoned.
+- `serviceSlaSeconds` — array — Present only when the request sent serviceSlaSeconds: the overrides that applied, i.e. for services with at least one conversation in the window.
+  - _array of_ `ServiceSlaSeconds`
+    - `serviceId` — string **(required)**
+    - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
+
+**`ServiceConversationsTalkAndHoldBand`**
+
+_A band of talk and hold time: bandNo from 1, fromSeconds and toSeconds inclusive, toSeconds absent on the open last band._
+
+- `bandNo` — number **(required)**
+- `fromSeconds` — number **(required)** — Lowest whole second in the band. Band 1 starts at 1 but also holds the conversations with under 1 s.
+- `toSeconds` — number — Highest whole second in the band. Absent on the last band.
+
+**`ServiceConversationsUnansweredFigures`**
+
+_The breakdown figures of a bucket over abandoned and unanswered conversations._
+
+- `conversations` — number **(required)** — Conversations in this bucket; summed over the buckets it is total.
+- `abandoned` — number — With groupBy service: the abandoned ones. abandoned + unanswered = conversations.
+- `unanswered` — number — With groupBy service: the unanswered ones.
+- `lost` — number — Those that were the last of their call.
+- `lostAbandoned` — number — Of lost, the abandoned ones.
+- `lostUnanswered` — number — Of lost, the unanswered ones.
+- `overflow` — number — Those a later service conversation followed. lost + overflow = conversations.
+- `avgWaitMs` — number — Average wait, ring included. _(format=double)_
+- `maxWaitMs` — number — The longest wait.
+- `totalWaitMs` — number — Sum of the waits; avgWaitMs times conversations.
+- `avgFinalPosition` — number — With groupBy service: the average queue position at exit, over abandoned conversations. _(format=double)_
+
+**`ServiceConversationsUserGroup`**
+
+_A user across every service of the filter._
+
+- `userExtension` — string **(required)**
+- `name` — string — A non-empty name the conversations of the window carry for this user; resolve the display name from the PBX user list by extension and use this as the fallback.
+
+**`ServiceConversationsWaitBandFigures`**
+
+_The counts of one band of the cumulative wait ladder. count is cumulative (this band and every earlier one); delta is this band's own._
+
+- `count` — number **(required)**
+- `delta` — number **(required)**
+- `lost` — number — Base unanswered: of count, the lost conversations, cumulative.
+- `lostDelta` — number — Base unanswered: of delta, the lost conversations.
+- `overflow` — number — Base unanswered: of count, the overflow conversations, cumulative. lost + overflow = count.
+- `overflowDelta` — number — Base unanswered: of delta, the overflow conversations.
+
+**`ServiceConversationsWaitBandGroup`**
+
+- `bandNo` — number **(required)**
+- `withinSeconds` — number — The band's upper bound, seconds. Absent on the open last band.
+
+**`ServiceCustomer`**
+
+- `phone` — string **(required)**
+- `name` — string
+
+**`ServiceSlaSeconds`**
+
+_One service's SLA threshold._
+
+- `serviceId` — string **(required)**
+- `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
 
 **`TemplateParameter`**
 

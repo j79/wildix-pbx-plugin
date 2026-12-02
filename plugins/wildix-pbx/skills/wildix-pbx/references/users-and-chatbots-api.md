@@ -634,8 +634,9 @@ Searches for colleagues using various filters and search criteria, with optional
     - `searchFields` — array
       - _array of_ `PbxColleaguesQueryField`
     - `searchStrategy` — string _(enum: `contain`, `startsWith`)_
-    - `sort` — array
+    - `sort` — array — Deprecated: use `sortBy`. The PBX sorts by one field, so only the last item is used; ignored when `sortBy` is set. This shape is deprecated since 2026-11-18: Use `sortBy`. The PBX sorts by one field, so only the last item of this list is used. _(deprecated)_
       - _array of_ `PbxColleaguesQueryField`
+    - `sortBy` — string _(enum: `extension`, `officePhone`, `mobilePhone`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, `login`, … (+5))_
     - `start` — number
     - `count` — number _(default=50; min=1; max=50)_
     - `dir` — string _(enum: `asc`, `desc`)_
@@ -687,7 +688,7 @@ Searches for colleagues using various filters and search criteria, with optional
 
 #### `POST` `/v2/users/query-user`
 
-Searches for a single user using a query with optional predicate validation. A user with a workspace in the caller's company is returned in that workspace; otherwise, and for a service token, in the user's default workspace.
+Searches for a single user using a query with optional predicate validation. A user with a workspace in the caller's company is returned in that workspace; otherwise, and for a service token, in the user's default workspace. A user found by email whose workspace so chosen has a deleted PBX link (WMS reset), or an inactive one of another company (or with no caller company), is returned in the personal workspace they sign in to; without one yet, UserNotFoundException is thrown.
 
 **Rate Limits**
 | Authorization Type | Period (seconds) | Requests by period |
@@ -735,7 +736,7 @@ Searches for a single user using a query with optional predicate validation. A u
 
 #### `POST` `/v2/users/query-users`
 
-Searches for multiple users using queries with optional predicate validation. A user with a workspace in the caller's company is returned in that workspace; otherwise, and for a service token, in the user's default workspace.
+Searches for multiple users using queries with optional predicate validation. A user with a workspace in the caller's company is returned in that workspace; otherwise, and for a service token, in the user's default workspace. A user found by email whose workspace so chosen has a deleted PBX link (WMS reset), or an inactive one of another company (or with no caller company), is returned in the personal workspace they sign in to; without one yet, the user is left out.
 
 **Rate Limits**
 | Authorization Type | Period (seconds) | Requests by period |
@@ -1037,7 +1038,7 @@ Partially update user email notifications settings
   - `context` — union **(required)**
     - _oneOf_ — exactly one of:
       - **`widgetId`**
-        - `widgetId` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+        - `widgetId` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
       - **`channelId`**
         - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - **Response 200** (`CreateAnonymousSessionResponseContent`)
@@ -1067,6 +1068,25 @@ Search user in the directory using AI. Result is sorted by relevance.
       - `name` — string **(required)**
       - `department` — string
       - `group` — string
+- Errors: `400`, `403`, `429`
+
+#### `POST` `/v2/users/reset-chat-history` 🆕
+
+Starts a PBX user's x-bees history over when a PBX admin removes the user with their chat history. Every workspace of the caller's company linked to this PBX user, or reached by the given email or mobile phone, is marked deleted. When the user stays on the PBX, a new work workspace is created for each affected account first and becomes its default. Available only with PBX authorization: the company comes from the token. A request repeated with the same requestId within 24 hours returns the first result.
+
+- operationId: `ResetUserChatHistory`
+- **Scopes**: `users:ResetUserChatHistory`
+- **Request body** (`application/json` — `ResetUserChatHistoryRequestContent`) **(required)**
+  - `requestId` — string **(required)** — Identifies the reset. A retry of the same reset must send the same value. _(minLen=1; maxLen=128)_
+  - `pbxUserId` — string **(required)** — The id of the user on the PBX. _(minLen=1; maxLen=128)_
+  - `email` — string — The user's email, as it was before the removal.
+  - `mobilePhone` — string — The user's mobile phone, as it was before the removal.
+  - `userRemains` — boolean **(required)** — Whether the user stays on the PBX after the removal. Only then are new workspaces created.
+- **Response 200** (`ResetUserChatHistoryResponseContent`)
+  - `deletedWorkspaceIds` — array **(required)** — The workspaces marked deleted. Empty when no workspace matched.
+    - _array of_ `string`
+  - `createdWorkspaceIds` — array **(required)** — The new workspaces, one for each account that lost a workspace. Empty when the user does not stay on the PBX or nothing was deleted.
+    - _array of_ `string`
 - Errors: `400`, `403`, `429`
 
 #### `POST` `/v2/users/toggle-transcription-email-notifications-subscription`
@@ -1312,6 +1332,7 @@ Creates a new system bot with basic configuration for internal use.
 #### `POST` `/v2/users/invite`
 
 Invite a list of users to x-bees. This operation creates an account for specified emails or phone numbers. Use this method to create users who can be added to conversations later.
+An invitee with a workspace in the caller's company is invited to that workspace, otherwise to the account's default workspace. An invitee found by email whose workspace so chosen has a deleted PBX link (WMS reset), or an inactive one of another company (or with no caller company), is invited to the personal workspace they sign in to, created when the account has none.
 If an invitee resolves to an account that is currently deactivated in GetStream, the operation does not fail; instead, that invitee is reported in `skippedInvitees` and is not included in `users`.
 
 
@@ -1384,7 +1405,7 @@ Verifies a bot secret key and returns bot information if valid.
 
 ### Schemas appendix — Users & ChatBots API
 
-<details><summary>150 component schemas</summary>
+<details><summary>152 component schemas</summary>
 
 **`Account`**
 
@@ -1400,7 +1421,7 @@ Verifies a bot secret key and returns bot information if valid.
 
 - _oneOf_ — exactly one of:
   - **`widgetId`**
-    - `widgetId` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+    - `widgetId` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
   - **`channelId`**
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 
@@ -2098,7 +2119,7 @@ _Variables annotation emitted after a tool completes._
 - `context` — union **(required)**
   - _oneOf_ — exactly one of:
     - **`widgetId`**
-      - `widgetId` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+      - `widgetId` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
     - **`channelId`**
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 
@@ -2611,8 +2632,9 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
 - `searchFields` — array
   - _array of_ `PbxColleaguesQueryField`
 - `searchStrategy` — string _(enum: `contain`, `startsWith`)_
-- `sort` — array
+- `sort` — array — Deprecated: use `sortBy`. The PBX sorts by one field, so only the last item is used; ignored when `sortBy` is set. This shape is deprecated since 2026-11-18: Use `sortBy`. The PBX sorts by one field, so only the last item of this list is used. _(deprecated)_
   - _array of_ `PbxColleaguesQueryField`
+- `sortBy` — string _(enum: `extension`, `officePhone`, `mobilePhone`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, `login`, … (+5))_
 - `start` — number
 - `count` — number _(default=50; min=1; max=50)_
 - `dir` — string _(enum: `asc`, `desc`)_
@@ -2638,8 +2660,9 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
   - `searchFields` — array
     - _array of_ `PbxColleaguesQueryField`
   - `searchStrategy` — string _(enum: `contain`, `startsWith`)_
-  - `sort` — array
+  - `sort` — array — Deprecated: use `sortBy`. The PBX sorts by one field, so only the last item is used; ignored when `sortBy` is set. This shape is deprecated since 2026-11-18: Use `sortBy`. The PBX sorts by one field, so only the last item of this list is used. _(deprecated)_
     - _array of_ `PbxColleaguesQueryField`
+  - `sortBy` — string _(enum: `extension`, `officePhone`, `mobilePhone`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, `login`, … (+5))_
   - `start` — number
   - `count` — number _(default=50; min=1; max=50)_
   - `dir` — string _(enum: `asc`, `desc`)_
@@ -2763,6 +2786,21 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
 **`RateLimitExceededExceptionResponseContent`**
 
 - `message` — string **(required)** _(default=Too Many Requests)_
+
+**`ResetUserChatHistoryRequestContent`**
+
+- `requestId` — string **(required)** — Identifies the reset. A retry of the same reset must send the same value. _(minLen=1; maxLen=128)_
+- `pbxUserId` — string **(required)** — The id of the user on the PBX. _(minLen=1; maxLen=128)_
+- `email` — string — The user's email, as it was before the removal.
+- `mobilePhone` — string — The user's mobile phone, as it was before the removal.
+- `userRemains` — boolean **(required)** — Whether the user stays on the PBX after the removal. Only then are new workspaces created.
+
+**`ResetUserChatHistoryResponseContent`**
+
+- `deletedWorkspaceIds` — array **(required)** — The workspaces marked deleted. Empty when no workspace matched.
+  - _array of_ `string`
+- `createdWorkspaceIds` — array **(required)** — The new workspaces, one for each account that lost a workspace. Empty when the user does not stay on the PBX or nothing was deleted.
+  - _array of_ `string`
 
 **`SearchStrategy`**
 

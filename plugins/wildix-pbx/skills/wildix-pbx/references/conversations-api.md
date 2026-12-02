@@ -1248,9 +1248,9 @@ Creates a new kite channel with specified widget or email.
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
-      - `messageId` — string **(required)** — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
       - `mentions` — array — A list of user IDs mentioned in the message.
         - _array of_ `string`
+      - `messageId` — string **(required)** — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
       - `user` — User **(required)**
         - `id` — string **(required)** _(minLen=12; maxLen=12)_
         - `name` — string
@@ -1383,9 +1383,9 @@ Creates a new kite channel with specified widget or email.
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
-    - `messageId` — string **(required)** — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
     - `mentions` — array — A list of user IDs mentioned in the message.
       - _array of_ `string`
+    - `messageId` — string **(required)** — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
 - **Response 200** (`CreateKiteChannelResponseContent`)
   - `channel` — Channel **(required)**
     - `subject` — string
@@ -2779,9 +2779,9 @@ Sends a message to a specified channel. This operation requires the channel to b
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
-  - `messageId` — string — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
   - `mentions` — array — A list of user IDs mentioned in the message.
     - _array of_ `string`
+  - `messageId` — string — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. If not provided, an ID will be auto-generated. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
 - **Response 200** (`SendMessageResponseContent`)
   - `message` — Message **(required)**
     - `text` — string _(minLen=1; maxLen=5000)_
@@ -3204,8 +3204,8 @@ Updates an existing message in a specified channel. This operation is idempotent
 - operationId: `UpdateMessage`
 - **Scopes**: `messaging:UpdateMessage`
 - **Parameters**
-  - `messageId` (path) — string **(required)** — The unique identifier of the message to update. _(minLen=32; maxLen=32)_
   - `channelId` (path) — string **(required)** — The unique identifier of the channel containing the message. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+  - `messageId` (path) — string **(required)** — The unique identifier of the message to update. _(minLen=32; maxLen=32)_
   - `user` (query) — string — The unique identifier of the user when a service token is used. _(minLen=12; maxLen=12)_
 - **Request body** (`application/json` — `UpdateMessageRequestContent`)
   - `text` — string _(minLen=1; maxLen=5000)_
@@ -4247,7 +4247,7 @@ Sends a Giphy message to a specified channel. This operation requires the channe
   - `channelId` (path) — string **(required)** — The unique identifier of the channel to which the Giphy message is sent. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `user` (query) — string — The unique identifier of the user when a service token is used. _(minLen=12; maxLen=12)_
 - **Request body** (`application/json` — `SendGiphyRequestContent`) **(required)**
-  - `messageId` — string — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
+  - `messageId` — string — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. If not provided, an ID will be auto-generated. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
   - `giphy` — MessageGiphy **(required)**
     - `id` — string **(required)** _(minLen=1)_
     - `size` — string **(required)** _(pattern=^\d+$)_
@@ -4513,6 +4513,26 @@ Sends a system message to a specified channel. This operation available with S2S
         - `multipleMembersJoined` — MultipleMembersJoinedSystemMessage **(required)**
           - `addedMembers` — array **(required)**
             - _array of_ `string`
+      - **`calendarEvent`**
+        - `calendarEvent` — CalendarEventSystemMessage **(required)**
+          - `type` — string **(required)** _(enum: `event_scheduled`, `event_rescheduled`, `event_cancelled`)_
+          - `eventId` — string **(required)**
+          - `eventData` — CalendarEventSystemMessageData — The calendar event as the WIM service returns it, carried unchanged in the card (the same eventData rnc-api sends). Required for scheduled and rescheduled cards, enforced by the service.
+            - `id` — string
+            - `type` — string
+            - `status` — string
+            - `summary` — string
+            - `owner` — string
+            - `calendarId` — string
+            - `visibility` — string
+            - `transparency` — string
+            - `start` — string
+            - `end` — string
+            - `description` — string
+            - `attendees` — array
+              - _array of_ `ChannelContextEventAttendee`
+                - _(nesting depth limit — see `ChannelContextEventAttendee` in the Schemas appendix)_
+            - `localStatus` — string
 - **Response 200** (`SendSystemMessageResponseContent`)
   - `message` — Message **(required)**
     - `text` — string _(minLen=1; maxLen=5000)_
@@ -4783,7 +4803,7 @@ Get result of the triggered action.
 - **Response 200** (`GetActionTriggerResultResponseContent`)
   - `status` — string **(required)** _(enum: `completed`, `pending`)_
   - `result` — ActionTriggerResult
-    - `url` — string _(minLen=3; maxLen=2048)_
+    - `url` — string — The page the client opens for the user once the action completes. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 - Errors: `400`, `403`, `404`, `429`
 
 #### `POST` `/v2/conversations/triggers/{triggerId}/result`
@@ -4805,7 +4825,7 @@ Send result of the triggered action.
 - **Request body** (`application/json` — `SendActionTriggerResultRequestContent`) **(required)**
   - `status` — string **(required)** _(enum: `completed`, `pending`)_
   - `result` — ActionTriggerResult **(required)**
-    - `url` — string _(minLen=3; maxLen=2048)_
+    - `url` — string — The page the client opens for the user once the action completes. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 - Errors: `400`, `403`, `404`, `429`
 
 ### Other
@@ -6661,7 +6681,7 @@ Retrieve an authorization token for chat.wildix-chat.com
 
 ### Schemas appendix — Conversations API
 
-<details><summary>188 component schemas</summary>
+<details><summary>191 component schemas</summary>
 
 **`ActionElement`**
 
@@ -6682,7 +6702,7 @@ Retrieve an authorization token for chat.wildix-chat.com
 
 **`ActionTriggerResult`**
 
-- `url` — string _(minLen=3; maxLen=2048)_
+- `url` — string — The page the client opens for the user once the action completes. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`ActionTriggerStatus`**
 
@@ -6847,7 +6867,7 @@ Retrieve an authorization token for chat.wildix-chat.com
   - _oneOf_ — exactly one of:
     - **`link`**
       - `link` — ButtonLinkHandler **(required)**
-        - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+        - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
     - **`reply`**
       - `reply` — ButtonReplyHandler **(required)**
         - `text` — string _(minLen=1; maxLen=128)_
@@ -6862,7 +6882,7 @@ Retrieve an authorization token for chat.wildix-chat.com
 - _oneOf_ — exactly one of:
   - **`link`**
     - `link` — ButtonLinkHandler **(required)**
-      - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+      - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
   - **`reply`**
     - `reply` — ButtonReplyHandler **(required)**
       - `text` — string _(minLen=1; maxLen=128)_
@@ -6872,7 +6892,7 @@ Retrieve an authorization token for chat.wildix-chat.com
 
 **`ButtonLinkHandler`**
 
-- `url` — string **(required)** _(minLen=3; maxLen=2048)_
+- `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`ButtonReplyHandler`**
 
@@ -6881,6 +6901,55 @@ Retrieve an authorization token for chat.wildix-chat.com
 **`ButtonVariant`**
 
 - string _(enum: `contained`, `outlined`)_
+
+**`CalendarEventSystemMessage`**
+
+- `type` — string **(required)** _(enum: `event_scheduled`, `event_rescheduled`, `event_cancelled`)_
+- `eventId` — string **(required)**
+- `eventData` — CalendarEventSystemMessageData — The calendar event as the WIM service returns it, carried unchanged in the card (the same eventData rnc-api sends). Required for scheduled and rescheduled cards, enforced by the service.
+  - `id` — string
+  - `type` — string
+  - `status` — string
+  - `summary` — string
+  - `owner` — string
+  - `calendarId` — string
+  - `visibility` — string
+  - `transparency` — string
+  - `start` — string
+  - `end` — string
+  - `description` — string
+  - `attendees` — array
+    - _array of_ `ChannelContextEventAttendee`
+      - `email` — string **(required)**
+      - `name` — string
+      - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
+  - `localStatus` — string
+
+**`CalendarEventSystemMessageData`**
+
+_The calendar event as the WIM service returns it, carried unchanged in the card (the same eventData rnc-api sends). Required for scheduled and rescheduled cards, enforced by the service._
+
+- `id` — string
+- `type` — string
+- `status` — string
+- `summary` — string
+- `owner` — string
+- `calendarId` — string
+- `visibility` — string
+- `transparency` — string
+- `start` — string
+- `end` — string
+- `description` — string
+- `attendees` — array
+  - _array of_ `ChannelContextEventAttendee`
+    - `email` — string **(required)**
+    - `name` — string
+    - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
+- `localStatus` — string
+
+**`CalendarEventSystemMessageType`**
+
+- string _(enum: `event_scheduled`, `event_rescheduled`, `event_cancelled`)_
 
 **`Channel`**
 
@@ -7264,9 +7333,9 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
-    - `messageId` — string **(required)** — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
     - `mentions` — array — A list of user IDs mentioned in the message.
       - _array of_ `string`
+    - `messageId` — string **(required)** — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
     - `user` — User **(required)**
       - `id` — string **(required)** _(minLen=12; maxLen=12)_
       - `name` — string
@@ -7363,9 +7432,9 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
-  - `messageId` — string **(required)** — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
   - `mentions` — array — A list of user IDs mentioned in the message.
     - _array of_ `string`
+  - `messageId` — string **(required)** — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
 
 **`CreateKiteChannelResponseContent`**
 
@@ -8273,7 +8342,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 
 - `status` — string **(required)** _(enum: `completed`, `pending`)_
 - `result` — ActionTriggerResult
-  - `url` — string _(minLen=3; maxLen=2048)_
+  - `url` — string — The page the client opens for the user once the action completes. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`GetChannelMemberResponseContent`**
 
@@ -9124,9 +9193,9 @@ _Defines which system event is emitted when a group channel is created._
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
-- `messageId` — string **(required)** — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
 - `mentions` — array — A list of user IDs mentioned in the message.
   - _array of_ `string`
+- `messageId` — string **(required)** — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
 
 **`InviteRequestContent`**
 
@@ -10539,11 +10608,11 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 
 - `status` — string **(required)** _(enum: `completed`, `pending`)_
 - `result` — ActionTriggerResult **(required)**
-  - `url` — string _(minLen=3; maxLen=2048)_
+  - `url` — string — The page the client opens for the user once the action completes. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`SendGiphyRequestContent`**
 
-- `messageId` — string — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
+- `messageId` — string — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. If not provided, an ID will be auto-generated. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
 - `giphy` — MessageGiphy **(required)**
   - `id` — string **(required)** _(minLen=1)_
   - `size` — string **(required)** _(pattern=^\d+$)_
@@ -10801,9 +10870,9 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
-- `messageId` — string — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
 - `mentions` — array — A list of user IDs mentioned in the message.
   - _array of_ `string`
+- `messageId` — string — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. If not provided, an ID will be auto-generated. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
 
 **`SendMessageResponseContent`**
 
@@ -10957,6 +11026,12 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `multipleMembersJoined` — MultipleMembersJoinedSystemMessage **(required)**
         - `addedMembers` — array **(required)**
           - _array of_ `string`
+    - **`calendarEvent`**
+      - `calendarEvent` — CalendarEventSystemMessage **(required)**
+        - `type` — string **(required)** _(enum: `event_scheduled`, `event_rescheduled`, `event_cancelled`)_
+        - `eventId` — string **(required)**
+        - `eventData` — CalendarEventSystemMessageData — The calendar event as the WIM service returns it, carried unchanged in the card (the same eventData rnc-api sends). Required for scheduled and rescheduled cards, enforced by the service.
+          - _(nesting depth limit — see `CalendarEventSystemMessageData` in the Schemas appendix)_
 
 **`SendSystemMessageResponseContent`**
 
@@ -11138,6 +11213,25 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `multipleMembersJoined` — MultipleMembersJoinedSystemMessage **(required)**
       - `addedMembers` — array **(required)**
         - _array of_ `string`
+  - **`calendarEvent`**
+    - `calendarEvent` — CalendarEventSystemMessage **(required)**
+      - `type` — string **(required)** _(enum: `event_scheduled`, `event_rescheduled`, `event_cancelled`)_
+      - `eventId` — string **(required)**
+      - `eventData` — CalendarEventSystemMessageData — The calendar event as the WIM service returns it, carried unchanged in the card (the same eventData rnc-api sends). Required for scheduled and rescheduled cards, enforced by the service.
+        - `id` — string
+        - `type` — string
+        - `status` — string
+        - `summary` — string
+        - `owner` — string
+        - `calendarId` — string
+        - `visibility` — string
+        - `transparency` — string
+        - `start` — string
+        - `end` — string
+        - `description` — string
+        - `attendees` — array
+          - _(nesting depth limit — see `ChannelContextEventAttendee` in the Schemas appendix)_
+        - `localStatus` — string
 
 **`TagNotFoundExceptionResponseContent`**
 
@@ -14147,9 +14241,9 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
-- `messageId` — string **(required)** — The unique identifier of the message. If not provided, an ID will be auto-generated. _(minLen=32; maxLen=32)_
 - `mentions` — array — A list of user IDs mentioned in the message.
   - _array of_ `string`
+- `messageId` — string **(required)** — The unique identifier of the message: 32 characters of 0-9 a-z A-Z _ -. _(pattern=^[0-9a-zA-Z_-]{32}$; minLen=32; maxLen=32)_
 - `user` — User **(required)**
   - `id` — string **(required)** _(minLen=12; maxLen=12)_
   - `name` — string

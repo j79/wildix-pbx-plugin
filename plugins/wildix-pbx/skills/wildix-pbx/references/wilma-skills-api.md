@@ -157,6 +157,8 @@ Creates a new skill draft owned by the caller, complete with its bundled files: 
             - `pipeline` — AgentTransferPipeline
               - `type` — string _(enum: `transfer`, `reply_and_transfer`, `reply_instructed_and_transfer`)_
               - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_TRANSFER.
+            - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+            - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
             - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
               - _array of_ `ChannelType`
             - `annotations` — array
@@ -285,6 +287,8 @@ Creates a new skill draft owned by the caller, complete with its bundled files: 
               - `extension` — string — Extension or phone number for PREDEFINED transfers.
               - `pipeline` — AgentTransferPipeline
                 - _(nesting depth limit — see `AgentTransferPipeline` in the Schemas appendix)_
+              - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+              - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
               - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
                 - _(nesting depth limit — see `ChannelType` in the Schemas appendix)_
               - `annotations` — array
@@ -434,6 +438,8 @@ Gets a skill draft: metadata, SKILL.md content, tools, bundled file references a
               - `extension` — string — Extension or phone number for PREDEFINED transfers.
               - `pipeline` — AgentTransferPipeline
                 - _(nesting depth limit — see `AgentTransferPipeline` in the Schemas appendix)_
+              - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+              - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
               - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
                 - _(nesting depth limit — see `ChannelType` in the Schemas appendix)_
               - `annotations` — array
@@ -597,6 +603,8 @@ Updates the draft definition or access policy. Does not affect served traffic un
             - `pipeline` — AgentTransferPipeline
               - `type` — string _(enum: `transfer`, `reply_and_transfer`, `reply_instructed_and_transfer`)_
               - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_TRANSFER.
+            - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+            - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
             - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
               - _array of_ `ChannelType`
             - `annotations` — array
@@ -726,6 +734,8 @@ Updates the draft definition or access policy. Does not affect served traffic un
               - `extension` — string — Extension or phone number for PREDEFINED transfers.
               - `pipeline` — AgentTransferPipeline
                 - _(nesting depth limit — see `AgentTransferPipeline` in the Schemas appendix)_
+              - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+              - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
               - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
                 - _(nesting depth limit — see `ChannelType` in the Schemas appendix)_
               - `annotations` — array
@@ -1103,6 +1113,8 @@ Replaces the mutable draft with a published version's definition. The draft revi
               - `extension` — string — Extension or phone number for PREDEFINED transfers.
               - `pipeline` — AgentTransferPipeline
                 - _(nesting depth limit — see `AgentTransferPipeline` in the Schemas appendix)_
+              - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+              - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
               - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
                 - _(nesting depth limit — see `ChannelType` in the Schemas appendix)_
               - `annotations` — array
@@ -1432,6 +1444,8 @@ _Transfer the call to a PBX destination. Honoured on the voice channel. One capa
 - `pipeline` — AgentTransferPipeline
   - `type` — string _(enum: `transfer`, `reply_and_transfer`, `reply_instructed_and_transfer`)_
   - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_TRANSFER.
+- `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+- `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
 - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
   - _array of_ `ChannelType`
 - `annotations` — array
@@ -2173,6 +2187,8 @@ _A tool a skill depends on. Uses the same references an agent uses in `engine.ai
       - `pipeline` — AgentTransferPipeline
         - `type` — string _(enum: `transfer`, `reply_and_transfer`, `reply_instructed_and_transfer`)_
         - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_TRANSFER.
+      - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+      - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
       - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
         - _array of_ `ChannelType`
       - `annotations` — array

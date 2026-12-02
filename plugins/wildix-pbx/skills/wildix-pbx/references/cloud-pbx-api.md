@@ -8,6 +8,24 @@ _OpenAPI: WMS Permissions service — version v1_
 - `https://wms-api-stable.wildix.com` — Stable
 - `https://wms-api-stage.wildix.com` — Stage
 
+### AiDataBoost
+
+#### `POST` `/v1/permissions/ai_data_boost/check` 🆕
+
+Checks whether a user can access AI and Data Boost settings for the target PBX.
+
+- operationId: `CheckAiDataBoostPermission`
+- **Request body** (`application/json` — `CheckAiDataBoostPermissionRequestContent`)
+  - `domain` — string
+  - `identity` — Identity
+    - `extension` — string
+    - `email` — string
+    - `userId` — string
+    - `groupId` — string
+- **Response 200** (`CheckAiDataBoostPermissionResponseContent`)
+  - `allowed` — boolean **(required)**
+- Errors: `400`, `403`
+
 ### CallRecordings
 
 #### `POST` `/v1/permissions/delete_call_recordings_of_users/check`
@@ -224,6 +242,24 @@ Checks the `can use: Analytics` permissions for a specific user for the target.
   - `allowed` — boolean **(required)** — True if permitted to use analytics the target.
 - Errors: `400`, `403`
 
+### UseXCaracal
+
+#### `POST` `/v1/permissions/use_x_caracal/check` 🆕
+
+Checks whether a specific user may use x-caracal: the `can use: x-caracal` permission of the user's ACL group and the x-caracal licence of the PBX.
+
+- operationId: `CheckCanUseXCaracalPermission`
+- **Request body** (`application/json` — `CheckCanUseXCaracalPermissionRequestContent`)
+  - `domain` — string — A domain of the PBX if service authorization used. This option is ignored for user based authorization.
+  - `identity` — Identity
+    - `extension` — string
+    - `email` — string
+    - `userId` — string
+    - `groupId` — string
+- **Response 200** (`CheckCanUseXCaracalPermissionResponseContent`)
+  - `allowed` — boolean **(required)** — True if the user's ACL group may use x-caracal and the PBX has the x-caracal licence.
+- Errors: `400`, `403`
+
 ### Calls
 
 #### `POST` `/v1/permissions/view_calls_of_users/check`
@@ -268,7 +304,20 @@ Gets a list of groups that are allowed to view calls of users.
 
 ### Schemas appendix — Cloud PBX API (Permissions)
 
-<details><summary>29 component schemas</summary>
+<details><summary>33 component schemas</summary>
+
+**`CheckAiDataBoostPermissionRequestContent`**
+
+- `domain` — string
+- `identity` — Identity
+  - `extension` — string
+  - `email` — string
+  - `userId` — string
+  - `groupId` — string
+
+**`CheckAiDataBoostPermissionResponseContent`**
+
+- `allowed` — boolean **(required)**
 
 **`CheckCanSeeFullNumberPermissionRequestContent`**
 
@@ -295,6 +344,19 @@ Gets a list of groups that are allowed to view calls of users.
 **`CheckCanUseAnalyticsPermissionResponseContent`**
 
 - `allowed` — boolean **(required)** — True if permitted to use analytics the target.
+
+**`CheckCanUseXCaracalPermissionRequestContent`**
+
+- `domain` — string — A domain of the PBX if service authorization used. This option is ignored for user based authorization.
+- `identity` — Identity
+  - `extension` — string
+  - `email` — string
+  - `userId` — string
+  - `groupId` — string
+
+**`CheckCanUseXCaracalPermissionResponseContent`**
+
+- `allowed` — boolean **(required)** — True if the user's ACL group may use x-caracal and the PBX has the x-caracal licence.
 
 **`CheckCanViewCallsOfUsersPermissionRequestContent`**
 
