@@ -223,7 +223,8 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /api/v2/personal/features` — Get user personal features
 - `POST /api/v2/personal/features` — Update user personal features
 
-## Cloud PBX API (Permissions) — alias `cloud-pbx-api` — https://wms-api.wildix.com (13 routes)
+## Cloud PBX API (Permissions) — alias `cloud-pbx-api` — https://wms-api.wildix.com (15 routes)
+- 🆕 `POST /v1/permissions/ai_data_boost/check` — Checks whether a user can access AI and Data Boost settings for the target PBX.
 - `POST /v1/permissions/delete_call_recordings_of_users/check` — Checks the `can: Delete call recordings` permission of a specific user for the participants of a call or confe
 - `POST /v1/permissions/see_call_recordings/check` — Checks the `can: See Call Recordings` permissions for a specific user.
 - `POST /v1/permissions/view_call_recordings_of_users/check` — Checks the `can: See call recordings` permissions of a specific user for the list of targets.
@@ -235,10 +236,11 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v1/permissions/see_full_number/check` — Checks the `can see: Full number` permissions for a specific user.
 - `POST /v1/permissions/see_transcription_summary/check` — Checks the `can: See transcription summary` permissions for a specific user.
 - `POST /v1/permissions/use_analytics/check` — Checks the `can use: Analytics` permissions for a specific user for the target.
+- 🆕 `POST /v1/permissions/use_x_caracal/check` — Checks whether a specific user may use x-caracal: the `can use: x-caracal` permission of the user's ACL group 
 - `POST /v1/permissions/view_calls_of_users/check` — Checks the `can: View calls of users` permissions for a specific user for the list of targets.
 - `POST /v1/permissions/view_calls_of_users/groups` — Gets a list of groups that are allowed to view calls of users.
 
-## Cloud PBX Server API — alias `cloud-pbx-server-api` — https://{domain}.wildixin.com (33 routes)
+## Cloud PBX Server API — alias `cloud-pbx-server-api` — https://{domain}.wildixin.com (34 routes)
 - `GET /api/v1/Colleagues/{id}/` — 
 - `GET /api/v1/PBX/Colleagues` — 
 - `POST /api/v1/PBX/Colleagues` — 
@@ -248,6 +250,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /api/v1/Dialplan/CallGroups/` — Get the list of all available Call groups on the PBX.
 - `GET /api/v1/Groups` — 
 - `POST /api/v1/pbx/aclgroups` — 
+- 🆕 `GET /api/v1/pbx/aclgroups/` — 
 - `GET /api/v1/pbx/aclgroups/permissions` — 
 - `DELETE /api/v1/pbx/aclgroups/{id}` — 
 - `GET /api/v1/pbx/settings/callqueues/{groupId}` — Get the settings of a specific Call group on the PBX.
@@ -351,9 +354,9 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 
 ## Kite API — alias `kite-api` — https://api.x-bees.com (25 routes)
 - `POST /v2/kite/agents` — Retrieves a list of agents available for Kite-based conversations, filtered by service, extensions, or emails.
-- `PATCH /v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}` — Reschedules an existing calendar event, updating its time, duration, attendees, or other details.
-- `DELETE /v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}` — Cancels an existing calendar event, optionally providing a reason for cancellation.
-- `POST /v2/kite/calendar/widgets/{targetId}` — Schedules a new calendar event for a specific Kite widget or agent, creating a conversation channel.
+- `PATCH /v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}` — Reschedules an existing calendar event, updating its time, duration, attendees, or other details. Requires an 
+- `DELETE /v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}` — Cancels an existing calendar event, optionally providing a reason for cancellation. Requires an x-bees user to
+- `POST /v2/kite/calendar/widgets/{targetId}` — Schedules a new calendar event for a specific Kite widget or agent, creating a conversation channel. Requires 
 - `GET /v2/kite/calendar/widgets/{targetId}/slots` — Retrieves available calendar time slots for a specific Kite widget or agent within the specified date range.
 - `GET /v2/kite/config/{targetId}` — Retrieves the configuration settings for a specific Kite widget or agent, optionally filtered by route.
 - `GET /v2/kite/messaging/{channel}/senders` — Retrieves the senders the specified company can send from on one customer messaging channel (the Facebook page
@@ -376,7 +379,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /v2/kite/widgets/{widgetId}` — Updates the configuration of an existing widget.
 - `DELETE /v2/kite/widgets/{widgetId}` — Deletes an existing widget. This operation is idempotent, meaning that if the widget does not exist, the opera
 
-## Users & ChatBots API — alias `users-and-chatbots-api` — https://api.x-bees.com (45 routes)
+## Users & ChatBots API — alias `users-and-chatbots-api` — https://api.x-bees.com (46 routes)
 - `POST /v2/users/BatchGetUsersPbxLinkData` — Retrieves PBX link data for multiple users in a single batch operation. This is a deprecated operation - use B
 - `GET /v2/users/GetUserPbxLinkSuggestion` — Retrieves PBX link suggestion information for a user based on their email address. This is a deprecated operat
 - ⚠️ `POST /v2/users/UploadPicture` — Uploads a user profile picture in base64 format and returns the URL where it can be accessed. This is a deprec
@@ -409,6 +412,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PATCH /v2/users/cloud/{userId}/notifications/email` — Partially update user email notifications settings
 - `POST /v2/users/create-anonymous-session` — 
 - `GET /v2/users/intelligence-search` — Search user in the directory using AI. Result is sorted by relevance.
+- 🆕 `POST /v2/users/reset-chat-history` — Starts a PBX user's x-bees history over when a PBX admin removes the user with their chat history. Every works
 - `POST /v2/users/toggle-transcription-email-notifications-subscription` — Using unsubscribeToken from email you can Toggle transcription email notifications subscription
 - `POST /v2/users/toggle-unread-email-notifications-subscription` — Using unsubscribeToken from email you can Toggle unread messages email notifications subscription
 - `GET /v2/users/bots` — Retrieves a list of all bots for the specified company.
@@ -425,7 +429,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 
 ## Auth Service — alias `auth-service` — https://auth.wildix.com (7 routes)
 - `POST /api/v2/cpa/` — Get CPA token
-- `POST /api/v2/openid/pbx/` — Get token for pbx
+- `POST /api/v2/openid/pbx/` — Get token for pbx.
 - `POST /api/v2/openid/service/` — Get token for service
 - `POST /api/v2/s2s/` — Get service to service token
 - `GET /api/v2/token/` — Get token for auth service, deprecated api for old infrastructure
@@ -491,9 +495,10 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - ⚠️ `GET /v2/integrations/services/{service}` — Retrieves all integrations for a specific service with optional filtering. This is a deprecated operation - us
 - `GET /v2/integrations/webhook` — Fetch the whole list of webhook integrations
 
-## Calendar API — alias `calendar-api` — https://wim.wildix.com (6 routes)
+## Calendar API — alias `calendar-api` — https://wim.wildix.com (7 routes)
 - `GET /calendar/availability` — 
 - `POST /calendar/cancel` — 
+- 🆕 `GET /calendar/event` — Get one event of the owner with the context it was booked with (resource and extra data). Returns 404 (BadRequ
 - `GET /calendar/events` — Get events active for the resource
 - `POST /calendar/reschedule` — 
 - `POST /calendar/schedule` — 
@@ -640,9 +645,10 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /api/v1/trusted-login/{userId}` — Add allowed IP address for user
 - `DELETE /api/v1/trusted-login/{userId}/{ip}` — Delete IP address for user
 
-## SSL Service — alias `ssl-service` — https://ssl.wildix.com (2 routes)
+## SSL Service — alias `ssl-service` — https://ssl.wildix.com (3 routes)
 - `GET /api/v2/certificate` — Get SSL Certificates for PBX
 - `GET /api/v2/certificate/service` — Get SSL certificate for the auto.wildixin.com service domain
+- 🆕 `GET /api/v2/ssh-key` — Get the SSH public key that Wildix support uses to access the PBX
 
 ## STT Service — alias `stt-service` — https://stt.wildix.com (4 routes)
 - `POST /api/v1/common` — Get transcription for a common audio
@@ -665,9 +671,9 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - ⚠️ `POST /api/v2/Url/` — Generate Preview from url and return item
 
 ## Classound API — alias `classound-api` — https://classound-p2p.wildix.com (33 routes)
-- `POST /v1/a2s/sms` — 
-- `POST /v1/a2s/whatsapp/template` — 
-- `GET /v1/a2s/whatsapp/templates` — 
+- `POST /v1/a2s/sms` — Sends one SMS from a number of the caller's company. Authorization: a Company API Key with the scope `classoun
+- `POST /v1/a2s/whatsapp/template` — Sends one approved WhatsApp template to up to 5000 recipients, each with its own parameters. Authorization: a 
+- `GET /v1/a2s/whatsapp/templates` — Lists the approved WhatsApp templates of a company number. Authorization: a Company API Key with the scope `cl
 - `GET /v1/esim/bundles` — 
 - `DELETE /v1/esim/endpoint` — 
 - `POST /v1/esim/order` — Reserve eSIMs for a company. Provisioning runs in a background worker (WMS-26963): a fresh order returns 202 w
@@ -699,7 +705,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v1/s2s/whatsapp/templates` — 
 - `POST /v1/s2s/whatsapp/templates` — 
 
-## History API — alias `history-api` — https://wda.wildix.com (15 routes)
+## History API — alias `history-api` — https://wda.wildix.com (18 routes)
 - `GET /v2/history/calls/{callId}/flows/{flowIndex}` — Gets a call by callId and flowIndex.
 - `PUT /v2/history/calls/{callId}/flows/{flowIndex}` — Updates a call by callId and flowIndex. Allows modifying call metadata such as tags.
 - `GET /v2/history/calls/{callId}/flows/{flowIndex}/annotations` — Gets annotations for a call by callId and flowIndex.
@@ -714,6 +720,9 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v2/history/conferences/{conferenceId}/transcription` — Gets the transcription for a conference by conferenceId.
 - `GET /v2/history/conferences/{conferenceId}/transcription/text` — Gets the transcription text and chunks for a conference by conferenceId.
 - `POST /v2/history/conversations` — Retrieves list of conversations using filters.
+- 🆕 `POST /v2/history/services/conversations` — The service conversations themselves: one row per stay of a conversation in one service, newest first, keyset-
+- 🆕 `POST /v2/history/services/conversations/aggregations` — Figures over the service conversations of one PBX: one metrics block for the whole filter, or one bucket per v
+- 🆕 `POST /v2/history/services/conversations/get` — One service conversation, looked up by key: its row, and with includeEvents also the steps of its life (INIT, 
 - `POST /v2/history/user/calls` — Retrieves list of user calls using filters.
 
 ## Insights API — alias `insights-api` — https://wda.wildix.com (59 routes)
@@ -742,7 +751,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - ⚠️ `POST /v2/insights/conversations/insights` — Lists multiple independent insights in parallel.
 - ⚠️ `POST /v2/insights/conversations/insights/aggregations` — Lists nested drill-down data showing relationships between dimensions.
 - `GET /v2/insights/conversations/tags` — Lists raw tag values matching a case-sensitive prefix for conversations autocomplete.
-- `GET /v2/insights/dashboards` — Lists all dashboard and pinned configurations available to the user.
+- `GET /v2/insights/dashboards` — Lists all dashboard and pinned configurations available to the user. The built-in dashboards (metadata.predefi
 - `POST /v2/insights/dashboards` — Creates a new dashboard with specified configuration.
 - `GET /v2/insights/dashboards-pinned` — Lists all pinned dashboards configurations available to the user.
 - `PUT /v2/insights/dashboards-pinned` — Updates pinned dashboard's configuration.
@@ -840,7 +849,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v2/artifacts/items/{artifactId}/share-url` — Returns the shareable URL of an artifact whose visibility is `company` using the configured viewer base and ar
 - `PUT /v2/artifacts/items/{artifactId}/sharing` — Sets an artifact's sharing settings: specific per-user/group grants plus a general access
 
-## Wilma Assistant API — alias `wilma-assistant-api` — https://api.wilma.wildix.com (22 routes)
+## Wilma Assistant API — alias `wilma-assistant-api` — https://api.wilma.wildix.com (23 routes)
 - `GET /v2/assistant/agents/items/{agentId}` — Gets the end-user view of one agent: its name, picture and the assistant presentation a client draws
 - `POST /v2/assistant/attachments` — Registers an input attachment and returns a short-lived presigned PUT URL for its content.
 - `GET /v2/assistant/attachments/items/{attachmentId}` — Gets the metadata of a single input attachment.
@@ -850,6 +859,8 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v2/assistant/connectors/{key}/authorize` — Starts connecting a `user`-mode connector for the current user. Returns a connect session
 - `DELETE /v2/assistant/connectors/{key}/authorize` — Disconnects a `user`-mode connector for the current user, revoking the stored credential
 - `POST /v2/assistant/connectors/{key}/authorize/complete` — Completes connecting a `user`-mode connector after the authorization flow succeeds. Pass the
+- 🆕 `POST /v2/assistant/dictation/describe` — Describes the connect parameters and the frames of the assistant dictation WebSocket `/v2/assistant/dictation/
+- `POST /v2/assistant/voice/describe` — Describes the connect parameters and the frames of the assistant voice WebSocket `/v2/assistant/voice/ws`. Uti
 - `GET /v2/assistant/sessions` — Lists durable assistant sessions for the authenticated owner. Hidden sessions (started by integrations) are ex
 - `POST /v2/assistant/sessions` — Starts a durable assistant session and returns the event index from which the caller should stream. Services i
 - `GET /v2/assistant/sessions/items/{sessionId}` — Gets the durable state of an assistant session.
@@ -862,7 +873,6 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v2/assistant/sessions/items/{sessionId}/turns` — Starts another turn in an existing durable assistant session.
 - `GET /v2/assistant/settings` — Gets AI assistant settings for the user. Returns personalisation fields (style, about),
 - `PATCH /v2/assistant/settings` — Updates AI assistant settings for the user. Only supplied fields are changed.
-- 🆕 `POST /v2/assistant/voice/describe` — Describes the connect parameters and the frames of the assistant voice WebSocket `/v2/assistant/voice/ws`. Uti
 
 ## Wilma Audit API — alias `wilma-audit-api` — https://api.wilma.wildix.com (3 routes)
 - `GET /v2/audit/events` — Queries immutable audit events newest first. Filter by resource URI (exact
@@ -1022,7 +1032,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v2/voice/sessions/{sessionId}/stop` — Stops any audio currently being played by the voice session.
 - `POST /v2/voice/sessions/{sessionId}/transfer` — Transfers the call to the specified context and extension, and terminates the voice session.
 - `POST /v2/voice/text-to-speech` — Synthesizes one phrase and returns MP3.
-- `GET /v2/voice/voices` — Lists the voices a synthesis provider offers, read from the provider's own API and cached per company, provide
+- `GET /v2/voice/voices` — Lists the voices a synthesis provider offers. The list is refreshed about once a day and can be older while th
 
 ## Wilma Workflows API — alias `wilma-workflows-api` — https://api.wilma.wildix.com (16 routes)
 - `GET /v2/workflows/automations` — Lists automations in the company.

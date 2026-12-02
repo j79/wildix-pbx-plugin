@@ -99,7 +99,7 @@ Retrieves a paginated list of agents for the specified company.
                 - _(nesting depth limit — see `AgentWorkflow` in the Schemas appendix)_
               - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
                 - _(nesting depth limit — see `AgentGuardrails` in the Schemas appendix)_
-              - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+              - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
               - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
               - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
               - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -283,7 +283,7 @@ Creates a new mutable agent draft. The agent serves no traffic until the draft i
               - `mode` — string — Runs the checker before the agent's model (BLOCKING) or alongside it (PARALLEL). Blocking costs the checker's latency on every turn but guarantees that a refused turn spent no tokens and fired no tool; parallel adds no latency and is the right trade on voice, where the delay is audible, at the risk that part of a reply reaches the caller and that a tool has already run before the cancellation lands. Defaults to BLOCKING. _(enum: `blocking`, `parallel`)_
               - `errorMode` — string — What happens when the checker itself errors or times out. OPEN lets the turn through unscreened and records GuardrailFailedEvent, so an unscreened turn is a fact in the log rather than an absence; CLOSED refuses it. Defaults to OPEN: an agent that stops answering because a small model had a bad minute is a worse and far likelier outage than the rare turn that goes unscreened. Background tasks, where nobody is waiting and a retry is free, are the case for CLOSED. _(enum: `open`, `closed`)_
               - `window` — string — How much of the conversation the checker sees. Defaults to LAST_WITH_PRIOR, because the jailbreaks worth catching are built across several turns — establish a fiction, then cash it in — and a checker shown only the last turn sees an innocuous sentence. There is no full-transcript option: screening a whole call on every turn would make the guardrail dearer than the agent. _(enum: `lastMessage`, `lastWithPrior`)_
-          - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+          - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
           - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
           - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
           - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -449,7 +449,7 @@ Creates a new mutable agent draft. The agent serves no traffic until the draft i
             - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
               - `input` — AgentGuardrailInput — Screening applied to what reaches the model. There is deliberately no bundle or preset-group member. A named group that expands to a set of checks reads like convenience and behaves like version skew: the same agent definition would mean different things before and after a platform release, invisibly to the tenant who published it. Listing the checks costs a few lines in a document the console writes anyway, and the published version then states exactly what it enforces. There is also no set-level default action. One field standing behind every check reads as a convenience and hides the thing a reader most needs to see: what a given check will actually do. A check's action is its own or its preset's, and both are visible on the check.
                 - _(nesting depth limit — see `AgentGuardrailInput` in the Schemas appendix)_
-            - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+            - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
             - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
             - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
             - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -653,7 +653,7 @@ Retrieves an agent, including its draft definition and version/rollout state.
             - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
               - `input` — AgentGuardrailInput — Screening applied to what reaches the model. There is deliberately no bundle or preset-group member. A named group that expands to a set of checks reads like convenience and behaves like version skew: the same agent definition would mean different things before and after a platform release, invisibly to the tenant who published it. Listing the checks costs a few lines in a document the console writes anyway, and the published version then states exactly what it enforces. There is also no set-level default action. One field standing behind every check reads as a convenience and hides the thing a reader most needs to see: what a given check will actually do. A check's action is its own or its preset's, and both are visible on the check.
                 - _(nesting depth limit — see `AgentGuardrailInput` in the Schemas appendix)_
-            - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+            - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
             - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
             - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
             - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -840,7 +840,7 @@ Updates the draft definition of an agent. Does not affect served traffic until t
               - `mode` — string — Runs the checker before the agent's model (BLOCKING) or alongside it (PARALLEL). Blocking costs the checker's latency on every turn but guarantees that a refused turn spent no tokens and fired no tool; parallel adds no latency and is the right trade on voice, where the delay is audible, at the risk that part of a reply reaches the caller and that a tool has already run before the cancellation lands. Defaults to BLOCKING. _(enum: `blocking`, `parallel`)_
               - `errorMode` — string — What happens when the checker itself errors or times out. OPEN lets the turn through unscreened and records GuardrailFailedEvent, so an unscreened turn is a fact in the log rather than an absence; CLOSED refuses it. Defaults to OPEN: an agent that stops answering because a small model had a bad minute is a worse and far likelier outage than the rare turn that goes unscreened. Background tasks, where nobody is waiting and a retry is free, are the case for CLOSED. _(enum: `open`, `closed`)_
               - `window` — string — How much of the conversation the checker sees. Defaults to LAST_WITH_PRIOR, because the jailbreaks worth catching are built across several turns — establish a fiction, then cash it in — and a checker shown only the last turn sees an innocuous sentence. There is no full-transcript option: screening a whole call on every turn would make the guardrail dearer than the agent. _(enum: `lastMessage`, `lastWithPrior`)_
-          - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+          - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
           - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
           - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
           - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -1007,7 +1007,7 @@ Updates the draft definition of an agent. Does not affect served traffic until t
             - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
               - `input` — AgentGuardrailInput — Screening applied to what reaches the model. There is deliberately no bundle or preset-group member. A named group that expands to a set of checks reads like convenience and behaves like version skew: the same agent definition would mean different things before and after a platform release, invisibly to the tenant who published it. Listing the checks costs a few lines in a document the console writes anyway, and the published version then states exactly what it enforces. There is also no set-level default action. One field standing behind every check reads as a convenience and hides the thing a reader most needs to see: what a given check will actually do. A check's action is its own or its preset's, and both are visible on the check.
                 - _(nesting depth limit — see `AgentGuardrailInput` in the Schemas appendix)_
-            - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+            - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
             - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
             - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
             - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -1220,7 +1220,7 @@ Publishes the current draft as a new immutable version. Publishing never changes
                 - _(nesting depth limit — see `AgentWorkflow` in the Schemas appendix)_
               - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
                 - _(nesting depth limit — see `AgentGuardrails` in the Schemas appendix)_
-              - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+              - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
               - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
               - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
               - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -1352,7 +1352,7 @@ Retrieves a published version, including its full immutable definition snapshot.
                 - _(nesting depth limit — see `AgentWorkflow` in the Schemas appendix)_
               - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
                 - _(nesting depth limit — see `AgentGuardrails` in the Schemas appendix)_
-              - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+              - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
               - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
               - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
               - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -1502,7 +1502,7 @@ Replaces the mutable draft with a published version's definition. The draft revi
             - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
               - `input` — AgentGuardrailInput — Screening applied to what reaches the model. There is deliberately no bundle or preset-group member. A named group that expands to a set of checks reads like convenience and behaves like version skew: the same agent definition would mean different things before and after a platform release, invisibly to the tenant who published it. Listing the checks costs a few lines in a document the console writes anyway, and the published version then states exactly what it enforces. There is also no set-level default action. One field standing behind every check reads as a convenience and hides the thing a reader most needs to see: what a given check will actually do. A check's action is its own or its preset's, and both are visible on the check.
                 - _(nesting depth limit — see `AgentGuardrailInput` in the Schemas appendix)_
-            - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+            - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
             - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
             - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
             - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -1773,7 +1773,7 @@ _The complete, versionable configuration of an agent. This is what gets snapshot
           - _(nesting depth limit — see `AgentWorkflow` in the Schemas appendix)_
         - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
           - _(nesting depth limit — see `AgentGuardrails` in the Schemas appendix)_
-        - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+        - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
         - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
         - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
         - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -1893,7 +1893,7 @@ _Managed AI engine: the platform runs the model, tools and knowledge lookups._
     - `mode` — string — Runs the checker before the agent's model (BLOCKING) or alongside it (PARALLEL). Blocking costs the checker's latency on every turn but guarantees that a refused turn spent no tokens and fired no tool; parallel adds no latency and is the right trade on voice, where the delay is audible, at the risk that part of a reply reaches the caller and that a tool has already run before the cancellation lands. Defaults to BLOCKING. _(enum: `blocking`, `parallel`)_
     - `errorMode` — string — What happens when the checker itself errors or times out. OPEN lets the turn through unscreened and records GuardrailFailedEvent, so an unscreened turn is a fact in the log rather than an absence; CLOSED refuses it. Defaults to OPEN: an agent that stops answering because a small model had a bad minute is a worse and far likelier outage than the rare turn that goes unscreened. Background tasks, where nobody is waiting and a retry is free, are the case for CLOSED. _(enum: `open`, `closed`)_
     - `window` — string — How much of the conversation the checker sees. Defaults to LAST_WITH_PRIOR, because the jailbreaks worth catching are built across several turns — establish a fiction, then cash it in — and a checker shown only the last turn sees an innocuous sentence. There is no full-transcript option: screening a whole call on every turn would make the guardrail dearer than the agent. _(enum: `lastMessage`, `lastWithPrior`)_
-- `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+- `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
 - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
 - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
 - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -1929,10 +1929,10 @@ _Managed AI engine: the platform runs the model, tools and knowledge lookups._
         - `agent` — AgentCallCapability **(required)** — Invoke another agent as a dedicated execution with its own state. The called agent runs independently and returns its result.
           - _(nesting depth limit — see `AgentCallCapability` in the Schemas appendix)_
       - **`handover`**
-        - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to a human and leave it. Honoured on conversation channels (chat, assistant).
+        - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to another agent or to an x-bees service desk, and stop answering it. A hand-over to an agent is honoured on chat, assistant and voice; a hand-over to a service desk on chat and assistant. On a voice call, the call keeps the voice and the languages of the agent that answered it.
           - _(nesting depth limit — see `AgentHandoverCapability` in the Schemas appendix)_
       - **`delegation`**
-        - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). One capability entry per delegate target.
+        - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). The target agent answers from the next turn on. One capability entry per delegate target. Honoured on chat, assistant and voice. On a voice call, the call keeps the voice and the languages of the agent that answered it. This shape is deprecated: Use AgentHandoverCapability with variant = AGENT and pipeline type REPLY_AND_HANDOVER. _(deprecated)_
           - _(nesting depth limit — see `AgentDelegationCapability` in the Schemas appendix)_
       - **`transfer`**
         - `transfer` — AgentTransferCapability **(required)** — Transfer the call to a PBX destination. Honoured on the voice channel. One capability entry per transfer target.
@@ -2092,7 +2092,7 @@ _Invoke another agent as a dedicated execution with its own state. The called ag
       - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
         - _array of_ `ChannelType`
   - **`handover`**
-    - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to a human and leave it. Honoured on conversation channels (chat, assistant).
+    - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to another agent or to an x-bees service desk, and stop answering it. A hand-over to an agent is honoured on chat, assistant and voice; a hand-over to a service desk on chat and assistant. On a voice call, the call keeps the voice and the languages of the agent that answered it.
       - `name` — string — Tool name exposed to the model. Auto-generated when omitted.
       - `description` — string — Description for the model to decide when to hand over.
       - `variant` — string _(enum: `agent`, `service`)_
@@ -2103,13 +2103,16 @@ _Invoke another agent as a dedicated execution with its own state. The called ag
       - `pipeline` — AgentHandoverPipeline
         - `type` — string _(enum: `handover`, `reply_and_handover`, `reply_instructed_and_handover`)_
         - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_HANDOVER.
+      - `variables` — array — Values for the input variables of the target agent when variant = AGENT. The target agent reads them from the next turn on.
+        - _array of_ `AgentToolVariable`
+          - _(nesting depth limit — see `AgentToolVariable` in the Schemas appendix)_
       - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
         - _array of_ `ChannelType`
       - `annotations` — array
         - _array of_ `AgentToolAnnotation`
           - _(nesting depth limit — see `AgentToolAnnotation` in the Schemas appendix)_
   - **`delegation`**
-    - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). One capability entry per delegate target.
+    - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). The target agent answers from the next turn on. One capability entry per delegate target. Honoured on chat, assistant and voice. On a voice call, the call keeps the voice and the languages of the agent that answered it. This shape is deprecated: Use AgentHandoverCapability with variant = AGENT and pipeline type REPLY_AND_HANDOVER. _(deprecated)_
       - `name` — string — Tool name exposed to the model. Auto-generated when omitted.
       - `description` — string — Description for the model to decide when to delegate.
       - `id` — string **(required)** — Agent to delegate to. _(minLen=12; maxLen=12)_
@@ -2129,6 +2132,8 @@ _Invoke another agent as a dedicated execution with its own state. The called ag
       - `pipeline` — AgentTransferPipeline
         - `type` — string _(enum: `transfer`, `reply_and_transfer`, `reply_instructed_and_transfer`)_
         - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_TRANSFER.
+      - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+      - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
       - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
         - _array of_ `ChannelType`
       - `annotations` — array
@@ -2356,7 +2361,7 @@ _The complete, versionable configuration of an agent. This is what gets snapshot
           - _(nesting depth limit — see `AgentWorkflow` in the Schemas appendix)_
         - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
           - _(nesting depth limit — see `AgentGuardrails` in the Schemas appendix)_
-        - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+        - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
         - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
         - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
         - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -2393,7 +2398,7 @@ _The complete, versionable configuration of an agent. This is what gets snapshot
 
 **`AgentDelegationCapability`**
 
-_Delegate the conversation to another agent (max 3 transitions per turn). One capability entry per delegate target._
+_Delegate the conversation to another agent (max 3 transitions per turn). The target agent answers from the next turn on. One capability entry per delegate target. Honoured on chat, assistant and voice. On a voice call, the call keeps the voice and the languages of the agent that answered it. This shape is deprecated: Use AgentHandoverCapability with variant = AGENT and pipeline type REPLY_AND_HANDOVER._
 
 - `name` — string — Tool name exposed to the model. Auto-generated when omitted.
 - `description` — string — Description for the model to decide when to delegate.
@@ -2439,7 +2444,7 @@ _How the agent produces replies. `ai` is the managed engine; `webhook` and `sqs`
       - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
         - `input` — AgentGuardrailInput — Screening applied to what reaches the model. There is deliberately no bundle or preset-group member. A named group that expands to a set of checks reads like convenience and behaves like version skew: the same agent definition would mean different things before and after a platform release, invisibly to the tenant who published it. Listing the checks costs a few lines in a document the console writes anyway, and the published version then states exactly what it enforces. There is also no set-level default action. One field standing behind every check reads as a convenience and hides the thing a reader most needs to see: what a given check will actually do. A check's action is its own or its preset's, and both are visible on the check.
           - _(nesting depth limit — see `AgentGuardrailInput` in the Schemas appendix)_
-      - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+      - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
       - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
       - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
       - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -2688,7 +2693,7 @@ _Turn screening, by side. Only `input` exists: it guards what reaches the model,
 
 **`AgentHandoverCapability`**
 
-_Hand the conversation over to a human and leave it. Honoured on conversation channels (chat, assistant)._
+_Hand the conversation over to another agent or to an x-bees service desk, and stop answering it. A hand-over to an agent is honoured on chat, assistant and voice; a hand-over to a service desk on chat and assistant. On a voice call, the call keeps the voice and the languages of the agent that answered it._
 
 - `name` — string — Tool name exposed to the model. Auto-generated when omitted.
 - `description` — string — Description for the model to decide when to hand over.
@@ -2700,6 +2705,17 @@ _Hand the conversation over to a human and leave it. Honoured on conversation ch
 - `pipeline` — AgentHandoverPipeline
   - `type` — string _(enum: `handover`, `reply_and_handover`, `reply_instructed_and_handover`)_
   - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_HANDOVER.
+- `variables` — array — Values for the input variables of the target agent when variant = AGENT. The target agent reads them from the next turn on.
+  - _array of_ `AgentToolVariable`
+    - `name` — string **(required)** — Name of the tool variable, e.g.: 'myvar' _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=128)_
+    - `handler` — union
+      - _oneOf_ — exactly one of:
+        - **`auto`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`guided`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`predefined`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
 - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
   - _array of_ `ChannelType`
 - `annotations` — array
@@ -3118,6 +3134,8 @@ _Transfer the call to a PBX destination. Honoured on the voice channel. One capa
 - `pipeline` — AgentTransferPipeline
   - `type` — string _(enum: `transfer`, `reply_and_transfer`, `reply_instructed_and_transfer`)_
   - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_TRANSFER.
+- `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+- `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
 - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
   - _array of_ `ChannelType`
 - `annotations` — array
@@ -3418,7 +3436,7 @@ _The capability a step performs, run by the runtime rather than chosen by the mo
       - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
         - _array of_ `ChannelType`
   - **`handover`**
-    - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to a human and leave it. Honoured on conversation channels (chat, assistant).
+    - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to another agent or to an x-bees service desk, and stop answering it. A hand-over to an agent is honoured on chat, assistant and voice; a hand-over to a service desk on chat and assistant. On a voice call, the call keeps the voice and the languages of the agent that answered it.
       - `name` — string — Tool name exposed to the model. Auto-generated when omitted.
       - `description` — string — Description for the model to decide when to hand over.
       - `variant` — string _(enum: `agent`, `service`)_
@@ -3429,13 +3447,16 @@ _The capability a step performs, run by the runtime rather than chosen by the mo
       - `pipeline` — AgentHandoverPipeline
         - `type` — string _(enum: `handover`, `reply_and_handover`, `reply_instructed_and_handover`)_
         - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_HANDOVER.
+      - `variables` — array — Values for the input variables of the target agent when variant = AGENT. The target agent reads them from the next turn on.
+        - _array of_ `AgentToolVariable`
+          - _(nesting depth limit — see `AgentToolVariable` in the Schemas appendix)_
       - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
         - _array of_ `ChannelType`
       - `annotations` — array
         - _array of_ `AgentToolAnnotation`
           - _(nesting depth limit — see `AgentToolAnnotation` in the Schemas appendix)_
   - **`delegation`**
-    - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). One capability entry per delegate target.
+    - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). The target agent answers from the next turn on. One capability entry per delegate target. Honoured on chat, assistant and voice. On a voice call, the call keeps the voice and the languages of the agent that answered it. This shape is deprecated: Use AgentHandoverCapability with variant = AGENT and pipeline type REPLY_AND_HANDOVER. _(deprecated)_
       - `name` — string — Tool name exposed to the model. Auto-generated when omitted.
       - `description` — string — Description for the model to decide when to delegate.
       - `id` — string **(required)** — Agent to delegate to. _(minLen=12; maxLen=12)_
@@ -3455,6 +3476,8 @@ _The capability a step performs, run by the runtime rather than chosen by the mo
       - `pipeline` — AgentTransferPipeline
         - `type` — string _(enum: `transfer`, `reply_and_transfer`, `reply_instructed_and_transfer`)_
         - `instructions` — string — Instructions for the model reply when type is REPLY_INSTRUCTED_AND_TRANSFER.
+      - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+      - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
       - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
         - _array of_ `ChannelType`
       - `annotations` — array
@@ -3535,7 +3558,7 @@ _A step that performs one capability. The runtime performs it on arrival — no 
         - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
           - _(nesting depth limit — see `ChannelType` in the Schemas appendix)_
     - **`handover`**
-      - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to a human and leave it. Honoured on conversation channels (chat, assistant).
+      - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to another agent or to an x-bees service desk, and stop answering it. A hand-over to an agent is honoured on chat, assistant and voice; a hand-over to a service desk on chat and assistant. On a voice call, the call keeps the voice and the languages of the agent that answered it.
         - `name` — string — Tool name exposed to the model. Auto-generated when omitted.
         - `description` — string — Description for the model to decide when to hand over.
         - `variant` — string _(enum: `agent`, `service`)_
@@ -3545,12 +3568,14 @@ _A step that performs one capability. The runtime performs it on arrival — no 
         - `silent` — boolean — Hand over without posting a visible message to the user.
         - `pipeline` — AgentHandoverPipeline
           - _(nesting depth limit — see `AgentHandoverPipeline` in the Schemas appendix)_
+        - `variables` — array — Values for the input variables of the target agent when variant = AGENT. The target agent reads them from the next turn on.
+          - _(nesting depth limit — see `AgentToolVariable` in the Schemas appendix)_
         - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
           - _(nesting depth limit — see `ChannelType` in the Schemas appendix)_
         - `annotations` — array
           - _(nesting depth limit — see `AgentToolAnnotation` in the Schemas appendix)_
     - **`delegation`**
-      - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). One capability entry per delegate target.
+      - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). The target agent answers from the next turn on. One capability entry per delegate target. Honoured on chat, assistant and voice. On a voice call, the call keeps the voice and the languages of the agent that answered it. This shape is deprecated: Use AgentHandoverCapability with variant = AGENT and pipeline type REPLY_AND_HANDOVER. _(deprecated)_
         - `name` — string — Tool name exposed to the model. Auto-generated when omitted.
         - `description` — string — Description for the model to decide when to delegate.
         - `id` — string **(required)** — Agent to delegate to. _(minLen=12; maxLen=12)_
@@ -3568,6 +3593,8 @@ _A step that performs one capability. The runtime performs it on arrival — no 
         - `extension` — string — Extension or phone number for PREDEFINED transfers.
         - `pipeline` — AgentTransferPipeline
           - _(nesting depth limit — see `AgentTransferPipeline` in the Schemas appendix)_
+        - `ringTimeoutSeconds` — number — Seconds the PBX rings the target. If the target does not answer, is busy or declines, the call stays with the agent and the tool returns the outcome. A PBX that cannot report the outcome transfers the call at once, and the call does not come back. Default: 30. _(min=5; max=120)_
+        - `announcementInstructions` — string — Instructions for the transfer agent that speaks to the target when a person answers. The agent follows them, speaks in the language of the call, and asks the target to accept or decline the call. Supports handlebars against agent variables. When absent, the PBX connects the call when the target answers. When present and a voicemail answers, the call stays with the agent.
         - `channels` — array — Channels this capability is offered on. Absent or empty — the default — means every channel the agent serves that can honour it. Listing channels narrows that set and never widens it: a `transfer` listed for `chat` is still ignored there, because the chat channel has no call to transfer.
           - _(nesting depth limit — see `ChannelType` in the Schemas appendix)_
         - `annotations` — array
@@ -3684,10 +3711,10 @@ _A stretch of conversation with a goal: the model talks, may use the capabilitie
         - `agent` — AgentCallCapability **(required)** — Invoke another agent as a dedicated execution with its own state. The called agent runs independently and returns its result.
           - _(nesting depth limit — see `AgentCallCapability` in the Schemas appendix)_
       - **`handover`**
-        - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to a human and leave it. Honoured on conversation channels (chat, assistant).
+        - `handover` — AgentHandoverCapability **(required)** — Hand the conversation over to another agent or to an x-bees service desk, and stop answering it. A hand-over to an agent is honoured on chat, assistant and voice; a hand-over to a service desk on chat and assistant. On a voice call, the call keeps the voice and the languages of the agent that answered it.
           - _(nesting depth limit — see `AgentHandoverCapability` in the Schemas appendix)_
       - **`delegation`**
-        - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). One capability entry per delegate target.
+        - `delegation` — AgentDelegationCapability **(required)** — Delegate the conversation to another agent (max 3 transitions per turn). The target agent answers from the next turn on. One capability entry per delegate target. Honoured on chat, assistant and voice. On a voice call, the call keeps the voice and the languages of the agent that answered it. This shape is deprecated: Use AgentHandoverCapability with variant = AGENT and pipeline type REPLY_AND_HANDOVER. _(deprecated)_
           - _(nesting depth limit — see `AgentDelegationCapability` in the Schemas appendix)_
       - **`transfer`**
         - `transfer` — AgentTransferCapability **(required)** — Transfer the call to a PBX destination. Honoured on the voice channel. One capability entry per transfer target.
@@ -3840,7 +3867,7 @@ _One button offered under the step's line._
         - `text` — string — The text sent as the user's reply. Defaults to the button's own `text`. _(minLen=1; maxLen=128)_
     - **`link`**
       - `link` — AgentWorkflowMessageButtonLinkHandler **(required)** — Tapping the button opens a URL. The session stays where it is — a link is not an answer, so it cannot satisfy a transition on its own.
-        - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+        - `url` — string **(required)** — A URL that a client opens for the user from a link button. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 - `variant` — string — How a reply button is rendered. Matches the x-bees `ButtonVariant`. Defaults to the client's own default. _(enum: `contained`, `outlined`)_
 
 **`AgentWorkflowMessageButtonHandler`**
@@ -3853,13 +3880,13 @@ _What tapping a button does._
       - `text` — string — The text sent as the user's reply. Defaults to the button's own `text`. _(minLen=1; maxLen=128)_
   - **`link`**
     - `link` — AgentWorkflowMessageButtonLinkHandler **(required)** — Tapping the button opens a URL. The session stays where it is — a link is not an answer, so it cannot satisfy a transition on its own.
-      - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+      - `url` — string **(required)** — A URL that a client opens for the user from a link button. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`AgentWorkflowMessageButtonLinkHandler`**
 
 _Tapping the button opens a URL. The session stays where it is — a link is not an answer, so it cannot satisfy a transition on its own._
 
-- `url` — string **(required)** _(minLen=3; maxLen=2048)_
+- `url` — string **(required)** — A URL that a client opens for the user from a link button. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`AgentWorkflowMessageButtonReplyHandler`**
 
@@ -4364,7 +4391,7 @@ _The complete, versionable configuration of an agent. This is what gets snapshot
           - _(nesting depth limit — see `AgentWorkflow` in the Schemas appendix)_
         - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
           - _(nesting depth limit — see `AgentGuardrails` in the Schemas appendix)_
-        - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+        - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
         - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
         - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
         - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.
@@ -4971,7 +4998,7 @@ _The complete, versionable configuration of an agent. This is what gets snapshot
           - _(nesting depth limit — see `AgentWorkflow` in the Schemas appendix)_
         - `guardrails` — AgentGuardrails — Turn screening, by side. Only `input` exists: it guards what reaches the model, and output screening is a separate policy with different actions, added here when it is built.
           - _(nesting depth limit — see `AgentGuardrails` in the Schemas appendix)_
-        - `model` — string — Defaults to the platform default model when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
+        - `model` — string — Defaults to 'tier://standard' when omitted. _(pattern=^(default|([a-z0-9][a-z0-9-]*://[a-zA-Z0-9._/-]+(\?[a-zA-Z0-9._&=%-]*)?))$)_
         - `timeZone` — string — IANA timezone the agent reasons about time in: it anchors the current date and time given to the model and how times are read from and written to tool arguments and replies. Shared by every channel the agent serves. Defaults to 'UTC'. _(minLen=1; maxLen=64)_
         - `artifacts` — boolean — Whether the agent can produce artifacts (wilma-artifacts): files it writes in its sandbox and shares back during a session — a document, a PDF, a spreadsheet, a chart, a multi-page web site, a folder of files. Needs the sandbox capability. An artifact starts private to the user the session runs for, who can share it company-wide from the viewer; on the chat channel the runtime shares each one company-wide as it is created, so the link posted into the conversation opens for every signed-in colleague. Artifacts are company-internal: recipients on external transports (sms / whatsapp) or outside the company cannot open the links, so keep this disabled for customer-facing agents. Defaults to false.
         - `skills` — array — Skills attached to this agent (progressive disclosure). A skill may carry its own tools, which join this agent's toolset while that skill is active.

@@ -53,7 +53,13 @@ Retrieves a list of agents available for Kite-based conversations, filtered by s
 
 #### `PATCH` `/v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}`
 
-Reschedules an existing calendar event, updating its time, duration, attendees, or other details.
+Reschedules an existing calendar event, updating its time, duration, attendees, or other details. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused. The caller must be a member of the channel; a non-member gets ChannelNotFoundException.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 5 |
+| XBS | 3600 | 10 |
 
 - operationId: `RescheduleCalendarEvent`
 - **Scopes**: `kite:RescheduleCalendarEvent`
@@ -63,7 +69,7 @@ Reschedules an existing calendar event, updating its time, duration, attendees, 
   - `eventOwner` (path) — string **(required)**
 - **Request body** (`application/json` — `RescheduleCalendarEventRequestContent`)
   - `start` — string _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
-  - `duration` — string _(minLen=15; maxLen=360)_
+  - `duration` — number — Event duration in minutes. _(min=15; max=360)_
   - `reason` — string
   - `summary` — string — Event title _(maxLen=255)_
   - `attendees` — array
@@ -148,12 +154,21 @@ Reschedules an existing calendar event, updating its time, duration, attendees, 
     - `end` — string
     - `summary` — string
     - `attendees` — array
-      - _array of_ `string`
-- Errors: `400`, `403`, `404`, `429`
+      - _array of_ `ChannelContextEventAttendee`
+        - `email` — string **(required)**
+        - `name` — string
+        - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
+- Errors: `400`, `403`, `404`, `406`, `429`
 
 #### `DELETE` `/v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}`
 
-Cancels an existing calendar event, optionally providing a reason for cancellation.
+Cancels an existing calendar event, optionally providing a reason for cancellation. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused. The caller must be a member of the channel; a non-member gets ChannelNotFoundException.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 5 |
+| XBS | 3600 | 10 |
 
 - operationId: `CancelCalendarEvent`
 - **Scopes**: `kite:CancelCalendarEvent`
@@ -240,12 +255,21 @@ Cancels an existing calendar event, optionally providing a reason for cancellati
     - `end` — string
     - `summary` — string
     - `attendees` — array
-      - _array of_ `string`
+      - _array of_ `ChannelContextEventAttendee`
+        - `email` — string **(required)**
+        - `name` — string
+        - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
 - Errors: `400`, `403`, `404`, `429`
 
 #### `POST` `/v2/kite/calendar/widgets/{targetId}`
 
-Schedules a new calendar event for a specific Kite widget or agent, creating a conversation channel.
+Schedules a new calendar event for a specific Kite widget or agent, creating a conversation channel. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused. When channelId is given, the caller must be a member of the channel; a non-member gets ChannelNotFoundException.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 5 |
+| XBS | 3600 | 10 |
 
 - operationId: `ScheduleCalendarEvent`
 - **Scopes**: `kite:ScheduleCalendarEvent`
@@ -254,7 +278,7 @@ Schedules a new calendar event for a specific Kite widget or agent, creating a c
 - **Request body** (`application/json` — `ScheduleCalendarEventRequestContent`) **(required)**
   - `channelId` — string — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
-  - `duration` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])$)_
+  - `duration` — number **(required)** — Event duration in minutes. _(min=15; max=360)_
   - `attendees` — array
     - _array of_ `string`
   - `summary` — string — Event title _(maxLen=255)_
@@ -338,8 +362,11 @@ Schedules a new calendar event for a specific Kite widget or agent, creating a c
     - `end` — string
     - `summary` — string
     - `attendees` — array
-      - _array of_ `string`
-- Errors: `400`, `403`, `404`, `429`
+      - _array of_ `ChannelContextEventAttendee`
+        - `email` — string **(required)**
+        - `name` — string
+        - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
+- Errors: `400`, `403`, `404`, `406`, `409`, `429`
 
 #### `GET` `/v2/kite/calendar/widgets/{targetId}/slots`
 
@@ -351,7 +378,7 @@ Retrieves available calendar time slots for a specific Kite widget or agent with
   - `targetId` (path) — string **(required)** — The unique identifier of the Kite widget or email of the agent (example: 36cv69ao or john.doe@example.com). _(minLen=4; maxLen=200)_
   - `from` (query) — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])$)_
   - `till` (query) — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])$)_
-  - `duration` (query) — string _(minLen=15; maxLen=360)_
+  - `duration` (query) — number — Event duration in minutes. _(min=15; max=360)_
   - `timeZone` (query) — string **(required)**
   - `excluded` (query) — string
 - **Response 200** (`GetCalendarSlotsResponseContent`)
@@ -362,11 +389,11 @@ Retrieves available calendar time slots for a specific Kite widget or agent with
         - `slots` — array
           - _array of_ `CalendarSlot`
             - `startTime` — string
-    - `duration` — string _(minLen=15; maxLen=360)_
+    - `duration` — number — Event duration in minutes. _(min=15; max=360)_
     - `timeZone` — string
     - `settings` — CalendarAvailabilitySettings
       - `duration` — array
-        - _array of_ `string`
+        - _array of_ `number`
 - Errors: `400`, `403`, `404`, `429`
 
 #### `GET` `/v2/kite/config/{targetId}`
@@ -1604,6 +1631,7 @@ Retrieves a list of Kite widgets for the specified company.
             - _array of_ `Element`
               - _(nesting depth limit — see `Element` in the Schemas appendix)_
           - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+      - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
       - `name` — string **(required)** _(minLen=1; maxLen=100)_
       - `target` — union **(required)**
         - _oneOf_ — exactly one of:
@@ -1655,7 +1683,7 @@ Retrieves a list of Kite widgets for the specified company.
               - **`notifyEmail`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
           - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-      - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+      - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
       - `company` — string **(required)**
       - `createdAt` — string **(required)**
       - `updatedAt` — string
@@ -1742,6 +1770,7 @@ Creates a new widget.
               - `wilma` — WilmaChatElement **(required)** — On every agent reply of a Wilma chat on the stream transport: the session and turn that produced it, how the turn went and what it shared. `verbosity` is the agent's setting when the session started; clients decide from it what to show. The turn's events are `startIndex`..`endIndex` of the session log: read them with GetSessionEvents(sessionId, startIndex).
                 - _(nesting depth limit — see `WilmaChatElement` in the Schemas appendix)_
       - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+  - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
   - `name` — string **(required)** _(minLen=1; maxLen=100)_
   - `target` — union **(required)**
     - _oneOf_ — exactly one of:
@@ -1877,6 +1906,7 @@ Creates a new widget.
               - **`wilma`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+    - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
     - `name` — string **(required)** _(minLen=1; maxLen=100)_
     - `target` — union **(required)**
       - _oneOf_ — exactly one of:
@@ -1941,7 +1971,7 @@ Creates a new widget.
               - `notifyEmail` — RouteNotifyEmail **(required)**
                 - _(nesting depth limit — see `RouteNotifyEmail` in the Schemas appendix)_
         - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-    - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+    - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
     - `company` — string **(required)**
     - `createdAt` — string **(required)**
     - `updatedAt` — string
@@ -1949,7 +1979,7 @@ Creates a new widget.
 
 #### `POST` `/v2/kite/widgets/preview`
 
-Creates or updates a temporary widget to assist with configuration testing. Preview widgets mimic the behavior and appearance of regular widgets but are automatically deleted after two hours. They are primarily designed for use in the Kite configuration interface, enabling users to experiment with settings and instantly visualize how changes affect the widget's design and functionality.
+Creates or updates a temporary widget to assist with configuration testing. Preview widgets mimic the behavior and appearance of regular widgets but are automatically deleted after two hours. They are primarily designed for use in the Kite configuration interface, enabling users to experiment with settings and instantly visualize how changes affect the widget's design and functionality. A ForbiddenException is thrown when the temporary widget belongs to another company.
 
 - operationId: `CreateOrUpdateWidgetPreview`
 - **Scopes**: `kite:CreateOrUpdateWidgetPreview`
@@ -2028,6 +2058,7 @@ Creates or updates a temporary widget to assist with configuration testing. Prev
               - `wilma` — WilmaChatElement **(required)** — On every agent reply of a Wilma chat on the stream transport: the session and turn that produced it, how the turn went and what it shared. `verbosity` is the agent's setting when the session started; clients decide from it what to show. The turn's events are `startIndex`..`endIndex` of the session log: read them with GetSessionEvents(sessionId, startIndex).
                 - _(nesting depth limit — see `WilmaChatElement` in the Schemas appendix)_
       - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+  - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
   - `name` — string **(required)** _(minLen=1; maxLen=100)_
   - `target` — union **(required)**
     - _oneOf_ — exactly one of:
@@ -2106,7 +2137,7 @@ Creates or updates a temporary widget to assist with configuration testing. Prev
               - `variables` — array — List of generative variables that can be used to customize the email message content.
                 - _(nesting depth limit — see `RouteGenerativeVariable` in the Schemas appendix)_
       - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-  - `temporaryWidgetId` — string **(required)**
+  - `temporaryWidgetId` — string **(required)** — The identifier of the temporary widget: "tmp" followed by a random lowercase UUID, e.g. "tmp0f8fad5b-d9cb-469f-a165-70867728950e". Any other format is rejected with a ValidationException.
 - **Response 200** (`CreateOrUpdateWidgetPreviewResponseContent`)
   - `widget` — Widget **(required)**
     - `appearance` — WidgetAppearance
@@ -2164,6 +2195,7 @@ Creates or updates a temporary widget to assist with configuration testing. Prev
               - **`wilma`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+    - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
     - `name` — string **(required)** _(minLen=1; maxLen=100)_
     - `target` — union **(required)**
       - _oneOf_ — exactly one of:
@@ -2228,7 +2260,7 @@ Creates or updates a temporary widget to assist with configuration testing. Prev
               - `notifyEmail` — RouteNotifyEmail **(required)**
                 - _(nesting depth limit — see `RouteNotifyEmail` in the Schemas appendix)_
         - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-    - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+    - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
     - `company` — string **(required)**
     - `createdAt` — string **(required)**
     - `updatedAt` — string
@@ -2241,7 +2273,7 @@ Retrieves details of a specific widget by its unique identifier.
 - operationId: `GetWidget`
 - **Scopes**: `kite:GetWidget`, `kite:read`
 - **Parameters**
-  - `widgetId` (path) — string **(required)** — The unique identifier of the widget. _(pattern=^[0-9a-z]{8}$)_
+  - `widgetId` (path) — string **(required)** — The unique identifier of the widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
 - **Response 200** (`GetWidgetResponseContent`)
   - `widget` — Widget **(required)**
     - `appearance` — WidgetAppearance
@@ -2299,6 +2331,7 @@ Retrieves details of a specific widget by its unique identifier.
               - **`wilma`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+    - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
     - `name` — string **(required)** _(minLen=1; maxLen=100)_
     - `target` — union **(required)**
       - _oneOf_ — exactly one of:
@@ -2363,7 +2396,7 @@ Retrieves details of a specific widget by its unique identifier.
               - `notifyEmail` — RouteNotifyEmail **(required)**
                 - _(nesting depth limit — see `RouteNotifyEmail` in the Schemas appendix)_
         - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-    - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+    - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
     - `company` — string **(required)**
     - `createdAt` — string **(required)**
     - `updatedAt` — string
@@ -2376,7 +2409,7 @@ Updates the configuration of an existing widget.
 - operationId: `UpdateWidget`
 - **Scopes**: `kite:UpdateWidget`
 - **Parameters**
-  - `widgetId` (path) — string **(required)** — The unique identifier of the widget to be updated. _(pattern=^[0-9a-z]{8}$)_
+  - `widgetId` (path) — string **(required)** — The unique identifier of the widget to be updated. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
   - `company` (query) — string — The unique identifier of the company when a service token is used.
 - **Request body** (`application/json` — `UpdateWidgetRequestContent`) **(required)**
   - `appearance` — WidgetAppearance
@@ -2451,6 +2484,7 @@ Updates the configuration of an existing widget.
               - `wilma` — WilmaChatElement **(required)** — On every agent reply of a Wilma chat on the stream transport: the session and turn that produced it, how the turn went and what it shared. `verbosity` is the agent's setting when the session started; clients decide from it what to show. The turn's events are `startIndex`..`endIndex` of the session log: read them with GetSessionEvents(sessionId, startIndex).
                 - _(nesting depth limit — see `WilmaChatElement` in the Schemas appendix)_
       - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+  - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
   - `name` — string **(required)** _(minLen=1; maxLen=100)_
   - `target` — union **(required)**
     - _oneOf_ — exactly one of:
@@ -2586,6 +2620,7 @@ Updates the configuration of an existing widget.
               - **`wilma`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+    - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
     - `name` — string **(required)** _(minLen=1; maxLen=100)_
     - `target` — union **(required)**
       - _oneOf_ — exactly one of:
@@ -2650,7 +2685,7 @@ Updates the configuration of an existing widget.
               - `notifyEmail` — RouteNotifyEmail **(required)**
                 - _(nesting depth limit — see `RouteNotifyEmail` in the Schemas appendix)_
         - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-    - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+    - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
     - `company` — string **(required)**
     - `createdAt` — string **(required)**
     - `updatedAt` — string
@@ -2663,12 +2698,12 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 - operationId: `DeleteWidget`
 - **Scopes**: `kite:DeleteWidget`
 - **Parameters**
-  - `widgetId` (path) — string **(required)** — The unique identifier of the widget. _(pattern=^[0-9a-z]{8}$)_
+  - `widgetId` (path) — string **(required)** — The unique identifier of the widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
 - Errors: `400`, `403`, `404`, `429`
 
 ### Schemas appendix — Kite API
 
-<details><summary>134 component schemas</summary>
+<details><summary>136 component schemas</summary>
 
 **`ActionElement`**
 
@@ -2711,7 +2746,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
   - _oneOf_ — exactly one of:
     - **`link`**
       - `link` — ButtonLinkHandler **(required)**
-        - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+        - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
     - **`reply`**
       - `reply` — ButtonReplyHandler **(required)**
         - `text` — string _(minLen=1; maxLen=128)_
@@ -2726,7 +2761,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 - _oneOf_ — exactly one of:
   - **`link`**
     - `link` — ButtonLinkHandler **(required)**
-      - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+      - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
   - **`reply`**
     - `reply` — ButtonReplyHandler **(required)**
       - `text` — string _(minLen=1; maxLen=128)_
@@ -2736,7 +2771,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 
 **`ButtonLinkHandler`**
 
-- `url` — string **(required)** _(minLen=3; maxLen=2048)_
+- `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`ButtonReplyHandler`**
 
@@ -2758,16 +2793,16 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
     - `slots` — array
       - _array of_ `CalendarSlot`
         - _(nesting depth limit — see `CalendarSlot` in the Schemas appendix)_
-- `duration` — string _(minLen=15; maxLen=360)_
+- `duration` — number — Event duration in minutes. _(min=15; max=360)_
 - `timeZone` — string
 - `settings` — CalendarAvailabilitySettings
   - `duration` — array
-    - _array of_ `string`
+    - _array of_ `number`
 
 **`CalendarAvailabilitySettings`**
 
 - `duration` — array
-  - _array of_ `string`
+  - _array of_ `number`
 
 **`CalendarDaySlots`**
 
@@ -2784,7 +2819,10 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 - `end` — string
 - `summary` — string
 - `attendees` — array
-  - _array of_ `string`
+  - _array of_ `ChannelContextEventAttendee`
+    - `email` — string **(required)**
+    - `name` — string
+    - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
 
 **`CalendarSlot`**
 
@@ -2862,7 +2900,10 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
   - `end` — string
   - `summary` — string
   - `attendees` — array
-    - _array of_ `string`
+    - _array of_ `ChannelContextEventAttendee`
+      - `email` — string **(required)**
+      - `name` — string
+      - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
 
 **`Channel`**
 
@@ -3082,6 +3123,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - _array of_ `Element`
         - _(nesting depth limit — see `Element` in the Schemas appendix)_
     - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+- `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
 - `name` — string **(required)** _(minLen=1; maxLen=100)_
 - `target` — union **(required)**
   - _oneOf_ — exactly one of:
@@ -3133,7 +3175,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - **`notifyEmail`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-- `temporaryWidgetId` — string **(required)**
+- `temporaryWidgetId` — string **(required)** — The identifier of the temporary widget: "tmp" followed by a random lowercase UUID, e.g. "tmp0f8fad5b-d9cb-469f-a165-70867728950e". Any other format is rejected with a ValidationException.
 
 **`CreateOrUpdateWidgetPreviewResponseContent`**
 
@@ -3164,6 +3206,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `elements` — array
         - _(nesting depth limit — see `Element` in the Schemas appendix)_
       - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+  - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
   - `name` — string **(required)** _(minLen=1; maxLen=100)_
   - `target` — union **(required)**
     - _oneOf_ — exactly one of:
@@ -3203,7 +3246,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `task` — union **(required)**
         - _(nesting depth limit — see `RouteActionTask` in the Schemas appendix)_
       - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-  - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+  - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
   - `company` — string **(required)**
   - `createdAt` — string **(required)**
   - `updatedAt` — string
@@ -3246,6 +3289,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - _array of_ `Element`
         - _(nesting depth limit — see `Element` in the Schemas appendix)_
     - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+- `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
 - `name` — string **(required)** _(minLen=1; maxLen=100)_
 - `target` — union **(required)**
   - _oneOf_ — exactly one of:
@@ -3327,6 +3371,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `elements` — array
         - _(nesting depth limit — see `Element` in the Schemas appendix)_
       - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+  - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
   - `name` — string **(required)** _(minLen=1; maxLen=100)_
   - `target` — union **(required)**
     - _oneOf_ — exactly one of:
@@ -3366,7 +3411,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `task` — union **(required)**
         - _(nesting depth limit — see `RouteActionTask` in the Schemas appendix)_
       - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-  - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+  - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
   - `company` — string **(required)**
   - `createdAt` — string **(required)**
   - `updatedAt` — string
@@ -3414,11 +3459,11 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `date` — string
       - `slots` — array
         - _(nesting depth limit — see `CalendarSlot` in the Schemas appendix)_
-  - `duration` — string _(minLen=15; maxLen=360)_
+  - `duration` — number — Event duration in minutes. _(min=15; max=360)_
   - `timeZone` — string
   - `settings` — CalendarAvailabilitySettings
     - `duration` — array
-      - _array of_ `string`
+      - _array of_ `number`
 
 **`GetConfigResponseContent`**
 
@@ -3624,6 +3669,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `elements` — array
         - _(nesting depth limit — see `Element` in the Schemas appendix)_
       - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+  - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
   - `name` — string **(required)** _(minLen=1; maxLen=100)_
   - `target` — union **(required)**
     - _oneOf_ — exactly one of:
@@ -3663,7 +3709,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `task` — union **(required)**
         - _(nesting depth limit — see `RouteActionTask` in the Schemas appendix)_
       - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-  - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+  - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
   - `company` — string **(required)**
   - `createdAt` — string **(required)**
   - `updatedAt` — string
@@ -3956,6 +4002,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `welcomeMessages` — array — A list of welcome messages that will be sent to the user when they first interact with the widget. _(minItems=1; maxItems=10)_
       - _array of_ `WidgetWelcomeMessage`
         - _(nesting depth limit — see `WidgetWelcomeMessage` in the Schemas appendix)_
+    - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
     - `name` — string **(required)** _(minLen=1; maxLen=100)_
     - `target` — union **(required)**
       - _oneOf_ — exactly one of:
@@ -3977,7 +4024,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `actions` — array — Actions that will be used if the specified route and the conditions within a specific action are met.
       - _array of_ `RouteAction`
         - _(nesting depth limit — see `RouteAction` in the Schemas appendix)_
-    - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+    - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
     - `company` — string **(required)**
     - `createdAt` — string **(required)**
     - `updatedAt` — string
@@ -4400,7 +4447,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
 **`RescheduleCalendarEventRequestContent`**
 
 - `start` — string _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
-- `duration` — string _(minLen=15; maxLen=360)_
+- `duration` — number — Event duration in minutes. _(min=15; max=360)_
 - `reason` — string
 - `summary` — string — Event title _(maxLen=255)_
 - `attendees` — array
@@ -4480,7 +4527,10 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - `end` — string
   - `summary` — string
   - `attendees` — array
-    - _array of_ `string`
+    - _array of_ `ChannelContextEventAttendee`
+      - `email` — string **(required)**
+      - `name` — string
+      - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
 
 **`RouteAction`**
 
@@ -4679,7 +4729,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
 
 - `channelId` — string — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `start` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])[tT ](2[0-4]|[01][0-9]):([0-5][0-9]):(60|[0-5][0-9])(\.\d+)?([zZ]|[+-]([0-5][0-9]):(60|[0-5][0-9]))$)_
-- `duration` — string **(required)** _(pattern=^\d{4}-(?:0[0-9]{1}|1[0-2]{1})-(3[01]|0[1-9]|[12][0-9])$)_
+- `duration` — number **(required)** — Event duration in minutes. _(min=15; max=360)_
 - `attendees` — array
   - _array of_ `string`
 - `summary` — string — Event title _(maxLen=255)_
@@ -4758,7 +4808,10 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - `end` — string
   - `summary` — string
   - `attendees` — array
-    - _array of_ `string`
+    - _array of_ `ChannelContextEventAttendee`
+      - `email` — string **(required)**
+      - `name` — string
+      - `status` — string **(required)** _(enum: `accepted`, `tentative`, `declined`, `none`)_
 
 **`Service`**
 
@@ -4941,6 +4994,18 @@ _The routing configuration of one sender on a customer messaging channel. It mir
     - `name` — string **(required)**
     - `value` — string **(required)**
 
+**`TimeSlotNotAvailableExceptionResponseContent`**
+
+_WIM refused the time slot: it is taken or outside the availability._
+
+- `message` — string **(required)**
+
+**`UpcomingEventsLimitExceededExceptionResponseContent`**
+
+_The channel already has the maximum of 10 upcoming meetings._
+
+- `message` — string **(required)**
+
 **`UpdateWidgetRequestContent`**
 
 - `appearance` — WidgetAppearance
@@ -4979,6 +5044,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
       - _array of_ `Element`
         - _(nesting depth limit — see `Element` in the Schemas appendix)_
     - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+- `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
 - `name` — string **(required)** _(minLen=1; maxLen=100)_
 - `target` — union **(required)**
   - _oneOf_ — exactly one of:
@@ -5060,6 +5126,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
       - `elements` — array
         - _(nesting depth limit — see `Element` in the Schemas appendix)_
       - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+  - `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
   - `name` — string **(required)** _(minLen=1; maxLen=100)_
   - `target` — union **(required)**
     - _oneOf_ — exactly one of:
@@ -5099,7 +5166,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
       - `task` — union **(required)**
         - _(nesting depth limit — see `RouteActionTask` in the Schemas appendix)_
       - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-  - `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+  - `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
   - `company` — string **(required)**
   - `createdAt` — string **(required)**
   - `updatedAt` — string
@@ -5279,6 +5346,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
       - _array of_ `Element`
         - _(nesting depth limit — see `Element` in the Schemas appendix)_
     - `delay` — number — The time in milliseconds until the message will be visible to the end user.
+- `minimumBookingGapMinutes` — number — Minimum time in minutes between now and the earliest bookable calendar slot. 0 or absent means no gap. _(min=0; max=1440)_
 - `name` — string **(required)** _(minLen=1; maxLen=100)_
 - `target` — union **(required)**
   - _oneOf_ — exactly one of:
@@ -5330,7 +5398,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
         - **`notifyEmail`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
-- `id` — string **(required)** _(pattern=^[0-9a-z]{8}$)_
+- `id` — string **(required)** — The widget identifier: 8 lowercase alphanumeric characters, or "tmp" followed by a lowercase UUID for a temporary preview widget. _(pattern=^([0-9a-z]{8}|tmp[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$)_
 - `company` — string **(required)**
 - `createdAt` — string **(required)**
 - `updatedAt` — string

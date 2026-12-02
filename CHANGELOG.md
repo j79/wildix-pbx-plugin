@@ -7,6 +7,54 @@ Toutes les évolutions notables du plugin sont consignées ici, la plus récente
 - Les révisions sans route ajoutée sont notées dans la section « Révisions sans publication », sans changement de version ; leurs écarts sont intégrés à la version suivante.
 - Le détail complet de chaque révision figure dans le rapport des écarts du dossier [`reports/`](reports/).
 
+## [0.3.3] — 2026-12-02
+
+Révision de la référence API du 2026-12-02, comparée à celle du 2026-11-20. Rapport : [`reports/rapport-ecarts-20261202.md`](reports/rapport-ecarts-20261202.md).
+
+### Synthèse
+
+- 927 routes publiées dans 49 services.
+- 10 routes nouvelles, 58 routes modifiées, aucune route retirée.
+- 22 routes publiées mais marquées `deprecated` par Wildix ; 8 routes retirées conservées au total.
+- La spécification de l'**x-caracal API** est momentanément introuvable sur docs.wildix.com (erreur 404) : sa section (14 routes) est conservée telle quelle et n'entre pas dans le décompte des routes publiées.
+
+### Ajouté
+
+- **Cloud PBX API (Permissions)** : `POST /v1/permissions/ai_data_boost/check` et `POST /v1/permissions/use_x_caracal/check`.
+- **Cloud PBX Server API** : `GET /api/v1/pbx/aclgroups/`.
+- **Users & ChatBots API** : `POST /v2/users/reset-chat-history`.
+- **Calendar API** : `GET /calendar/event`.
+- **SSL Service** : `GET /api/v2/ssh-key`.
+- **History API** : `POST /v2/history/services/conversations`, `…/conversations/aggregations` et `…/conversations/get`.
+- **Wilma Assistant API** : `POST /v2/assistant/dictation/describe`.
+
+### Modifié
+
+- **Cloud PBX Server API** (3 routes) : champ `earlyMedia` sur `POST /api/v1/originate/` ; structure revue pour `GET /api/v1/PBX/Colleagues` et `GET /api/v1/personal/info/`.
+- **Conversations API** (4 routes) : les messages système (`…/system-messages`) peuvent porter un événement d'agenda (`calendarEvent`, `attendees`, `start`, `end`, `status`, etc.) ; structure revue pour l'envoi et la modification de messages et pour `POST /v2/conversations/kite`.
+- **Kite API** (9 routes) : réglage `minimumBookingGapMinutes` sur les widgets ; champ `status` sur les événements d'agenda, avec nouveaux codes `406` et `409`.
+- **Users & ChatBots API** : `POST /v2/users/query-colleagues`, tri `sortBy`.
+- **Auth Service** (5 routes) : code `400` ajouté ; `POST /api/v2/openid/pbx/` accepte `skipPbxUserCheck` et renvoie désormais aussi `403`, `404` et `500`.
+- **CDS Console API** : `GET /v1/usage`, paramètre `company`.
+- **Calendar API** (5 routes) : `POST /calendar/schedule` enrichi (`channelId`, `kiteId`, `dialInNumbers`, `roomPin`, `locale`, `lang`, etc.) ; `locale` sur `POST /calendar/reschedule` ; structure revue pour la lecture des événements et créneaux et l'annulation.
+- **Cache API** : `POST /v1/cache/weight`, champs `entityType`, `integrationId` et `target`.
+- **Classound API** (2 routes) : code `500` sur l'envoi de SMS ; champ `extension` sur les modèles WhatsApp.
+- **Insights API** (10 routes) : paramètre ou champ `target` sur les tableaux de bord ; code `404` retiré de trois routes déjà marquées `deprecated`.
+- **Stream API** (7 routes) : champ `eventTrigger` sur les annotations, conférences et transcriptions ; indicateurs de mise en attente (`holdCount`, `holdTime`, `maxHoldTime`, `endedOnHold`) sur les événements.
+- **Wilma Assistant API** (4 routes) : code `403` sur les connecteurs.
+- **Wilma Skills API** (4 routes) : champs `announcementInstructions` et `ringTimeoutSeconds`.
+- **Wilma Voice API** (2 routes) : `POST /v2/voice/describe` décrit les appels sortants (`originate`, `originateAccept`, `originateCancel`, `originateDecline`, `originated`), l'annonce (`announce`) et `ringTimeoutSeconds` ; code `503` sur `GET /v2/voice/voices`.
+
+### Marqué `deprecated` par Wildix
+
+- Inchangé depuis la version 0.3.2 : 22 routes (Wilma Assistant, Integrations, Insights, Conversations, Users & ChatBots, WNS Email).
+
+### Conservé
+
+- 8 routes retirées lors de révisions antérieures, toujours conservées : WMP Info API (3), STT Service (2), TTS Service (2), URL-Preview Service (1).
+- Section **x-caracal API** reprise de la version 0.3.2, faute de spécification disponible.
+- Section **Webhooks** reprise sans modification.
+
 ## [0.3.2] — 2026-11-20
 
 Révision de la référence API du 2026-11-20, comparée à celle du 2026-11-10. Rapport : [`reports/rapport-ecarts-20261120.md`](reports/rapport-ecarts-20261120.md).

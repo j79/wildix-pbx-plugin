@@ -60,7 +60,7 @@ _OpenAPI: WMS server service — version —_
   - `fields` (query) — array
   - `searchFields` (query) — array
   - `search` (query) — string
-  - `sort` (query) — array — The field to sort by. The PBX sorts by one field: pass a single item. The list is sent as a repeated parameter and the PBX reads only the last one, so it is deliberately not `@commaDelimited`.
+  - `sort` (query) — string — The field to sort by. The PBX sorts by one field; the direction is `dir`. _(enum: `extension`, `officePhone`, `mobilePhone`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, `login`, … (+5))_
   - `start` (query) — number
   - `count` (query) — number
   - `dir` (query) — string _(enum: `asc`, `desc`)_
@@ -306,6 +306,25 @@ Get the list of all available Call groups on the PBX.
     - `adminRules` — string **(required)**
 - Errors: `401`, `403`
 
+#### `GET` `/api/v1/pbx/aclgroups/` 🆕
+
+- operationId: `ListPbxAclGroups`
+- **Parameters**
+  - `fields` (query) — string
+- **Response 200** (`ListPbxAclGroupsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — ListPbxAclGroupsResult **(required)**
+    - `records` — array **(required)**
+      - _array of_ `AclGroupWithAdminRules`
+        - `dn` — string **(required)**
+        - `id` — string
+        - `name` — string
+        - `adminRules` — array
+          - _array of_ `AclGroupAdminRule`
+            - `operation` — string
+            - `subject` — string
+- Errors: `401`, `403`
+
 #### `GET` `/api/v1/pbx/aclgroups/permissions`
 
 - operationId: `GetPbxAclGroupsPermissions`
@@ -449,6 +468,7 @@ Originate
   - `account` — string
   - `async` — string
   - `actionid` — string
+  - `earlyMedia` — boolean — If true, the PBX listens to the early media (183 Session Progress) of the callee and starts the target of the call only after the answer. The call ends if the callee does not answer within `timeout` (30000 ms by default). Default is false.
 - **Response 200** (`OriginateResponseContent`)
   - `type` — string **(required)** _(enum: `result`, `error`)_
   - `result` — string **(required)** _(enum: `Success`)_
@@ -573,7 +593,7 @@ Update OAuth2 client in the PBX.
   - `fields` (query) — array
   - `searchFields` (query) — array
   - `search` (query) — string
-  - `sort` (query) — array — The field to sort by. The PBX sorts by one field: pass a single item. The list is sent as a repeated parameter and the PBX reads only the last one, so it is deliberately not `@commaDelimited`.
+  - `sort` (query) — string — The field to sort by. The PBX sorts by one field; the direction is `dir`. `/Personal/Info/` returns the caller's own card and does not document sorting. _(enum: `extension`, `officePhone`, `mobilePhone`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, `login`, … (+5))_
   - `start` (query) — number
   - `count` (query) — number
   - `dir` (query) — string _(enum: `asc`, `desc`)_
@@ -749,7 +769,7 @@ Update OAuth2 client in the PBX.
 
 ### Schemas appendix — Cloud PBX Server API
 
-<details><summary>90 component schemas</summary>
+<details><summary>94 component schemas</summary>
 
 **`AclGroup`**
 
@@ -764,6 +784,11 @@ Update OAuth2 client in the PBX.
     - `group` — string
     - `rule` — string
 - `adminRules` — string **(required)**
+
+**`AclGroupAdminRule`**
+
+- `operation` — string
+- `subject` — string
 
 **`AclGroupPermission`**
 
@@ -806,6 +831,16 @@ Update OAuth2 client in the PBX.
 - `ability` — string _(enum: `use`, `nouse`, `can`, `cannot`, `yes`, `no`)_
 - `group` — string
 - `rule` — string
+
+**`AclGroupWithAdminRules`**
+
+- `dn` — string **(required)**
+- `id` — string
+- `name` — string
+- `adminRules` — array
+  - _array of_ `AclGroupAdminRule`
+    - `operation` — string
+    - `subject` — string
 
 **`Call`**
 
@@ -1311,6 +1346,29 @@ Update OAuth2 client in the PBX.
   - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
   - `jid` — string **(required)**
 
+**`ListPbxAclGroupsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — ListPbxAclGroupsResult **(required)**
+  - `records` — array **(required)**
+    - _array of_ `AclGroupWithAdminRules`
+      - `dn` — string **(required)**
+      - `id` — string
+      - `name` — string
+      - `adminRules` — array
+        - _(nesting depth limit — see `AclGroupAdminRule` in the Schemas appendix)_
+
+**`ListPbxAclGroupsResult`**
+
+- `records` — array **(required)**
+  - _array of_ `AclGroupWithAdminRules`
+    - `dn` — string **(required)**
+    - `id` — string
+    - `name` — string
+    - `adminRules` — array
+      - _array of_ `AclGroupAdminRule`
+        - _(nesting depth limit — see `AclGroupAdminRule` in the Schemas appendix)_
+
 **`ListPbxGroupsResponseContent`**
 
 - `type` — string **(required)** _(enum: `result`, `error`)_
@@ -1409,6 +1467,7 @@ Update OAuth2 client in the PBX.
 - `account` — string
 - `async` — string
 - `actionid` — string
+- `earlyMedia` — boolean — If true, the PBX listens to the early media (183 Session Progress) of the callee and starts the target of the call only after the answer. The call ends if the callee does not answer within `timeout` (30000 ms by default). Default is false.
 
 **`OriginateResponseContent`**
 

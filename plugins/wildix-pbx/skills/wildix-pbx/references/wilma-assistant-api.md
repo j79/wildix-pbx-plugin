@@ -176,7 +176,7 @@ Lists the connectors the current user can use in the assistant: every instance t
       - `mode` — string **(required)** — Supported credential resolution mode. Mirrors wilma-secrets `ConnectionType`. _(enum: `shared`, `user`)_
       - `authorization` — string **(required)** — The current user's authorization status for a connector. Drives the Connect button: the connector is usable when NOT_REQUIRED or CONNECTED, and prompts the user to connect when NOT_CONNECTED or NEEDS_RECONNECT. _(enum: `not_required`, `not_connected`, `connected`, `needs_reconnect`)_
       - `enabled` — boolean **(required)** — Effective enablement for this user, after applying their disabled preferences.
-- Errors: `400`
+- Errors: `400`, `403`
 
 #### `POST` `/v2/assistant/connectors/{key}/authorize`
 
@@ -195,7 +195,7 @@ Starts connecting a `user`-mode connector for the current user. Returns a connec
     - `sessionToken` — string **(required)** — Session token the frontend uses to run the authorization flow.
     - `expiresAt` — string — Absolute expiry of the session.
     - `authorizationUrl` — string — The Nango URL that starts an MCP server's authorization. Present only for an `mcp_*` provider.
-- Errors: `400`, `404`
+- Errors: `400`, `403`, `404`
 
 #### `DELETE` `/v2/assistant/connectors/{key}/authorize`
 
@@ -231,7 +231,7 @@ Disconnects a `user`-mode connector for the current user, revoking the stored cr
     - `mode` — string **(required)** — Supported credential resolution mode. Mirrors wilma-secrets `ConnectionType`. _(enum: `shared`, `user`)_
     - `authorization` — string **(required)** — The current user's authorization status for a connector. Drives the Connect button: the connector is usable when NOT_REQUIRED or CONNECTED, and prompts the user to connect when NOT_CONNECTED or NEEDS_RECONNECT. _(enum: `not_required`, `not_connected`, `connected`, `needs_reconnect`)_
     - `enabled` — boolean **(required)** — Effective enablement for this user, after applying their disabled preferences.
-- Errors: `400`, `404`
+- Errors: `400`, `403`, `404`
 
 #### `POST` `/v2/assistant/connectors/{key}/authorize/complete`
 
@@ -268,7 +268,196 @@ Completes connecting a `user`-mode connector after the authorization flow succee
     - `mode` — string **(required)** — Supported credential resolution mode. Mirrors wilma-secrets `ConnectionType`. _(enum: `shared`, `user`)_
     - `authorization` — string **(required)** — The current user's authorization status for a connector. Drives the Connect button: the connector is usable when NOT_REQUIRED or CONNECTED, and prompts the user to connect when NOT_CONNECTED or NEEDS_RECONNECT. _(enum: `not_required`, `not_connected`, `connected`, `needs_reconnect`)_
     - `enabled` — boolean **(required)** — Effective enablement for this user, after applying their disabled preferences.
-- Errors: `400`, `404`
+- Errors: `400`, `403`, `404`
+
+### Other
+
+#### `POST` `/v2/assistant/dictation/describe` 🆕
+
+Describes the connect parameters and the frames of the assistant dictation WebSocket `/v2/assistant/dictation/ws`. Utility method: use the generated shapes to build a client or a server of the socket.
+
+- operationId: `DescribeAssistantDictationProtocol`
+- **Scopes**: `wilma-assistant:DescribeAssistantDictationProtocol`, `wilma-assistant:read`
+- **Response 200** (`DescribeAssistantDictationProtocolResponseContent`)
+  - `connectParams` — AssistantDictationConnectParams — Query parameters of the upgrade request. The server refuses a bad value with HTTP 400 and ignores a query parameter that is not in this list. The server answers HTTP 503 when it is busy or draining: retry. Close codes are the codes of the assistant voice socket: 1000 after `ended`, 1001 when the server moves the connection, 4413 for a binary frame larger than 65536 bytes, 4429 when the client sends text frames faster than the server reads them.
+    - `audio` — string **(required)** — Format of the caller audio, as `<codec>/<rate>`. _(enum: `pcm16/16000`)_
+    - `language` — string — BCP-47 language hint, for example `de` or `en-US`. Absent: the server detects the language when the engine supports it; otherwise it uses `en-US`. _(minLen=1; maxLen=35)_
+  - `client` — AssistantDictationClientFrames — One example of each message that the client sends.
+    - `healthcheck` — VoiceHealthcheckCommand — Liveness check of the service by the client: `{"type": "healthcheck"}`, with no envelope. The service sends no answer.
+      - `type` — string **(required)** _(default=healthcheck)_
+    - `complete` — VoiceCompleteEvent — The call or the conversation is complete, for example because the caller hung up. The service ends the session. The service also accepts `type` `ended` with the same meaning.
+      - `type` — object **(required)**
+      - `reason` — string — Why the call is complete. Absent: the value of `type`.
+      - `time` — number — Time of the completion, in epoch ms. The service ignores it.
+    - `hangup` — VoiceHangupCommand — End the session and hang up the call.
+      - `reason` — string — Why the session ended.
+      - `type` — object **(required)**
+  - `server` — AssistantDictationServerFrames — One example of each message that the server sends.
+    - `transcription` — VoiceTranscriptionEvent — A transcription chunk of caller speech. A client that does its own speech-to-text sends it. When the service does the speech-to-text, the service sends it to the client.
+      - `type` — object **(required)**
+      - `id` — string — Id of the utterance. The interim chunks and the final chunk of one utterance have the same id. Absent: the service makes a new id.
+      - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
+      - `confidence` — number — Confidence of the recogniser. The service ignores a value outside 0 to 1. _(format=double)_
+      - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
+      - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+      - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
+    - `error` — VoiceErrorEvent — An error on the connection. The session continues, unless a `ended` event follows.
+      - `type` — object **(required)**
+      - `code` — string **(required)** — Error code. The value is stable.
+      - `message` — string **(required)** — Description of the error.
+      - `time` — number **(required)** — Time of the event, in epoch ms.
+    - `ended` — VoiceSessionEndedEvent — The session ended. This is the last event of the session.
+      - `type` — object **(required)**
+      - `reason` — string — Why the session ended.
+      - `error` — string — Present when the session ended because of an error.
+      - `time` — number **(required)** — Time of the event, in epoch ms.
+- Errors: `400`
+
+#### `POST` `/v2/assistant/voice/describe`
+
+Describes the connect parameters and the frames of the assistant voice WebSocket `/v2/assistant/voice/ws`. Utility method: use the generated shapes to build a client or a server of the socket.
+
+- operationId: `DescribeAssistantVoiceProtocol`
+- **Scopes**: `wilma-assistant:DescribeAssistantVoiceProtocol`, `wilma-assistant:read`
+- **Response 200** (`DescribeAssistantVoiceProtocolResponseContent`)
+  - `connectParams` — AssistantVoiceConnectParams — Query parameters of the upgrade request. The server refuses a bad value with HTTP 400 and ignores a query parameter that is not in this list. An end-user token may not send `agentDraft` or `agentVersion`: the server refuses them with HTTP 401. For an end-user token the server ignores `callerName` and `callerEmail`.
+    - `agentId` — string **(required)** — Agent to run. _(minLen=12; maxLen=12)_
+    - `sessionId` — string — Session to join, for example the chat session of the conversation. Absent: the server starts a new session. _(minLen=1; maxLen=128)_
+    - `inputMode` — string — How the user input reaches the service. _(enum: `transcription`, `audio`)_
+    - `audio` — string — Format of the caller audio, as `<codec>/<rate>`. _(enum: `pcm16/16000`)_
+    - `activity` — boolean — True to get activity events: `thinking` when a caller utterance goes to the agent, and `tool` with the tool name and phase of each tool call, without arguments or results. Absent: false.
+    - `resume` — boolean — True: attach the running voice session `sessionId` again, with no greeting. Requires `sessionId`.
+    - `agentVersion` — number — Published agent version to run. Not valid with `agentDraft`. Absent: the agent configuration selects the version. Refused for an end-user token. _(min=1)_
+    - `agentDraft` — boolean — True to run the agent draft. Refused for an end-user token.
+    - `language` — string — BCP-47 language of the conversation, for example `en-US`.
+    - `callerName` — string — Name of the caller. Ignored for an end-user token.
+    - `callerEmail` — string — Email of the caller. Ignored for an end-user token.
+    - `user` — string — Owner user of the session, for a token that is not an end-user token. Absent: no user. An end-user token is its own user: another value gets HTTP 401. _(minLen=12; maxLen=12)_
+  - `client` — AssistantVoiceClientFrames — One example of each message that the client sends.
+    - `healthcheck` — VoiceHealthcheckCommand — Liveness check of the service by the client: `{"type": "healthcheck"}`, with no envelope. The service sends no answer.
+      - `type` — string **(required)** _(default=healthcheck)_
+    - `mute` — AssistantVoiceMuteCommand — Mute or unmute the caller audio. While muted, the server drops the caller audio. Only with `inputMode=audio`; otherwise the server sends the error `PROTOCOL_ERROR`.
+      - `type` — string **(required)** _(default=mute)_
+      - `muted` — boolean **(required)** — True to mute.
+    - `hangup` — VoiceHangupCommand — End the session and hang up the call.
+      - `reason` — string — Why the session ended.
+      - `type` — object **(required)**
+    - `transcription` — VoiceTranscriptionEvent — A transcription chunk of caller speech. A client that does its own speech-to-text sends it. When the service does the speech-to-text, the service sends it to the client.
+      - `type` — object **(required)**
+      - `id` — string — Id of the utterance. The interim chunks and the final chunk of one utterance have the same id. Absent: the service makes a new id.
+      - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
+      - `confidence` — number — Confidence of the recogniser. The service ignores a value outside 0 to 1. _(format=double)_
+      - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
+      - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+      - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
+    - `agentTranscription` — VoiceAgentTranscriptionEvent — A transcription chunk of the agent speech, as the caller hears it. It does not start a turn.
+      - `type` — object **(required)**
+      - `id` — string — Id of the utterance. Absent: the service makes a new id.
+      - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
+      - `confidence` — number — Confidence of the recogniser. The service does not record it. _(format=double)_
+      - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
+      - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+      - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
+    - `reply` — VoiceReplyEvent — A final caller utterance. It starts an agent turn.
+      - `type` — object **(required)**
+      - `id` — string — Id of the utterance. Absent: the service makes a new id.
+      - `text` — string **(required)** — Text of the utterance. Must not be empty. _(minLen=1)_
+      - `time` — number — Time of the utterance, in epoch ms. Absent: the time when the service received it.
+      - `language` — string — Language that the recogniser identified for the utterance. A value that is different from the conversation language changes the conversation language. When the utterance has segments in more than one language, send the language of the last segment. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+      - `confidence` — number — Confidence of the recogniser for the utterance. The service ignores a value outside 0 to 1. _(format=double)_
+      - `startTime` — number — Start of the speech, in epoch ms on the client clock. The service ignores 0.
+      - `endTime` — number — End of the speech, in epoch ms on the client clock. The service ignores 0.
+    - `playback` — VoicePlaybackEvent — Progress of the playback of a reply on the client.
+      - `type` — object **(required)**
+      - `replyId` — string — Reply that the client plays.
+      - `text` — string — Text of the reply that the client played.
+      - `complete` — boolean **(required)** — True when the client played the reply to its end.
+      - `startTime` — number — Start of the playback, in epoch ms on the client clock. The service ignores 0.
+      - `endTime` — number — End of the playback, in epoch ms on the client clock. The service ignores 0.
+    - `interruption` — VoiceInterruptionEvent — The caller spoke over a reply while the client played it.
+      - `type` — object **(required)**
+      - `replyId` — string — Reply that the caller interrupted.
+      - `playedText` — string — Part of the reply that the client played before the interruption.
+      - `originalText` — string — Full text of the reply.
+      - `time` — number — Time of the interruption, in epoch ms on the client clock. The service ignores 0.
+    - `complete` — VoiceCompleteEvent — The call or the conversation is complete, for example because the caller hung up. The service ends the session. The service also accepts `type` `ended` with the same meaning.
+      - `type` — object **(required)**
+      - `reason` — string — Why the call is complete. Absent: the value of `type`.
+      - `time` — number — Time of the completion, in epoch ms. The service ignores it.
+  - `server` — AssistantVoiceServerFrames — One example of each message that the server sends.
+    - `started` — VoiceSessionStartedEvent — The session is ready. Sent once after the handshake, on the PBX voice socket only when the client sends protocol version 1 or more.
+      - `type` — object **(required)**
+      - `time` — number **(required)** — Time of the event, in epoch ms.
+      - `sessionId` — string **(required)** — Id of the session. _(minLen=1; maxLen=128)_
+      - `agentId` — string **(required)** — Agent of the session. _(minLen=12; maxLen=12)_
+      - `agentVersion` — number — Published agent version of the session. Absent when the session runs the agent draft. _(min=1)_
+      - `traceId` — string — Trace of the session. It does not change during the session. _(minLen=1; maxLen=128)_
+      - `agentName` — string — Display name of the agent.
+      - `category` — string — Category of the agent.
+      - `groupId` — string — PBX group of the agent, for data access control. Empty when the agent has no group.
+      - `speech` — VoiceSpeechPayload — Speech recognition settings of the call. The client applies them to its recogniser.
+        - `engine` — string **(required)** — Recogniser URI. Always present. _(pattern=^[a-z0-9][a-z0-9_-]*://[a-zA-Z0-9._~/-]+(\?[a-zA-Z0-9._~%&=+:/-]*)?$; minLen=1; maxLen=1024)_
+        - `languages` — array **(required)** — All configured languages. These are the candidates for language identification.
+          - _array of_ `string`
+        - `preferredLanguage` — string **(required)** — Language at the start of the call. Always a member of `languages`. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+        - `autoDetect` — boolean **(required)** — True to identify the spoken language of each utterance. False when `languages` has fewer languages than the recogniser needs, or when the recogniser cannot identify languages.
+      - `backgroundSound` — string — Music-on-hold class to play as background sound of the call. Absent: no background sound. _(pattern=^[^\r\n]+$; minLen=1; maxLen=64)_
+    - `ended` — VoiceSessionEndedEvent — The session ended. This is the last event of the session.
+      - `type` — object **(required)**
+      - `reason` — string — Why the session ended.
+      - `error` — string — Present when the session ended because of an error.
+      - `time` — number **(required)** — Time of the event, in epoch ms.
+    - `error` — VoiceErrorEvent — An error on the connection. The session continues, unless a `ended` event follows.
+      - `type` — object **(required)**
+      - `code` — string **(required)** — Error code. The value is stable.
+      - `message` — string **(required)** — Description of the error.
+      - `time` — number **(required)** — Time of the event, in epoch ms.
+    - `transcription` — VoiceTranscriptionEvent — A transcription chunk of caller speech. A client that does its own speech-to-text sends it. When the service does the speech-to-text, the service sends it to the client.
+      - `type` — object **(required)**
+      - `id` — string — Id of the utterance. The interim chunks and the final chunk of one utterance have the same id. Absent: the service makes a new id.
+      - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
+      - `confidence` — number — Confidence of the recogniser. The service ignores a value outside 0 to 1. _(format=double)_
+      - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
+      - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+      - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
+    - `interruption` — VoiceInterruptionEvent — The caller spoke over a reply while the client played it.
+      - `type` — object **(required)**
+      - `replyId` — string — Reply that the caller interrupted.
+      - `playedText` — string — Part of the reply that the client played before the interruption.
+      - `originalText` — string — Full text of the reply.
+      - `time` — number — Time of the interruption, in epoch ms on the client clock. The service ignores 0.
+    - `thinking` — VoiceThinkingEvent — A caller utterance went to the agent. Sent only with the connect parameter `activity=true`.
+      - `type` — object **(required)**
+      - `time` — number **(required)** — Time of the event, in epoch ms.
+    - `tool` — VoiceToolEvent — A tool call of the agent started or finished. The event has the name and the phase only, and no arguments and no results. Sent only with the connect parameter `activity=true`.
+      - `type` — object **(required)**
+      - `toolCallId` — string **(required)** — Id of the tool call. The `started` event and the `finished` event of one call have the same id.
+      - `toolName` — string **(required)** — Name of the tool.
+      - `phase` — string **(required)** — Phase of a tool call of the agent. _(enum: `started`, `finished`)_
+      - `time` — number **(required)** — Time of the event, in epoch ms.
+    - `say` — VoiceSayCommand — Play a reply to the caller. When `audio` is present, the service sends the audio of the reply in `play` commands. When `audio` is absent, the client shows `text` or synthesizes it itself.
+      - `text` — string **(required)** — Text of the reply.
+      - `replyId` — string **(required)** — Id of the reply.
+      - `interruptible` — boolean — True when the caller can interrupt the reply.
+      - `audio` — VoiceSayCommandAudioOptions — Audio of a reply that the service synthesizes. `play` commands with this stream id follow the `say` command.
+        - `streamId` — string **(required)**
+        - `sampleRate` — number **(required)** — Sample rate of the `pcm_s16le` mono audio of the `play` commands, in Hz: 8000, 12000, 16000, 24000, 32000, 44100 or 48000.
+      - `type` — object **(required)**
+    - `play` — VoicePlayCommand — A chunk of synthesized audio of a reply. `data` is base64 of PCM audio at the sample rate of the `say` command. An empty `data` marks the end of the stream.
+      - `replyId` — string **(required)**
+      - `streamId` — string **(required)**
+      - `data` — string **(required)**
+      - `type` — object **(required)**
+    - `stop` — VoiceStopCommand — Stop the audio of the agent.
+      - `type` — object **(required)**
+    - `hangup` — VoiceHangupCommand — End the session and hang up the call.
+      - `reason` — string — Why the session ended.
+      - `type` — object **(required)**
+    - `transfer` — VoiceTransferCommand — Transfer the call to a PBX destination and end the session. Only a PBX client does the transfer.
+      - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
+      - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
+      - `type` — object **(required)**
+- Errors: `400`
 
 ### Sessions
 
@@ -300,7 +489,7 @@ Lists durable assistant sessions for the authenticated owner. Hidden sessions (s
       - `agentVersion` — number — Published agent version serving this session, selected at session start. _(min=1)_
       - `agentDraft` — boolean — True when the session runs the agent's mutable draft (agentDraft on StartSession).
       - `agentDraftRevision` — number — Draft revision loaded at session start when agentDraft is true; correlates a run with the exact draft state.
-      - `model` — string — Effective model resolved at session start (after 'default' resolution), e.g. 'google://gemini-3-flash-preview'.
+      - `model` — string — Effective model resolved at session start (after 'default' resolution): a tier such as 'tier://standard', or a custom model such as 'google://gemini-3-flash-preview'.
       - `skillVersions` — array — Skill versions resolved at session start, one entry per attached skill (whether pinned or resolved via the skill's alias).
         - _array of_ `SessionSkillVersion`
           - `skillId` — string **(required)** _(minLen=12; maxLen=12)_
@@ -392,7 +581,7 @@ Gets the durable state of an assistant session.
     - `agentVersion` — number — Published agent version serving this session, selected at session start. _(min=1)_
     - `agentDraft` — boolean — True when the session runs the agent's mutable draft (agentDraft on StartSession).
     - `agentDraftRevision` — number — Draft revision loaded at session start when agentDraft is true; correlates a run with the exact draft state.
-    - `model` — string — Effective model resolved at session start (after 'default' resolution), e.g. 'google://gemini-3-flash-preview'.
+    - `model` — string — Effective model resolved at session start (after 'default' resolution): a tier such as 'tier://standard', or a custom model such as 'google://gemini-3-flash-preview'.
     - `skillVersions` — array — Skill versions resolved at session start, one entry per attached skill (whether pinned or resolved via the skill's alias).
       - _array of_ `SessionSkillVersion`
         - `skillId` — string **(required)** _(minLen=12; maxLen=12)_
@@ -1234,157 +1423,9 @@ Updates AI assistant settings for the user. Only supplied fields are changed.
       - `reason` — string — Why Copilot is or is not available to the user. _(enum: `available`, `no_live_profile`, `not_in_audience`)_
 - Errors: `400`, `403`
 
-### Other
-
-#### `POST` `/v2/assistant/voice/describe` 🆕
-
-Describes the connect parameters and the frames of the assistant voice WebSocket `/v2/assistant/voice/ws`. Utility method: use the generated shapes to build a client or a server of the socket.
-
-- operationId: `DescribeAssistantVoiceProtocol`
-- **Scopes**: `wilma-assistant:DescribeAssistantVoiceProtocol`, `wilma-assistant:read`
-- **Response 200** (`DescribeAssistantVoiceProtocolResponseContent`)
-  - `connectParams` — AssistantVoiceConnectParams — Query parameters of the upgrade request. The server refuses a bad value with HTTP 400 and ignores a query parameter that is not in this list. An end-user token may not send `agentDraft` or `agentVersion`: the server refuses them with HTTP 401. For an end-user token the server ignores `callerName` and `callerEmail`.
-    - `agentId` — string **(required)** — Agent to run. _(minLen=12; maxLen=12)_
-    - `sessionId` — string — Session to join, for example the chat session of the conversation. Absent: the server starts a new session. _(minLen=1; maxLen=128)_
-    - `inputMode` — string — How the user input reaches the service. _(enum: `transcription`, `audio`)_
-    - `audio` — string — Format of the caller audio, as `<codec>/<rate>`. _(enum: `pcm16/16000`)_
-    - `activity` — boolean — True to get activity events: `thinking` when a caller utterance goes to the agent, and `tool` with the tool name and phase of each tool call, without arguments or results. Absent: false.
-    - `resume` — boolean — True: attach the running voice session `sessionId` again, with no greeting. Requires `sessionId`.
-    - `agentVersion` — number — Published agent version to run. Not valid with `agentDraft`. Absent: the agent configuration selects the version. Refused for an end-user token. _(min=1)_
-    - `agentDraft` — boolean — True to run the agent draft. Refused for an end-user token.
-    - `language` — string — BCP-47 language of the conversation, for example `en-US`.
-    - `callerName` — string — Name of the caller. Ignored for an end-user token.
-    - `callerEmail` — string — Email of the caller. Ignored for an end-user token.
-    - `user` — string — Owner user of the session, for a token that is not an end-user token. Absent: no user. An end-user token is its own user: another value gets HTTP 401. _(minLen=12; maxLen=12)_
-  - `client` — AssistantVoiceClientFrames — One example of each message that the client sends.
-    - `healthcheck` — VoiceHealthcheckCommand — Liveness check of the service by the client: `{"type": "healthcheck"}`, with no envelope. The service sends no answer.
-      - `type` — string **(required)** _(default=healthcheck)_
-    - `mute` — AssistantVoiceMuteCommand — Mute or unmute the caller audio. While muted, the server drops the caller audio. Only with `inputMode=audio`; otherwise the server sends the error `PROTOCOL_ERROR`.
-      - `type` — string **(required)** _(default=mute)_
-      - `muted` — boolean **(required)** — True to mute.
-    - `hangup` — VoiceHangupCommand — End the session and hang up the call.
-      - `reason` — string — Why the session ended.
-      - `type` — object **(required)**
-    - `transcription` — VoiceTranscriptionEvent — A transcription chunk of caller speech. A client that does its own speech-to-text sends it. When the service does the speech-to-text, the service sends it to the client.
-      - `type` — object **(required)**
-      - `id` — string — Id of the utterance. The interim chunks and the final chunk of one utterance have the same id. Absent: the service makes a new id.
-      - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
-      - `confidence` — number — Confidence of the recogniser. The service ignores a value outside 0 to 1. _(format=double)_
-      - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
-      - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
-      - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
-    - `agentTranscription` — VoiceAgentTranscriptionEvent — A transcription chunk of the agent speech, as the caller hears it. It does not start a turn.
-      - `type` — object **(required)**
-      - `id` — string — Id of the utterance. Absent: the service makes a new id.
-      - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
-      - `confidence` — number — Confidence of the recogniser. The service does not record it. _(format=double)_
-      - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
-      - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
-      - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
-    - `reply` — VoiceReplyEvent — A final caller utterance. It starts an agent turn.
-      - `type` — object **(required)**
-      - `id` — string — Id of the utterance. Absent: the service makes a new id.
-      - `text` — string **(required)** — Text of the utterance. Must not be empty. _(minLen=1)_
-      - `time` — number — Time of the utterance, in epoch ms. Absent: the time when the service received it.
-      - `language` — string — Language that the recogniser identified for the utterance. A value that is different from the conversation language changes the conversation language. When the utterance has segments in more than one language, send the language of the last segment. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
-      - `confidence` — number — Confidence of the recogniser for the utterance. The service ignores a value outside 0 to 1. _(format=double)_
-      - `startTime` — number — Start of the speech, in epoch ms on the client clock. The service ignores 0.
-      - `endTime` — number — End of the speech, in epoch ms on the client clock. The service ignores 0.
-    - `playback` — VoicePlaybackEvent — Progress of the playback of a reply on the client.
-      - `type` — object **(required)**
-      - `replyId` — string — Reply that the client plays.
-      - `text` — string — Text of the reply that the client played.
-      - `complete` — boolean **(required)** — True when the client played the reply to its end.
-      - `startTime` — number — Start of the playback, in epoch ms on the client clock. The service ignores 0.
-      - `endTime` — number — End of the playback, in epoch ms on the client clock. The service ignores 0.
-    - `interruption` — VoiceInterruptionEvent — The caller spoke over a reply while the client played it.
-      - `type` — object **(required)**
-      - `replyId` — string — Reply that the caller interrupted.
-      - `playedText` — string — Part of the reply that the client played before the interruption.
-      - `originalText` — string — Full text of the reply.
-      - `time` — number — Time of the interruption, in epoch ms on the client clock. The service ignores 0.
-    - `complete` — VoiceCompleteEvent — The call or the conversation is complete, for example because the caller hung up. The service ends the session. The service also accepts `type` `ended` with the same meaning.
-      - `type` — object **(required)**
-      - `reason` — string — Why the call is complete. Absent: the value of `type`.
-      - `time` — number — Time of the completion, in epoch ms. The service ignores it.
-  - `server` — AssistantVoiceServerFrames — One example of each message that the server sends.
-    - `started` — VoiceSessionStartedEvent — The session is ready. Sent once after the handshake, on the PBX voice socket only when the client sends protocol version 1 or more.
-      - `type` — object **(required)**
-      - `time` — number **(required)** — Time of the event, in epoch ms.
-      - `sessionId` — string **(required)** — Id of the session. _(minLen=1; maxLen=128)_
-      - `agentId` — string **(required)** — Agent of the session. _(minLen=12; maxLen=12)_
-      - `agentVersion` — number — Published agent version of the session. Absent when the session runs the agent draft. _(min=1)_
-      - `traceId` — string — Trace of the session. It does not change during the session. _(minLen=1; maxLen=128)_
-      - `agentName` — string — Display name of the agent.
-      - `category` — string — Category of the agent.
-      - `groupId` — string — PBX group of the agent, for data access control. Empty when the agent has no group.
-      - `speech` — VoiceSpeechPayload — Speech recognition settings of the call. The client applies them to its recogniser.
-        - `engine` — string **(required)** — Recogniser URI. Always present. _(pattern=^[a-z0-9][a-z0-9_-]*://[a-zA-Z0-9._~/-]+(\?[a-zA-Z0-9._~%&=+:/-]*)?$; minLen=1; maxLen=1024)_
-        - `languages` — array **(required)** — All configured languages. These are the candidates for language identification.
-          - _array of_ `string`
-        - `preferredLanguage` — string **(required)** — Language at the start of the call. Always a member of `languages`. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
-        - `autoDetect` — boolean **(required)** — True to identify the spoken language of each utterance. False when `languages` has fewer languages than the recogniser needs, or when the recogniser cannot identify languages.
-      - `backgroundSound` — string — Music-on-hold class to play as background sound of the call. Absent: no background sound. _(pattern=^[^\r\n]+$; minLen=1; maxLen=64)_
-    - `ended` — VoiceSessionEndedEvent — The session ended. This is the last event of the session.
-      - `type` — object **(required)**
-      - `reason` — string — Why the session ended.
-      - `error` — string — Present when the session ended because of an error.
-      - `time` — number **(required)** — Time of the event, in epoch ms.
-    - `error` — VoiceErrorEvent — An error on the connection. The session continues, unless a `ended` event follows.
-      - `type` — object **(required)**
-      - `code` — string **(required)** — Error code. The value is stable.
-      - `message` — string **(required)** — Description of the error.
-      - `time` — number **(required)** — Time of the event, in epoch ms.
-    - `transcription` — VoiceTranscriptionEvent — A transcription chunk of caller speech. A client that does its own speech-to-text sends it. When the service does the speech-to-text, the service sends it to the client.
-      - `type` — object **(required)**
-      - `id` — string — Id of the utterance. The interim chunks and the final chunk of one utterance have the same id. Absent: the service makes a new id.
-      - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
-      - `confidence` — number — Confidence of the recogniser. The service ignores a value outside 0 to 1. _(format=double)_
-      - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
-      - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
-      - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
-    - `interruption` — VoiceInterruptionEvent — The caller spoke over a reply while the client played it.
-      - `type` — object **(required)**
-      - `replyId` — string — Reply that the caller interrupted.
-      - `playedText` — string — Part of the reply that the client played before the interruption.
-      - `originalText` — string — Full text of the reply.
-      - `time` — number — Time of the interruption, in epoch ms on the client clock. The service ignores 0.
-    - `thinking` — VoiceThinkingEvent — A caller utterance went to the agent. Sent only with the connect parameter `activity=true`.
-      - `type` — object **(required)**
-      - `time` — number **(required)** — Time of the event, in epoch ms.
-    - `tool` — VoiceToolEvent — A tool call of the agent started or finished. The event has the name and the phase only, and no arguments and no results. Sent only with the connect parameter `activity=true`.
-      - `type` — object **(required)**
-      - `toolCallId` — string **(required)** — Id of the tool call. The `started` event and the `finished` event of one call have the same id.
-      - `toolName` — string **(required)** — Name of the tool.
-      - `phase` — string **(required)** — Phase of a tool call of the agent. _(enum: `started`, `finished`)_
-      - `time` — number **(required)** — Time of the event, in epoch ms.
-    - `say` — VoiceSayCommand — Play a reply to the caller. When `audio` is present, the service sends the audio of the reply in `play` commands. When `audio` is absent, the client shows `text` or synthesizes it itself.
-      - `text` — string **(required)** — Text of the reply.
-      - `replyId` — string **(required)** — Id of the reply.
-      - `interruptible` — boolean — True when the caller can interrupt the reply.
-      - `audio` — VoiceSayCommandAudioOptions — Audio of a reply that the service synthesizes. `play` commands with this stream id follow the `say` command.
-        - `streamId` — string **(required)**
-        - `sampleRate` — number **(required)** — Sample rate of the `pcm_s16le` mono audio of the `play` commands, in Hz: 8000, 12000, 16000, 24000, 32000, 44100 or 48000.
-      - `type` — object **(required)**
-    - `play` — VoicePlayCommand — A chunk of synthesized audio of a reply. `data` is base64 of PCM audio at the sample rate of the `say` command. An empty `data` marks the end of the stream.
-      - `replyId` — string **(required)**
-      - `streamId` — string **(required)**
-      - `data` — string **(required)**
-      - `type` — object **(required)**
-    - `stop` — VoiceStopCommand — Stop the audio of the agent.
-      - `type` — object **(required)**
-    - `hangup` — VoiceHangupCommand — End the session and hang up the call.
-      - `reason` — string — Why the session ended.
-      - `type` — object **(required)**
-    - `transfer` — VoiceTransferCommand — Transfer the call to a PBX destination and end the session. Only a PBX client does the transfer.
-      - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
-      - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
-      - `type` — object **(required)**
-- Errors: `400`
-
 ### Schemas appendix — Wilma Assistant API
 
-<details><summary>161 component schemas</summary>
+<details><summary>165 component schemas</summary>
 
 **`Actor`**
 
@@ -1512,6 +1553,50 @@ _Emitted when the agent shares an artifact via the `share_artifact` tool, after 
 - `revision` — number — Revision this event published: 1 for a new artifact, higher when the agent republished it in place.
 - `path` — string — Sandbox path the artifact was shared from: the file, or the folder a bundle's paths are relative to, e.g. `/workspace/report.md` or `/workspace/site`.
 - `callId` — string — Id of the `share_artifact` tool call that produced the artifact.
+
+**`AssistantDictationClientFrames`**
+
+_One example of each message that the client sends._
+
+- `healthcheck` — VoiceHealthcheckCommand — Liveness check of the service by the client: `{"type": "healthcheck"}`, with no envelope. The service sends no answer.
+  - `type` — string **(required)** _(default=healthcheck)_
+- `complete` — VoiceCompleteEvent — The call or the conversation is complete, for example because the caller hung up. The service ends the session. The service also accepts `type` `ended` with the same meaning.
+  - `type` — object **(required)**
+  - `reason` — string — Why the call is complete. Absent: the value of `type`.
+  - `time` — number — Time of the completion, in epoch ms. The service ignores it.
+- `hangup` — VoiceHangupCommand — End the session and hang up the call.
+  - `reason` — string — Why the session ended.
+  - `type` — object **(required)**
+
+**`AssistantDictationConnectParams`**
+
+_Query parameters of the upgrade request. The server refuses a bad value with HTTP 400 and ignores a query parameter that is not in this list. The server answers HTTP 503 when it is busy or draining: retry. Close codes are the codes of the assistant voice socket: 1000 after `ended`, 1001 when the server moves the connection, 4413 for a binary frame larger than 65536 bytes, 4429 when the client sends text frames faster than the server reads them._
+
+- `audio` — string **(required)** — Format of the caller audio, as `<codec>/<rate>`. _(enum: `pcm16/16000`)_
+- `language` — string — BCP-47 language hint, for example `de` or `en-US`. Absent: the server detects the language when the engine supports it; otherwise it uses `en-US`. _(minLen=1; maxLen=35)_
+
+**`AssistantDictationServerFrames`**
+
+_One example of each message that the server sends._
+
+- `transcription` — VoiceTranscriptionEvent — A transcription chunk of caller speech. A client that does its own speech-to-text sends it. When the service does the speech-to-text, the service sends it to the client.
+  - `type` — object **(required)**
+  - `id` — string — Id of the utterance. The interim chunks and the final chunk of one utterance have the same id. Absent: the service makes a new id.
+  - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
+  - `confidence` — number — Confidence of the recogniser. The service ignores a value outside 0 to 1. _(format=double)_
+  - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
+  - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+  - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
+- `error` — VoiceErrorEvent — An error on the connection. The session continues, unless a `ended` event follows.
+  - `type` — object **(required)**
+  - `code` — string **(required)** — Error code. The value is stable.
+  - `message` — string **(required)** — Description of the error.
+  - `time` — number **(required)** — Time of the event, in epoch ms.
+- `ended` — VoiceSessionEndedEvent — The session ended. This is the last event of the session.
+  - `type` — object **(required)**
+  - `reason` — string — Why the session ended.
+  - `error` — string — Present when the session ended because of an error.
+  - `time` — number **(required)** — Time of the event, in epoch ms.
 
 **`AssistantQuickCommand`**
 
@@ -2355,6 +2440,41 @@ _Where in a conversation's life a copilot resource applies. `before` is the pre-
 
 - string _(enum: `before`, `during`, `after`)_
 
+**`DescribeAssistantDictationProtocolResponseContent`**
+
+- `connectParams` — AssistantDictationConnectParams — Query parameters of the upgrade request. The server refuses a bad value with HTTP 400 and ignores a query parameter that is not in this list. The server answers HTTP 503 when it is busy or draining: retry. Close codes are the codes of the assistant voice socket: 1000 after `ended`, 1001 when the server moves the connection, 4413 for a binary frame larger than 65536 bytes, 4429 when the client sends text frames faster than the server reads them.
+  - `audio` — string **(required)** — Format of the caller audio, as `<codec>/<rate>`. _(enum: `pcm16/16000`)_
+  - `language` — string — BCP-47 language hint, for example `de` or `en-US`. Absent: the server detects the language when the engine supports it; otherwise it uses `en-US`. _(minLen=1; maxLen=35)_
+- `client` — AssistantDictationClientFrames — One example of each message that the client sends.
+  - `healthcheck` — VoiceHealthcheckCommand — Liveness check of the service by the client: `{"type": "healthcheck"}`, with no envelope. The service sends no answer.
+    - `type` — string **(required)** _(default=healthcheck)_
+  - `complete` — VoiceCompleteEvent — The call or the conversation is complete, for example because the caller hung up. The service ends the session. The service also accepts `type` `ended` with the same meaning.
+    - `type` — object **(required)**
+    - `reason` — string — Why the call is complete. Absent: the value of `type`.
+    - `time` — number — Time of the completion, in epoch ms. The service ignores it.
+  - `hangup` — VoiceHangupCommand — End the session and hang up the call.
+    - `reason` — string — Why the session ended.
+    - `type` — object **(required)**
+- `server` — AssistantDictationServerFrames — One example of each message that the server sends.
+  - `transcription` — VoiceTranscriptionEvent — A transcription chunk of caller speech. A client that does its own speech-to-text sends it. When the service does the speech-to-text, the service sends it to the client.
+    - `type` — object **(required)**
+    - `id` — string — Id of the utterance. The interim chunks and the final chunk of one utterance have the same id. Absent: the service makes a new id.
+    - `text` — string **(required)** — Text of the chunk. Must not be empty. _(minLen=1)_
+    - `confidence` — number — Confidence of the recogniser. The service ignores a value outside 0 to 1. _(format=double)_
+    - `final` — boolean — True when the chunk is the final transcript of the utterance. False for an interim result. Absent: true.
+    - `language` — string — Language that the recogniser identified for the chunk. The service records it and does not change the conversation language. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+    - `time` — number — Time of the chunk, in epoch ms. Absent: the time when the service received it.
+  - `error` — VoiceErrorEvent — An error on the connection. The session continues, unless a `ended` event follows.
+    - `type` — object **(required)**
+    - `code` — string **(required)** — Error code. The value is stable.
+    - `message` — string **(required)** — Description of the error.
+    - `time` — number **(required)** — Time of the event, in epoch ms.
+  - `ended` — VoiceSessionEndedEvent — The session ended. This is the last event of the session.
+    - `type` — object **(required)**
+    - `reason` — string — Why the session ended.
+    - `error` — string — Present when the session ended because of an error.
+    - `time` — number **(required)** — Time of the event, in epoch ms.
+
 **`DescribeAssistantVoiceProtocolResponseContent`**
 
 - `connectParams` — AssistantVoiceConnectParams — Query parameters of the upgrade request. The server refuses a bad value with HTTP 400 and ignores a query parameter that is not in this list. An end-user token may not send `agentDraft` or `agentVersion`: the server refuses them with HTTP 401. For an end-user token the server ignores `callerName` and `callerEmail`.
@@ -2672,7 +2792,7 @@ _Where in a conversation's life a copilot resource applies. `before` is the pre-
   - `agentVersion` — number — Published agent version serving this session, selected at session start. _(min=1)_
   - `agentDraft` — boolean — True when the session runs the agent's mutable draft (agentDraft on StartSession).
   - `agentDraftRevision` — number — Draft revision loaded at session start when agentDraft is true; correlates a run with the exact draft state.
-  - `model` — string — Effective model resolved at session start (after 'default' resolution), e.g. 'google://gemini-3-flash-preview'.
+  - `model` — string — Effective model resolved at session start (after 'default' resolution): a tier such as 'tier://standard', or a custom model such as 'google://gemini-3-flash-preview'.
   - `skillVersions` — array — Skill versions resolved at session start, one entry per attached skill (whether pinned or resolved via the skill's alias).
     - _array of_ `SessionSkillVersion`
       - `skillId` — string **(required)** _(minLen=12; maxLen=12)_
@@ -2936,7 +3056,7 @@ _Emitted when the model begins one tool invocation, before its input is complete
     - `agentVersion` — number — Published agent version serving this session, selected at session start. _(min=1)_
     - `agentDraft` — boolean — True when the session runs the agent's mutable draft (agentDraft on StartSession).
     - `agentDraftRevision` — number — Draft revision loaded at session start when agentDraft is true; correlates a run with the exact draft state.
-    - `model` — string — Effective model resolved at session start (after 'default' resolution), e.g. 'google://gemini-3-flash-preview'.
+    - `model` — string — Effective model resolved at session start (after 'default' resolution): a tier such as 'tier://standard', or a custom model such as 'google://gemini-3-flash-preview'.
     - `skillVersions` — array — Skill versions resolved at session start, one entry per attached skill (whether pinned or resolved via the skill's alias).
       - _array of_ `SessionSkillVersion`
         - _(nesting depth limit — see `SessionSkillVersion` in the Schemas appendix)_
@@ -3307,7 +3427,7 @@ _Where a client should surface an invocation. Affects placement only, never beha
 - `agentVersion` — number — Published agent version serving this session, selected at session start. _(min=1)_
 - `agentDraft` — boolean — True when the session runs the agent's mutable draft (agentDraft on StartSession).
 - `agentDraftRevision` — number — Draft revision loaded at session start when agentDraft is true; correlates a run with the exact draft state.
-- `model` — string — Effective model resolved at session start (after 'default' resolution), e.g. 'google://gemini-3-flash-preview'.
+- `model` — string — Effective model resolved at session start (after 'default' resolution): a tier such as 'tier://standard', or a custom model such as 'google://gemini-3-flash-preview'.
 - `skillVersions` — array — Skill versions resolved at session start, one entry per attached skill (whether pinned or resolved via the skill's alias).
   - _array of_ `SessionSkillVersion`
     - `skillId` — string **(required)** _(minLen=12; maxLen=12)_

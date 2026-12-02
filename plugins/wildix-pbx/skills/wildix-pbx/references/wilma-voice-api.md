@@ -170,6 +170,8 @@ Describes the messages of the voice protocols: the text socket `/v2/voice/ws`, t
           - `company` — string
         - `dialedNumber` — string — Number that the caller dialled. Absent, null or empty when unknown.
         - `variables` — string — Base64 of a JSON object of the `VOICEBOT_*` channel variables. Absent, null or empty when there are none. _(pattern=^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$)_
+        - `features` — array — Optional parts of the protocol that the PBX supports. Absent: none.
+          - _array of_ `VoiceCallFeature`
       - `vad` — VoiceCallVadFrame — Voice activity of the caller as the PBX detects it. Sent when the state changes, and every 100 ms while agent audio plays.
         - `type` — object **(required)**
         - `speaking` — boolean **(required)** — True while the caller speaks.
@@ -187,6 +189,11 @@ Describes the messages of the voice protocols: the text socket `/v2/voice/ws`, t
         - `atMs` — number **(required)** — Run-clock time or duration in ms of PBX audio since the run started. It continues across reconnects. _(min=0)_
         - `playedMs` — number — Audio of the stream that played, in ms. Present with `finished` and `stopped`. _(min=0)_
         - `dropped` — boolean — True when the PBX dropped the stream, for example at its queue limit. Only with `stopped`. Absent: false.
+      - `originated` — VoiceCallOriginatedFrame — Status of the `originate` with the same `id`. At most one `announcing`, then exactly one final status. After `answered`, `accepted`, or `voicemail` without `announce`, the PBX sends `end` with `agent-transfer`.
+        - `type` — object **(required)**
+        - `id` — string **(required)** — `id` of the `originate`. _(minLen=1; maxLen=127)_
+        - `status` — string **(required)** — Outcome of an `originate`. _(enum: `announcing`, `answered`, `voicemail`, `accepted`, `declined`, `no-answer`, `busy`, `rejected`, `invalid-target`, `cancelled`)_
+        - `message` — string — With `declined`: the message of the target for the caller, from `originate.decline`. Absent when there is none. _(maxLen=500)_
       - `end` — VoiceCallEndFrame — The run ended on the PBX. The PBX sends no audio after it and waits up to 3 s for `ended`.
         - `type` — object **(required)**
         - `reason` — string **(required)** — Who ended the run on the PBX. The live events of the call report it as `VoiceCallEndReason`: `caller-hangup` as `hangup`, `agent-hangup` as `complete`, `agent-transfer` as `transfer`, `timeout` as `timeout`. _(enum: `caller-hangup`, `agent-hangup`, `agent-transfer`, `timeout`)_
@@ -235,6 +242,22 @@ Describes the messages of the voice protocols: the text socket `/v2/voice/ws`, t
         - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
         - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
         - `type` — object **(required)**
+      - `originate` — VoiceCallOriginateFrame — Call `extension` in `context` after the queued agent audio plays, while the caller hears music on hold. Only when `start.features` has `originate`. The PBX answers with `originated`. The caller ID is the caller of the run. When a person answers and `announce` is present, the PBX runs `announce.agent` on the channel of the target with the channel variable `VOICEBOT_ORIGINATE_ID` set to `id`. Otherwise the PBX connects the caller at once.
+        - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
+        - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
+        - `type` — object **(required)**
+        - `id` — string **(required)** — Id of this `originate`, unique in the run. _(minLen=1; maxLen=127)_
+        - `ringTimeoutSeconds` — number **(required)** — Seconds to ring the target before `no-answer`. _(min=5; max=120)_
+        - `announce` — VoiceCallOriginateAnnounce — The transfer agent of an `originate` with an announcement.
+          - `agent` — string **(required)** — Agent that the PBX runs on the channel of the target when a person answers. _(minLen=12; maxLen=12)_
+      - `originateCancel` — VoiceCallOriginateCancelFrame — Stop the `originate` with the same `id`. The PBX hangs up the target and answers with `originated` `cancelled`, unless a final outcome came first.
+        - `type` — object **(required)**
+        - `id` — string **(required)** _(minLen=1; maxLen=127)_
+      - `originateAccept` — VoiceCallOriginateAcceptFrame — On the run of a transfer agent: the target accepts. The PBX connects the target and the caller after the queued agent audio plays. Terminal: the PBX answers with `end`.
+        - `type` — object **(required)**
+      - `originateDecline` — VoiceCallOriginateDeclineFrame — On the run of a transfer agent: the target declines. The PBX hangs up the target after the queued agent audio plays, and the caller stays with its agent. Terminal: the PBX answers with `end`.
+        - `type` — object **(required)**
+        - `message` — string — Message of the target for the caller. Absent when there is none. _(maxLen=500)_
       - `hangup` — VoiceCallHangupFrame — Hang up the call after the queued agent audio plays. Terminal: the PBX answers with `end`.
         - `type` — object **(required)**
       - `error` — VoiceCallErrorFrame — An error on the run. When `retryable` is false, the socket closes after it.
@@ -406,7 +429,7 @@ Synthesizes one phrase and returns MP3.
 
 #### `GET` `/v2/voice/voices`
 
-Lists the voices a synthesis provider offers, read from the provider's own API and cached per company, provider, credential and language. Answers a URI per voice, so a picker stores what it selected rather than composing one.
+Lists the voices a synthesis provider offers. The list is refreshed about once a day and can be older while the provider is unavailable. Answers a URI per voice, so a picker stores what it selected rather than composing one. Fails with `ServiceUnavailableException` when the provider does not answer and no earlier list exists; retry later.
 
 - operationId: `ListVoices`
 - **Scopes**: `wilma-voice:ListVoices`, `wilma-voice:read`
@@ -420,11 +443,11 @@ Lists the voices a synthesis provider offers, read from the provider's own API a
       - `uri` — string **(required)** — Voice URI, ready to store as `VoiceLanguage.voice` or send to TextToSpeech. Carries no parameters — the caller appends the synthesis parameters and, where applicable, the `apiKey=secrets:{secretId}` reference it wants. _(pattern=^[a-z0-9][a-z0-9_-]*://[a-zA-Z0-9._~/-]+(\?[a-zA-Z0-9._~%&=+:/-]*)?$; minLen=1; maxLen=1024)_
       - `name` — string **(required)** — Display name as the provider publishes it, e.g. 'Rachel'. A member rather than part of `metadata` because it is the one thing every provider has and every picker shows.
       - `metadata` — any — The provider's own metadata for this voice, for rendering and filtering only. See VoiceMetadata.
-- Errors: `400`, `403`
+- Errors: `400`, `403`, `503`
 
 ### Schemas appendix — Wilma Voice API
 
-<details><summary>81 component schemas</summary>
+<details><summary>90 component schemas</summary>
 
 **`DescribeVoiceProtocolResponseContent`**
 
@@ -571,6 +594,8 @@ Lists the voices a synthesis provider offers, read from the provider's own API a
         - _(nesting depth limit — see `VoiceCallStartCaller` in the Schemas appendix)_
       - `dialedNumber` — string — Number that the caller dialled. Absent, null or empty when unknown.
       - `variables` — string — Base64 of a JSON object of the `VOICEBOT_*` channel variables. Absent, null or empty when there are none. _(pattern=^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$)_
+      - `features` — array — Optional parts of the protocol that the PBX supports. Absent: none.
+        - _(nesting depth limit — see `VoiceCallFeature` in the Schemas appendix)_
     - `vad` — VoiceCallVadFrame — Voice activity of the caller as the PBX detects it. Sent when the state changes, and every 100 ms while agent audio plays.
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
@@ -591,6 +616,12 @@ Lists the voices a synthesis provider offers, read from the provider's own API a
       - `atMs` — number **(required)** — Run-clock time or duration in ms of PBX audio since the run started. It continues across reconnects. _(min=0)_
       - `playedMs` — number — Audio of the stream that played, in ms. Present with `finished` and `stopped`. _(min=0)_
       - `dropped` — boolean — True when the PBX dropped the stream, for example at its queue limit. Only with `stopped`. Absent: false.
+    - `originated` — VoiceCallOriginatedFrame — Status of the `originate` with the same `id`. At most one `announcing`, then exactly one final status. After `answered`, `accepted`, or `voicemail` without `announce`, the PBX sends `end` with `agent-transfer`.
+      - `type` — object **(required)**
+        - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `id` — string **(required)** — `id` of the `originate`. _(minLen=1; maxLen=127)_
+      - `status` — string **(required)** — Outcome of an `originate`. _(enum: `announcing`, `answered`, `voicemail`, `accepted`, `declined`, `no-answer`, `busy`, `rejected`, `invalid-target`, `cancelled`)_
+      - `message` — string — With `declined`: the message of the target for the caller, from `originate.decline`. Absent when there is none. _(maxLen=500)_
     - `end` — VoiceCallEndFrame — The run ended on the PBX. The PBX sends no audio after it and waits up to 3 s for `ended`.
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
@@ -644,6 +675,26 @@ Lists the voices a synthesis provider offers, read from the provider's own API a
       - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `originate` — VoiceCallOriginateFrame — Call `extension` in `context` after the queued agent audio plays, while the caller hears music on hold. Only when `start.features` has `originate`. The PBX answers with `originated`. The caller ID is the caller of the run. When a person answers and `announce` is present, the PBX runs `announce.agent` on the channel of the target with the channel variable `VOICEBOT_ORIGINATE_ID` set to `id`. Otherwise the PBX connects the caller at once.
+      - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
+      - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
+      - `type` — object **(required)**
+        - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `id` — string **(required)** — Id of this `originate`, unique in the run. _(minLen=1; maxLen=127)_
+      - `ringTimeoutSeconds` — number **(required)** — Seconds to ring the target before `no-answer`. _(min=5; max=120)_
+      - `announce` — VoiceCallOriginateAnnounce — The transfer agent of an `originate` with an announcement.
+        - _(nesting depth limit — see `VoiceCallOriginateAnnounce` in the Schemas appendix)_
+    - `originateCancel` — VoiceCallOriginateCancelFrame — Stop the `originate` with the same `id`. The PBX hangs up the target and answers with `originated` `cancelled`, unless a final outcome came first.
+      - `type` — object **(required)**
+        - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `id` — string **(required)** _(minLen=1; maxLen=127)_
+    - `originateAccept` — VoiceCallOriginateAcceptFrame — On the run of a transfer agent: the target accepts. The PBX connects the target and the caller after the queued agent audio plays. Terminal: the PBX answers with `end`.
+      - `type` — object **(required)**
+        - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `originateDecline` — VoiceCallOriginateDeclineFrame — On the run of a transfer agent: the target declines. The PBX hangs up the target after the queued agent audio plays, and the caller stays with its agent. Terminal: the PBX answers with `end`.
+      - `type` — object **(required)**
+        - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `message` — string — Message of the target for the caller. Absent when there is none. _(maxLen=500)_
     - `hangup` — VoiceCallHangupFrame — Hang up the call after the queued agent audio plays. Terminal: the PBX answers with `end`.
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
@@ -765,6 +816,12 @@ _Transfer the call to a PBX destination and end the session. Only a PBX client d
 - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
 - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
 
+**`ServiceUnavailableExceptionResponseContent`**
+
+_The service is temporarily unable to handle the request; retry later._
+
+- `message` — string **(required)**
+
 **`StreamCallEventsOutputPayload`**
 
 _Raw Server-Sent Events byte stream (`text/event-stream`). Each frame carries one VoiceCallEvent: `id:` is a per-connection counter (there is no replay), `event:` the union member name, `data:` the JSON document of the union value, e.g. `{"say": {...}}`._
@@ -848,7 +905,7 @@ _Who ended the run on the PBX. The live events of the call report it as `VoiceCa
 
 _Value of `type` in a text frame from the client (the PBX)._
 
-- string _(enum: `start`, `vad`, `dtmf`, `playback`, `end`)_
+- string _(enum: `start`, `vad`, `dtmf`, `playback`, `originated`, `end`)_
 
 **`VoiceCallClientFrames`**
 
@@ -873,6 +930,8 @@ _One example of each text message that the client (the PBX) sends on the call so
     - `company` — string
   - `dialedNumber` — string — Number that the caller dialled. Absent, null or empty when unknown.
   - `variables` — string — Base64 of a JSON object of the `VOICEBOT_*` channel variables. Absent, null or empty when there are none. _(pattern=^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$)_
+  - `features` — array — Optional parts of the protocol that the PBX supports. Absent: none.
+    - _array of_ `VoiceCallFeature`
 - `vad` — VoiceCallVadFrame — Voice activity of the caller as the PBX detects it. Sent when the state changes, and every 100 ms while agent audio plays.
   - `type` — object **(required)**
   - `speaking` — boolean **(required)** — True while the caller speaks.
@@ -890,6 +949,11 @@ _One example of each text message that the client (the PBX) sends on the call so
   - `atMs` — number **(required)** — Run-clock time or duration in ms of PBX audio since the run started. It continues across reconnects. _(min=0)_
   - `playedMs` — number — Audio of the stream that played, in ms. Present with `finished` and `stopped`. _(min=0)_
   - `dropped` — boolean — True when the PBX dropped the stream, for example at its queue limit. Only with `stopped`. Absent: false.
+- `originated` — VoiceCallOriginatedFrame — Status of the `originate` with the same `id`. At most one `announcing`, then exactly one final status. After `answered`, `accepted`, or `voicemail` without `announce`, the PBX sends `end` with `agent-transfer`.
+  - `type` — object **(required)**
+  - `id` — string **(required)** — `id` of the `originate`. _(minLen=1; maxLen=127)_
+  - `status` — string **(required)** — Outcome of an `originate`. _(enum: `announcing`, `answered`, `voicemail`, `accepted`, `declined`, `no-answer`, `busy`, `rejected`, `invalid-target`, `cancelled`)_
+  - `message` — string — With `declined`: the message of the target for the caller, from `originate.decline`. Absent when there is none. _(maxLen=500)_
 - `end` — VoiceCallEndFrame — The run ended on the PBX. The PBX sends no audio after it and waits up to 3 s for `ended`.
   - `type` — object **(required)**
   - `reason` — string **(required)** — Who ended the run on the PBX. The live events of the call report it as `VoiceCallEndReason`: `caller-hangup` as `hangup`, `agent-hangup` as `complete`, `agent-transfer` as `transfer`, `timeout` as `timeout`. _(enum: `caller-hangup`, `agent-hangup`, `agent-transfer`, `timeout`)_
@@ -1008,6 +1072,12 @@ _One event on a live call. The SSE frame's `event:` is the member name and `data
       - `sessionId` — string **(required)** — Id of the voice session. _(minLen=1; maxLen=128)_
       - `reason` — string **(required)** _(enum: `hangup`, `transfer`, `timeout`, `error`, `complete`)_
 
+**`VoiceCallFeature`**
+
+_An optional part of the protocol that the PBX supports._
+
+- string _(enum: `originate`)_
+
 **`VoiceCallHangupFrame`**
 
 _Hang up the call after the queued agent audio plays. Terminal: the PBX answers with `end`._
@@ -1036,6 +1106,59 @@ _The call continues in another language._
 
 - `type` — object **(required)**
 - `language` — string **(required)** — Language that the call continues in. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
+
+**`VoiceCallOriginateAcceptFrame`**
+
+_On the run of a transfer agent: the target accepts. The PBX connects the target and the caller after the queued agent audio plays. Terminal: the PBX answers with `end`._
+
+- `type` — object **(required)**
+
+**`VoiceCallOriginateAnnounce`**
+
+_The transfer agent of an `originate` with an announcement._
+
+- `agent` — string **(required)** — Agent that the PBX runs on the channel of the target when a person answers. _(minLen=12; maxLen=12)_
+
+**`VoiceCallOriginateCancelFrame`**
+
+_Stop the `originate` with the same `id`. The PBX hangs up the target and answers with `originated` `cancelled`, unless a final outcome came first._
+
+- `type` — object **(required)**
+- `id` — string **(required)** _(minLen=1; maxLen=127)_
+
+**`VoiceCallOriginateDeclineFrame`**
+
+_On the run of a transfer agent: the target declines. The PBX hangs up the target after the queued agent audio plays, and the caller stays with its agent. Terminal: the PBX answers with `end`._
+
+- `type` — object **(required)**
+- `message` — string — Message of the target for the caller. Absent when there is none. _(maxLen=500)_
+
+**`VoiceCallOriginateFrame`**
+
+_Call `extension` in `context` after the queued agent audio plays, while the caller hears music on hold. Only when `start.features` has `originate`. The PBX answers with `originated`. The caller ID is the caller of the run. When a person answers and `announce` is present, the PBX runs `announce.agent` on the channel of the target with the channel variable `VOICEBOT_ORIGINATE_ID` set to `id`. Otherwise the PBX connects the caller at once._
+
+- `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
+- `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
+- `type` — object **(required)**
+- `id` — string **(required)** — Id of this `originate`, unique in the run. _(minLen=1; maxLen=127)_
+- `ringTimeoutSeconds` — number **(required)** — Seconds to ring the target before `no-answer`. _(min=5; max=120)_
+- `announce` — VoiceCallOriginateAnnounce — The transfer agent of an `originate` with an announcement.
+  - `agent` — string **(required)** — Agent that the PBX runs on the channel of the target when a person answers. _(minLen=12; maxLen=12)_
+
+**`VoiceCallOriginateStatus`**
+
+_Outcome of an `originate`._
+
+- string _(enum: `announcing`, `answered`, `voicemail`, `accepted`, `declined`, `no-answer`, `busy`, `rejected`, `invalid-target`, `cancelled`)_
+
+**`VoiceCallOriginatedFrame`**
+
+_Status of the `originate` with the same `id`. At most one `announcing`, then exactly one final status. After `answered`, `accepted`, or `voicemail` without `announce`, the PBX sends `end` with `agent-transfer`._
+
+- `type` — object **(required)**
+- `id` — string **(required)** — `id` of the `originate`. _(minLen=1; maxLen=127)_
+- `status` — string **(required)** — Outcome of an `originate`. _(enum: `announcing`, `answered`, `voicemail`, `accepted`, `declined`, `no-answer`, `busy`, `rejected`, `invalid-target`, `cancelled`)_
+- `message` — string — With `declined`: the message of the target for the caller, from `originate.decline`. Absent when there is none. _(maxLen=500)_
 
 **`VoiceCallParty`**
 
@@ -1092,6 +1215,8 @@ _The text messages of the call socket `/v2/voice/calls/ws`. The socket has no co
       - `company` — string
     - `dialedNumber` — string — Number that the caller dialled. Absent, null or empty when unknown.
     - `variables` — string — Base64 of a JSON object of the `VOICEBOT_*` channel variables. Absent, null or empty when there are none. _(pattern=^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$)_
+    - `features` — array — Optional parts of the protocol that the PBX supports. Absent: none.
+      - _array of_ `VoiceCallFeature`
   - `vad` — VoiceCallVadFrame — Voice activity of the caller as the PBX detects it. Sent when the state changes, and every 100 ms while agent audio plays.
     - `type` — object **(required)**
     - `speaking` — boolean **(required)** — True while the caller speaks.
@@ -1109,6 +1234,11 @@ _The text messages of the call socket `/v2/voice/calls/ws`. The socket has no co
     - `atMs` — number **(required)** — Run-clock time or duration in ms of PBX audio since the run started. It continues across reconnects. _(min=0)_
     - `playedMs` — number — Audio of the stream that played, in ms. Present with `finished` and `stopped`. _(min=0)_
     - `dropped` — boolean — True when the PBX dropped the stream, for example at its queue limit. Only with `stopped`. Absent: false.
+  - `originated` — VoiceCallOriginatedFrame — Status of the `originate` with the same `id`. At most one `announcing`, then exactly one final status. After `answered`, `accepted`, or `voicemail` without `announce`, the PBX sends `end` with `agent-transfer`.
+    - `type` — object **(required)**
+    - `id` — string **(required)** — `id` of the `originate`. _(minLen=1; maxLen=127)_
+    - `status` — string **(required)** — Outcome of an `originate`. _(enum: `announcing`, `answered`, `voicemail`, `accepted`, `declined`, `no-answer`, `busy`, `rejected`, `invalid-target`, `cancelled`)_
+    - `message` — string — With `declined`: the message of the target for the caller, from `originate.decline`. Absent when there is none. _(maxLen=500)_
   - `end` — VoiceCallEndFrame — The run ended on the PBX. The PBX sends no audio after it and waits up to 3 s for `ended`.
     - `type` — object **(required)**
     - `reason` — string **(required)** — Who ended the run on the PBX. The live events of the call report it as `VoiceCallEndReason`: `caller-hangup` as `hangup`, `agent-hangup` as `complete`, `agent-transfer` as `transfer`, `timeout` as `timeout`. _(enum: `caller-hangup`, `agent-hangup`, `agent-transfer`, `timeout`)_
@@ -1157,6 +1287,22 @@ _The text messages of the call socket `/v2/voice/calls/ws`. The socket has no co
     - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
     - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
     - `type` — object **(required)**
+  - `originate` — VoiceCallOriginateFrame — Call `extension` in `context` after the queued agent audio plays, while the caller hears music on hold. Only when `start.features` has `originate`. The PBX answers with `originated`. The caller ID is the caller of the run. When a person answers and `announce` is present, the PBX runs `announce.agent` on the channel of the target with the channel variable `VOICEBOT_ORIGINATE_ID` set to `id`. Otherwise the PBX connects the caller at once.
+    - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
+    - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
+    - `type` — object **(required)**
+    - `id` — string **(required)** — Id of this `originate`, unique in the run. _(minLen=1; maxLen=127)_
+    - `ringTimeoutSeconds` — number **(required)** — Seconds to ring the target before `no-answer`. _(min=5; max=120)_
+    - `announce` — VoiceCallOriginateAnnounce — The transfer agent of an `originate` with an announcement.
+      - `agent` — string **(required)** — Agent that the PBX runs on the channel of the target when a person answers. _(minLen=12; maxLen=12)_
+  - `originateCancel` — VoiceCallOriginateCancelFrame — Stop the `originate` with the same `id`. The PBX hangs up the target and answers with `originated` `cancelled`, unless a final outcome came first.
+    - `type` — object **(required)**
+    - `id` — string **(required)** _(minLen=1; maxLen=127)_
+  - `originateAccept` — VoiceCallOriginateAcceptFrame — On the run of a transfer agent: the target accepts. The PBX connects the target and the caller after the queued agent audio plays. Terminal: the PBX answers with `end`.
+    - `type` — object **(required)**
+  - `originateDecline` — VoiceCallOriginateDeclineFrame — On the run of a transfer agent: the target declines. The PBX hangs up the target after the queued agent audio plays, and the caller stays with its agent. Terminal: the PBX answers with `end`.
+    - `type` — object **(required)**
+    - `message` — string — Message of the target for the caller. Absent when there is none. _(maxLen=500)_
   - `hangup` — VoiceCallHangupFrame — Hang up the call after the queued agent audio plays. Terminal: the PBX answers with `end`.
     - `type` — object **(required)**
   - `error` — VoiceCallErrorFrame — An error on the run. When `retryable` is false, the socket closes after it.
@@ -1187,7 +1333,7 @@ _One sentence the agent speaks, as it is handed to the PBX (after playback sanit
 
 _Value of `type` in a text frame from the server (the cloud)._
 
-- string _(enum: `started`, `transcription`, `audio.begin`, `audio.end`, `stop`, `duck`, `language`, `transfer`, `hangup`, `error`, `ended`)_
+- string _(enum: `started`, `transcription`, `audio.begin`, `audio.end`, `stop`, `duck`, `language`, `transfer`, `originate`, `originate.cancel`, `originate.accept`, `originate.decline`, … (+3))_
 
 **`VoiceCallServerFrames`**
 
@@ -1237,6 +1383,22 @@ _One example of each text message that the server (the cloud) sends on the call 
   - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
   - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
   - `type` — object **(required)**
+- `originate` — VoiceCallOriginateFrame — Call `extension` in `context` after the queued agent audio plays, while the caller hears music on hold. Only when `start.features` has `originate`. The PBX answers with `originated`. The caller ID is the caller of the run. When a person answers and `announce` is present, the PBX runs `announce.agent` on the channel of the target with the channel variable `VOICEBOT_ORIGINATE_ID` set to `id`. Otherwise the PBX connects the caller at once.
+  - `context` — string **(required)** — Dialplan context of the destination. _(minLen=1)_
+  - `extension` — string **(required)** — Extension of the destination. _(minLen=1)_
+  - `type` — object **(required)**
+  - `id` — string **(required)** — Id of this `originate`, unique in the run. _(minLen=1; maxLen=127)_
+  - `ringTimeoutSeconds` — number **(required)** — Seconds to ring the target before `no-answer`. _(min=5; max=120)_
+  - `announce` — VoiceCallOriginateAnnounce — The transfer agent of an `originate` with an announcement.
+    - `agent` — string **(required)** — Agent that the PBX runs on the channel of the target when a person answers. _(minLen=12; maxLen=12)_
+- `originateCancel` — VoiceCallOriginateCancelFrame — Stop the `originate` with the same `id`. The PBX hangs up the target and answers with `originated` `cancelled`, unless a final outcome came first.
+  - `type` — object **(required)**
+  - `id` — string **(required)** _(minLen=1; maxLen=127)_
+- `originateAccept` — VoiceCallOriginateAcceptFrame — On the run of a transfer agent: the target accepts. The PBX connects the target and the caller after the queued agent audio plays. Terminal: the PBX answers with `end`.
+  - `type` — object **(required)**
+- `originateDecline` — VoiceCallOriginateDeclineFrame — On the run of a transfer agent: the target declines. The PBX hangs up the target after the queued agent audio plays, and the caller stays with its agent. Terminal: the PBX answers with `end`.
+  - `type` — object **(required)**
+  - `message` — string — Message of the target for the caller. Absent when there is none. _(maxLen=500)_
 - `hangup` — VoiceCallHangupFrame — Hang up the call after the queued agent audio plays. Terminal: the PBX answers with `end`.
   - `type` — object **(required)**
 - `error` — VoiceCallErrorFrame — An error on the run. When `retryable` is false, the socket closes after it.
@@ -1286,6 +1448,8 @@ _First text frame of a socket, sent within 10 s of the upgrade. Opens a run, or 
   - `company` — string
 - `dialedNumber` — string — Number that the caller dialled. Absent, null or empty when unknown.
 - `variables` — string — Base64 of a JSON object of the `VOICEBOT_*` channel variables. Absent, null or empty when there are none. _(pattern=^([A-Za-z0-9+/]{4})*([A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$)_
+- `features` — array — Optional parts of the protocol that the PBX supports. Absent: none.
+  - _array of_ `VoiceCallFeature`
 
 **`VoiceCallStartedAgent`**
 

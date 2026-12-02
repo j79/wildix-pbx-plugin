@@ -567,7 +567,7 @@ _Visual emphasis of the asset card._
   - _oneOf_ — exactly one of:
     - **`link`**
       - `link` — ButtonLinkHandler **(required)**
-        - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+        - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
     - **`reply`**
       - `reply` — ButtonReplyHandler **(required)**
         - `text` — string _(minLen=1; maxLen=128)_
@@ -582,7 +582,7 @@ _Visual emphasis of the asset card._
 - _oneOf_ — exactly one of:
   - **`link`**
     - `link` — ButtonLinkHandler **(required)**
-      - `url` — string **(required)** _(minLen=3; maxLen=2048)_
+      - `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
   - **`reply`**
     - `reply` — ButtonReplyHandler **(required)**
       - `text` — string _(minLen=1; maxLen=128)_
@@ -592,7 +592,7 @@ _Visual emphasis of the asset card._
 
 **`ButtonLinkHandler`**
 
-- `url` — string **(required)** _(minLen=3; maxLen=2048)_
+- `url` — string **(required)** — A URL that a client opens for the user from a button or an action result. Allowed schemes, case-insensitive: http, https (absolute URL with a host), sip, sips, tel, callto, mailto, wildix, x-bees, xbees. Any other scheme (javascript:, data:, vbscript:, file:, blob:, ...), relative and protocol-relative URLs and leading whitespace are rejected. _(pattern=^(?:[Hh][Tt][Tt][Pp][Ss]?://[^\s/$.?#][^\s]*|(?:[Ss][Ii][Pp][Ss]?|[Tt][Ee][Ll]|[Cc][Aa][Ll][Ll][Tt][Oo]|[Mm][Aa][Ii][Ll][Tt][Oo]|[Ww][Ii][Ll][Dd][Ii][Xx]|[Xx]-?[Bb][Ee][Ee][Ss]):[^\s]+)$; minLen=3; maxLen=2048)_
 
 **`ButtonReplyHandler`**
 

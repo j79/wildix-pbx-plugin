@@ -1,6 +1,11 @@
 [
  {
   "ref": "cloud-pbx-api",
+  "path": "/v1/permissions/ai_data_boost/check",
+  "op": "CheckAiDataBoostPermission"
+ },
+ {
+  "ref": "cloud-pbx-api",
   "path": "/v1/permissions/delete_call_recordings_of_users/check",
   "op": "CheckDeleteCallRecordingsOfUsersPermission"
  },
@@ -53,6 +58,11 @@
   "ref": "cloud-pbx-api",
   "path": "/v1/permissions/use_analytics/check",
   "op": "CheckCanUseAnalyticsPermission"
+ },
+ {
+  "ref": "cloud-pbx-api",
+  "path": "/v1/permissions/use_x_caracal/check",
+  "op": "CheckCanUseXCaracalPermission"
  },
  {
   "ref": "cloud-pbx-api",
@@ -231,6 +241,21 @@
  },
  {
   "ref": "history-api",
+  "path": "/v2/history/services/conversations",
+  "op": "ListServiceConversations"
+ },
+ {
+  "ref": "history-api",
+  "path": "/v2/history/services/conversations/aggregations",
+  "op": "ListServiceConversationsAggregations"
+ },
+ {
+  "ref": "history-api",
+  "path": "/v2/history/services/conversations/get",
+  "op": "GetServiceConversation"
+ },
+ {
+  "ref": "history-api",
   "path": "/v2/history/user/calls",
   "op": "QueryUserCalls"
  },
@@ -343,6 +368,11 @@
   "ref": "x-caracal-api",
   "path": "/v2/xcaracal/unanswered/summary/query",
   "op": "GetUnansweredSummary"
+ },
+ {
+  "ref": "wilma-assistant-api",
+  "path": "/v2/assistant/dictation/describe",
+  "op": "DescribeAssistantDictationProtocol"
  },
  {
   "ref": "wilma-assistant-api",

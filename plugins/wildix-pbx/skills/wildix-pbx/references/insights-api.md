@@ -762,7 +762,7 @@ Gets the insights for a call by callId and flowIndex.
   - `callId` (path) — string **(required)**
   - `flowIndex` (path) — number **(required)**
   - `company` (query) — string _(minLen=3; maxLen=30)_
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `403`
 
 #### `GET` `/v2/insights/calls/{callId}/flows/{flowIndex}/state`
 
@@ -1001,7 +1001,7 @@ Gets the insights for a conference by conferenceId.
 - **Parameters**
   - `conferenceId` (path) — string **(required)**
   - `company` (query) — string _(minLen=3; maxLen=30)_
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `403`
 
 #### `GET` `/v2/insights/conferences/{conferenceId}/state`
 
@@ -3594,13 +3594,14 @@ Lists raw tag values matching a case-sensitive prefix for conversations autocomp
 
 #### `GET` `/v2/insights/dashboards`
 
-Lists all dashboard and pinned configurations available to the user.
+Lists all dashboard and pinned configurations available to the user. The built-in dashboards (metadata.predefined) are listed here and in ListPinnedDashboards only; GetDashboard does not return them.
 
 - operationId: `ListDashboards`
 - **Scopes**: `insights:ListDashboards`, `insights:read`
 - **Parameters**
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
+  - `target` (query) — string — Where the dashboards to list belong. Absent: insights. _(enum: `insights`, `services`)_
 - **Response 200** (`ListDashboardsResponseContent`)
   - `dashboards` — array **(required)**
     - _array of_ `Dashboard`
@@ -3622,6 +3623,7 @@ Lists all dashboard and pinned configurations available to the user.
             - `permission` — string **(required)** _(enum: `view`, `edit`)_
             - `principal` — union **(required)**
               - _(nesting depth limit — see `DashboardPrincipal` in the Schemas appendix)_
+      - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
       - `definition` — DashboardDefinition **(required)**
         - `sheets` — array
           - _array of_ `DashboardSheet`
@@ -3761,6 +3763,7 @@ Creates a new dashboard with specified configuration.
               - `userId` — string **(required)** _(minLen=12; maxLen=12)_
             - **`groupId`**
               - `groupId` — string **(required)**
+  - `target` — string — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
   - `definition` — DashboardDefinition **(required)**
     - `sheets` — array
       - _array of_ `DashboardSheet`
@@ -4108,6 +4111,7 @@ Creates a new dashboard with specified configuration.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`groupId`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
     - `definition` — DashboardDefinition **(required)**
       - `sheets` — array
         - _array of_ `DashboardSheet`
@@ -4393,6 +4397,7 @@ Lists all pinned dashboards configurations available to the user.
 - **Parameters**
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
+  - `target` (query) — string — Where the pinned dashboards to list belong. Absent: insights. _(enum: `insights`, `services`)_
 - **Response 200** (`ListPinnedDashboardsResponseContent`)
   - `pinnedDashboardsIds` — array **(required)**
     - _array of_ `string`
@@ -4416,6 +4421,7 @@ Lists all pinned dashboards configurations available to the user.
             - `permission` — string **(required)** _(enum: `view`, `edit`)_
             - `principal` — union **(required)**
               - _(nesting depth limit — see `DashboardPrincipal` in the Schemas appendix)_
+      - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
       - `definition` — DashboardDefinition **(required)**
         - `sheets` — array
           - _array of_ `DashboardSheet`
@@ -4541,6 +4547,7 @@ Updates pinned dashboard's configuration.
 - **Parameters**
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
+  - `target` (query) — string — Whose pinned list to replace: each target keeps its own. Absent: insights. _(enum: `insights`, `services`)_
 - **Request body** (`application/json` — `UpdatePinnedDashboardsRequestContent`) **(required)**
   - `pinned` — array **(required)**
     - _array of_ `string`
@@ -4580,6 +4587,7 @@ Gets a dashboard by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`groupId`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
     - `definition` — DashboardDefinition **(required)**
       - `sheets` — array
         - _array of_ `DashboardSheet`
@@ -5216,6 +5224,7 @@ Updates an existing dashboard's configuration.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`groupId`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
     - `definition` — DashboardDefinition **(required)**
       - `sheets` — array
         - _array of_ `DashboardSheet`
@@ -5554,6 +5563,7 @@ Enables a dashboard by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`groupId`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
     - `definition` — DashboardDefinition **(required)**
       - `sheets` — array
         - _array of_ `DashboardSheet`
@@ -7244,7 +7254,7 @@ Deprecated compatibility endpoint. This operation is a no-op and does not modify
   - `category` — ProjectionsCategory **(required)**
     - `id` — string **(required)** _(minLen=1; maxLen=32)_
     - `name` — string **(required)** _(minLen=1; maxLen=128)_
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `403`
 
 #### `DELETE` `/v2/insights/projections-categories/{id}`
 
@@ -8886,7 +8896,7 @@ Pauses a projection by its ID.
 
 ### Schemas appendix — Insights API
 
-<details><summary>244 component schemas</summary>
+<details><summary>245 component schemas</summary>
 
 **`AggregationBucket`**
 
@@ -10590,6 +10600,7 @@ _Set when classound refused a reply because the person's messaging window is clo
       - `permission` — string **(required)** _(enum: `view`, `edit`)_
       - `principal` — union **(required)**
         - _(nesting depth limit — see `DashboardPrincipal` in the Schemas appendix)_
+- `target` — string — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
 - `definition` — DashboardDefinition **(required)**
   - `sheets` — array
     - _array of_ `DashboardSheet`
@@ -10724,6 +10735,7 @@ _Set when classound refused a reply because the person's messaging window is clo
     - `grants` — array
       - _array of_ `DashboardGrant`
         - _(nesting depth limit — see `DashboardGrant` in the Schemas appendix)_
+  - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
   - `definition` — DashboardDefinition **(required)**
     - `sheets` — array
       - _array of_ `DashboardSheet`
@@ -11252,6 +11264,7 @@ _Set when classound refused a reply because the person's messaging window is clo
       - `permission` — string **(required)** _(enum: `view`, `edit`)_
       - `principal` — union **(required)**
         - _(nesting depth limit — see `DashboardPrincipal` in the Schemas appendix)_
+- `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
 - `definition` — DashboardDefinition **(required)**
   - `sheets` — array
     - _array of_ `DashboardSheet`
@@ -11969,6 +11982,12 @@ _Set when classound refused a reply because the person's messaging window is clo
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`projection`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+
+**`DashboardTarget`**
+
+_Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token._
+
+- string _(enum: `insights`, `services`)_
 
 **`DashboardVisibility`**
 
@@ -13255,6 +13274,7 @@ _Set when classound refused a reply because the person's messaging window is clo
     - `grants` — array
       - _array of_ `DashboardGrant`
         - _(nesting depth limit — see `DashboardGrant` in the Schemas appendix)_
+  - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
   - `definition` — DashboardDefinition **(required)**
     - `sheets` — array
       - _array of_ `DashboardSheet`
@@ -16345,6 +16365,7 @@ _This shape is deprecated._
       - `visibility` — string _(enum: `explicit`, `organization`)_
       - `grants` — array
         - _(nesting depth limit — see `DashboardGrant` in the Schemas appendix)_
+    - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
     - `definition` — DashboardDefinition **(required)**
       - `sheets` — array
         - _(nesting depth limit — see `DashboardSheet` in the Schemas appendix)_
@@ -16390,6 +16411,7 @@ _This shape is deprecated._
       - `visibility` — string _(enum: `explicit`, `organization`)_
       - `grants` — array
         - _(nesting depth limit — see `DashboardGrant` in the Schemas appendix)_
+    - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
     - `definition` — DashboardDefinition **(required)**
       - `sheets` — array
         - _(nesting depth limit — see `DashboardSheet` in the Schemas appendix)_
@@ -17889,6 +17911,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `grants` — array
       - _array of_ `DashboardGrant`
         - _(nesting depth limit — see `DashboardGrant` in the Schemas appendix)_
+  - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
   - `definition` — DashboardDefinition **(required)**
     - `sheets` — array
       - _array of_ `DashboardSheet`
@@ -18101,6 +18124,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `grants` — array
       - _array of_ `DashboardGrant`
         - _(nesting depth limit — see `DashboardGrant` in the Schemas appendix)_
+  - `target` — string **(required)** — Where a dashboard belongs: insights (Revenue Intelligence) or services (the Services tab, live and historical figures on one page). Each lists only its own dashboards. The services dashboards require a premium licence for a user token. _(enum: `insights`, `services`)_
   - `definition` — DashboardDefinition **(required)**
     - `sheets` — array
       - _array of_ `DashboardSheet`
