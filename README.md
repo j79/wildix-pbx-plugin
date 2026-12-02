@@ -4,6 +4,16 @@ Dépôt public contenant le plugin **wildix-pbx** : interroger et administrer n'
 
 ## Installation
 
+### Option simple : télécharger le fichier
+
+1. Ouvrez la dernière release : [Releases › Latest](https://github.com/j79/wildix-pbx-plugin/releases/latest).
+2. Dans la rubrique *Assets*, téléchargez **wildix-pbx-X.Y.Z.zip**.
+3. Dans Claude : Customize › Plugins, puis importez le fichier téléchargé.
+
+Avec cette option, les nouvelles versions ne sont pas reçues automatiquement : il faut télécharger et importer à nouveau le fichier de la dernière release.
+
+### Option avec mises à jour automatiques
+
 1. Reliez votre compte GitHub à Claude (Customize › Connectors › GitHub).
 2. Dans Claude, ajoutez ce dépôt comme source de plugins : `j79/wildix-pbx-plugin`.
 3. Installez le plugin **wildix-pbx**.
