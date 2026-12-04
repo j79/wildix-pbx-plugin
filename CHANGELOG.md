@@ -119,4 +119,4 @@ Première version publiée dans ce dépôt (catalogue de plugins initial). Réf�
 
 Révisions de la documentation qui n'ont apporté aucune route nouvelle : pas de nouvelle version, écarts reportés à la version suivante.
 
-- *(aucune pour l'instant)*
+- **2026-12-04** : aucune route nouvelle ; 0 route retirée, 12 routes modifiées — WDA History, WDA Insights, WDA Stream et x-bees Conversations (spécifications révisées) ; spécification x-caracal toujours introuvable (404) ; écarts reportés à la prochaine version.
