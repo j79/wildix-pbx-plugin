@@ -36,6 +36,32 @@ Sends one SMS from a number of the caller's company. Authorization: a Company AP
     - `extension` — string
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
+#### `GET` `/v1/a2s/whatsapp/numbers` 🆕
+
+Lists the WhatsApp sender numbers the caller's company owns, each with Meta's limits on it. Authorization: a Company API Key with the scope `classound:ListWhatsAppNumbersA2S`, an OpenID:User token, or an x-bees user token.
+
+- operationId: `ListWhatsAppNumbersA2S`
+- **Scopes**: `classound:ListWhatsAppNumbersA2S`
+- **Response 200** (`ListWhatsAppNumbersA2SResponseContent`)
+  - `type` — string **(required)** _(default=WHATSAPP.NUMBERS)_
+  - `success` — boolean **(required)**
+  - `data` — array **(required)**
+    - _array of_ `WhatsAppSender`
+      - `number` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
+      - `displayName` — string — The sender's verified name at Meta; null when its limits are null.
+      - `limits` — WhatsAppSenderLimits — Meta's limits on one WhatsApp sender; a member is null when the supplier does not give it.
+        - `messagingTier` — string — Meta's messaging tier, such as TIER_250, TIER_2K, TIER_10K or TIER_100K.
+        - `dailyUniqueLimit` — number — The number of distinct recipients the tier allows per 24 hours.
+        - `qualityRating` — string — Meta's quality rating of the sender, such as GREEN, YELLOW or RED.
+        - `throughputLevel` — string — Meta's throughput level, STANDARD or HIGH.
+        - `messagesPerSecond` — number — The messages per second the throughput level allows.
+        - `healthStatus` — string — Meta's overall health of the sender, such as AVAILABLE, LIMITED or BLOCKED.
+        - `daily` — WhatsAppDailyLimit — Template sends of the sender's company today (UTC), against its Meta limit. Meta counts distinct recipients in a rolling 24 hours: this count is a pre-check, and Meta can still refuse a send.
+          - `limit` — number — The highest Meta limit among the company's numbers; null when one of them has none.
+          - `remaining` — number — How many more template sends the company has today; null when there is no limit.
+          - `nextFreeAt` — string — Midnight UTC, when the count resets; null when nothing was sent today. _(format=date-time)_
+- Errors: `400`, `403`, `404`, `408`, `500`, `503`
+
 #### `POST` `/v1/a2s/whatsapp/template`
 
 Sends one approved WhatsApp template to up to 5000 recipients, each with its own parameters. Authorization: a Company API Key with the scope `classound:SendWhatsAppTemplateBroadcast`, or an OpenID:User token.
@@ -66,7 +92,7 @@ Sends one approved WhatsApp template to up to 5000 recipients, each with its own
 
 #### `GET` `/v1/a2s/whatsapp/templates`
 
-Lists the approved WhatsApp templates of a company number. Authorization: a Company API Key with the scope `classound:ListWhatsAppTemplatesA2S`, or an OpenID:User token.
+Lists the approved WhatsApp templates of a company number. Authorization: a Company API Key with the scope `classound:ListWhatsAppTemplatesA2S`, an OpenID:User token, or an x-bees user token.
 
 - operationId: `ListWhatsAppTemplatesA2S`
 - **Scopes**: `classound:ListWhatsAppTemplatesA2S`
@@ -79,11 +105,11 @@ Lists the approved WhatsApp templates of a company number. Authorization: a Comp
   - `data` — array **(required)**
     - _array of_ `Template`
       - `name` — string **(required)**
-      - `parameterFormat` — string **(required)** _(enum: `NAMED`)_
+      - `parameterFormat` — string _(enum: `NAMED`, `POSITIONAL`)_
       - `components` — array **(required)**
         - _array of_ `Component`
           - `type` — string **(required)** _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
-          - `format` — string **(required)** _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
+          - `format` — string _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
           - `text` — string
           - `example` — ComponentExample
             - `headerHandle` — array
@@ -94,10 +120,16 @@ Lists the approved WhatsApp templates of a company number. Authorization: a Comp
             - _array of_ `Button`
               - _(nesting depth limit — see `Button` in the Schemas appendix)_
       - `language` — string **(required)**
-      - `status` — string **(required)** _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+      - `status` — string **(required)** — Meta's template statuses, as the supplier passes them on. _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
       - `category` — string **(required)** _(enum: `MARKETING`, `UTILITY`, `AUTHENTICATION`)_
       - `subCategory` — string
       - `id` — string **(required)**
+      - `statusReason` — string — Why Meta rejected or limited the template. Only for WDA Campaigns.
+      - `parameters` — TemplateParameterNames
+        - `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+          - _array of_ `string`
+        - `body` — array **(required)**
+          - _array of_ `string`
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
 #### `GET` `/v1/esim/bundles`
@@ -432,13 +464,22 @@ Poll the status of an async eSIM order (WMS-26963). CreateEsimOrder provisions i
   - `customerOrderId` — string **(required)**
   - `webhookUrl` — string **(required)**
   - `webhookToken` — string **(required)**
-  - `data` — OrderSearchCriteria **(required)** — Search criteria for phone number ordering. At least one of city, state, zip, or areaCode must be provided.
+  - `data` — OrderSearchCriteria **(required)** — Search criteria for phone number ordering. US and CA: at least one of city, state, zip, or areaCode must be provided; CA does not use zip (see zip). GB, DE, CH, ES, IT, AT and LU: city and state are not used, nor zip except as the test switch (see zip); numbers are selected by areaCode, which LU does not need (see areaCode).
     - `country` — string **(required)** _(default=US)_
     - `state` — string
-    - `quantity` — number **(required)** _(min=1; max=1000)_
+    - `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000. GB, DE, CH, ES, IT and LU: 1 to 9. AT: 1, since an AT order gives one main number and the end customer sets its extensions on the PBX; order more AT numbers as separate orders. A larger quantity is refused with VALIDATION_ERROR. _(min=1; max=1000)_
     - `city` — string
-    - `zip` — string _(pattern=^[A-Za-z0-9\-]{1,10}$)_
-    - `areaCode` — string — Requested area code (NANP NPA, 3 digits, first digit 2-9) for number selection. A leading '+' or country/trunk code '1' is accepted and stripped server-side. _(pattern=^\+?1?[2-9][0-9]{2}$)_
+    - `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the supplier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR); one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
+    - `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
+    - `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the supplier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The check is server-side and the VALIDATION_ERROR message names the first missing member.
+      - `name` — string
+      - `registrationNumber` — string — Company registration number. Required for ES (CIF/NIF, for example B12345678); spaces, dots and dashes are removed. Not sent to the supplier for the other countries.
+      - `address` — OrderEndCustomerAddress
+        - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+        - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
+        - `postalCode` — string
+        - `city` — string
+        - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
 - **Response 200** (`CreateNumbersOrderResponseContent`)
   - `status` — string **(required)**
   - `supplierOrderId` — string
@@ -786,11 +827,41 @@ Sends an RCS message from one of the company's brands to a phone number. There i
       - _array of_ `string`
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
+#### `GET` `/v1/s2s/whatsapp/senders` 🆕
+
+Lists the company's WhatsApp senders with Meta's limits on each, for WDA Campaigns. `limits` is null when the supplier did not answer; Meta's figures are up to 15 minutes old, `daily` is counted at the call.
+
+- operationId: `ListWhatsAppSenders`
+- **Parameters**
+  - `companyId` (query) — string **(required)** — The company whose senders to list.
+- **Response 200** (`ListWhatsAppSendersResponseContent`)
+  - `type` — string **(required)** _(default=WHATSAPP.NUMBERS)_
+  - `success` — boolean **(required)**
+  - `data` — array **(required)**
+    - _array of_ `WhatsAppSender`
+      - `number` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
+      - `displayName` — string — The sender's verified name at Meta; null when its limits are null.
+      - `limits` — WhatsAppSenderLimits — Meta's limits on one WhatsApp sender; a member is null when the supplier does not give it.
+        - `messagingTier` — string — Meta's messaging tier, such as TIER_250, TIER_2K, TIER_10K or TIER_100K.
+        - `dailyUniqueLimit` — number — The number of distinct recipients the tier allows per 24 hours.
+        - `qualityRating` — string — Meta's quality rating of the sender, such as GREEN, YELLOW or RED.
+        - `throughputLevel` — string — Meta's throughput level, STANDARD or HIGH.
+        - `messagesPerSecond` — number — The messages per second the throughput level allows.
+        - `healthStatus` — string — Meta's overall health of the sender, such as AVAILABLE, LIMITED or BLOCKED.
+        - `daily` — WhatsAppDailyLimit — Template sends of the sender's company today (UTC), against its Meta limit. Meta counts distinct recipients in a rolling 24 hours: this count is a pre-check, and Meta can still refuse a send.
+          - `limit` — number — The highest Meta limit among the company's numbers; null when one of them has none.
+          - `remaining` — number — How many more template sends the company has today; null when there is no limit.
+          - `nextFreeAt` — string — Midnight UTC, when the count resets; null when nothing was sent today. _(format=date-time)_
+- Errors: `400`, `403`, `404`, `408`, `500`, `503`
+
 #### `GET` `/v1/s2s/whatsapp/templates`
+
+Lists the WhatsApp templates of a number in every status. For WDA Campaigns, which must give companyId, each template also carries statusReason, parameterFormat and parameters, and a number that is not the company's answers 404.
 
 - operationId: `ListWhatsAppTemplates`
 - **Parameters**
   - `did` (query) — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
+  - `companyId` (query) — string — The company the number must belong to; required from WDA Campaigns, ignored from any other caller.
 - **Response 200** (`ListWhatsAppTemplatesResponseContent`)
   - `type` — string **(required)** _(default=WHATSAPP.TEMPLATES)_
   - `success` — boolean **(required)**
@@ -798,11 +869,11 @@ Sends an RCS message from one of the company's brands to a phone number. There i
   - `data` — array **(required)**
     - _array of_ `Template`
       - `name` — string **(required)**
-      - `parameterFormat` — string **(required)** _(enum: `NAMED`)_
+      - `parameterFormat` — string _(enum: `NAMED`, `POSITIONAL`)_
       - `components` — array **(required)**
         - _array of_ `Component`
           - `type` — string **(required)** _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
-          - `format` — string **(required)** _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
+          - `format` — string _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
           - `text` — string
           - `example` — ComponentExample
             - `headerHandle` — array
@@ -813,13 +884,21 @@ Sends an RCS message from one of the company's brands to a phone number. There i
             - _array of_ `Button`
               - _(nesting depth limit — see `Button` in the Schemas appendix)_
       - `language` — string **(required)**
-      - `status` — string **(required)** _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+      - `status` — string **(required)** — Meta's template statuses, as the supplier passes them on. _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
       - `category` — string **(required)** _(enum: `MARKETING`, `UTILITY`, `AUTHENTICATION`)_
       - `subCategory` — string
       - `id` — string **(required)**
+      - `statusReason` — string — Why Meta rejected or limited the template. Only for WDA Campaigns.
+      - `parameters` — TemplateParameterNames
+        - `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+          - _array of_ `string`
+        - `body` — array **(required)**
+          - _array of_ `string`
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
 #### `POST` `/v1/s2s/whatsapp/templates`
+
+Sends one approved WhatsApp template to one recipient. With campaignId and clientMessageId, a clientMessageId is sent at most once per company for at least 8 days; a repeat answers 200 with `duplicate` and the first message id.
 
 - operationId: `SendWhatsAppTemplate`
 - **Request body** (`application/json` — `SendWhatsAppTemplateRequestContent`) **(required)**
@@ -839,13 +918,15 @@ Sends an RCS message from one of the company's brands to a phone number. There i
       - _array of_ `TemplateParameter`
         - `name` — string **(required)**
         - `value` — string **(required)**
+  - `campaignId` — string — The campaign of this message; only from WDA Campaigns, always with clientMessageId. Status events and replies carry it back. _(minLen=1; maxLen=64)_
+  - `clientMessageId` — string — The caller's id of this message, unique within the company. A repeat from another number answers 409. _(minLen=1; maxLen=128)_
 - **Response 200** (`SendWhatsAppTemplateResponseContent`)
   - `type` — string **(required)** _(default=RESULT)_
   - `success` — boolean **(required)**
-  - `status` — string **(required)** _(default=RECEIVED)_
-  - `id` — string **(required)**
-  - `company` — string **(required)**
-  - `data` — SendWhatsAppTemplateData **(required)**
+  - `status` — string — Absent on a duplicate.
+  - `id` — string **(required)** — The message id; on a duplicate, the first message's id.
+  - `company` — string — Absent on a duplicate.
+  - `data` — SendWhatsAppTemplateData
     - `from` — string _(pattern=^\+[0-9]{10,14}$)_
     - `to` — string — A WhatsApp user: a phone number, or the Business-Scoped User ID (BSUID, `<ISO country code>.<up to 128 letters and digits>`) Meta sends instead of the number for a user with a username. Classound and x-bees keep a BSUID in Meta's spelling, such as `TR.3189549211436051`, and never change its letter case; x-bees finds a user by a BSUID regardless of letter case. Authentication templates cannot be sent to a BSUID. _(pattern=^(\+[0-9]{10,14}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
     - `template` — TemplateWithParameters
@@ -856,11 +937,12 @@ Sends an RCS message from one of the company's brands to a phone number. There i
           - `value` — string **(required)**
     - `pbx` — string
     - `extension` — string
-- Errors: `400`, `403`, `404`, `408`, `500`, `503`
+  - `duplicate` — boolean — True when this clientMessageId was already sent; `id` is the first message.
+- Errors: `400`, `403`, `404`, `408`, `409`, `429`, `500`, `503`
 
 ### Schemas appendix — Classound API
 
-<details><summary>126 component schemas</summary>
+<details><summary>139 component schemas</summary>
 
 **`BodyTextNamedParam`**
 
@@ -905,6 +987,17 @@ Sends an RCS message from one of the company's brands to a phone number. There i
 
 - string _(enum: `QUICK_REPLY`, `URL`, `PHONE_NUMBER`, `OTP`, `MPM`, `CATALOG`, `FLOW`, `VOICE_CALL`, `APP`)_
 
+**`CampaignSendConflictErrorResponseContent`**
+
+_An earlier request already took this clientMessageId; nothing was sent now._
+
+- `type` — string **(required)** _(enum: `send-in-progress`, `send-outcome-unknown`, `client-message-id-conflict`)_
+- `description` — string
+
+**`CampaignSendConflictType`**
+
+- string _(enum: `send-in-progress`, `send-outcome-unknown`, `client-message-id-conflict`)_
+
 **`CleanupEsimOrderRequestContent`**
 
 - `orderId` — string **(required)** — Order ID returned from POST /esim/order (base64-encoded key) _(minLen=1)_
@@ -926,7 +1019,7 @@ _Map of cleanup step names to their result status (e.g. 'move_to_bookin' -> 'suc
 **`Component`**
 
 - `type` — string **(required)** _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
-- `format` — string **(required)** _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
+- `format` — string _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
 - `text` — string
 - `example` — ComponentExample
   - `headerHandle` — array
@@ -1031,13 +1124,22 @@ _Map of cleanup step names to their result status (e.g. 'move_to_bookin' -> 'suc
 - `customerOrderId` — string **(required)**
 - `webhookUrl` — string **(required)**
 - `webhookToken` — string **(required)**
-- `data` — OrderSearchCriteria **(required)** — Search criteria for phone number ordering. At least one of city, state, zip, or areaCode must be provided.
+- `data` — OrderSearchCriteria **(required)** — Search criteria for phone number ordering. US and CA: at least one of city, state, zip, or areaCode must be provided; CA does not use zip (see zip). GB, DE, CH, ES, IT, AT and LU: city and state are not used, nor zip except as the test switch (see zip); numbers are selected by areaCode, which LU does not need (see areaCode).
   - `country` — string **(required)** _(default=US)_
   - `state` — string
-  - `quantity` — number **(required)** _(min=1; max=1000)_
+  - `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000. GB, DE, CH, ES, IT and LU: 1 to 9. AT: 1, since an AT order gives one main number and the end customer sets its extensions on the PBX; order more AT numbers as separate orders. A larger quantity is refused with VALIDATION_ERROR. _(min=1; max=1000)_
   - `city` — string
-  - `zip` — string _(pattern=^[A-Za-z0-9\-]{1,10}$)_
-  - `areaCode` — string — Requested area code (NANP NPA, 3 digits, first digit 2-9) for number selection. A leading '+' or country/trunk code '1' is accepted and stripped server-side. _(pattern=^\+?1?[2-9][0-9]{2}$)_
+  - `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the supplier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR); one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
+  - `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
+  - `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the supplier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The check is server-side and the VALIDATION_ERROR message names the first missing member.
+    - `name` — string
+    - `registrationNumber` — string — Company registration number. Required for ES (CIF/NIF, for example B12345678); spaces, dots and dashes are removed. Not sent to the supplier for the other countries.
+    - `address` — OrderEndCustomerAddress
+      - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+      - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
+      - `postalCode` — string
+      - `city` — string
+      - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
 
 **`CreateNumbersOrderResponseContent`**
 
@@ -1423,6 +1525,24 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
   - `numbers` — array _(default=[])_
     - _array of_ `string`
 
+**`ListWhatsAppNumbersA2SResponseContent`**
+
+- `type` — string **(required)** _(default=WHATSAPP.NUMBERS)_
+- `success` — boolean **(required)**
+- `data` — array **(required)**
+  - _array of_ `WhatsAppSender`
+    - `number` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
+    - `displayName` — string — The sender's verified name at Meta; null when its limits are null.
+    - `limits` — WhatsAppSenderLimits — Meta's limits on one WhatsApp sender; a member is null when the supplier does not give it.
+      - `messagingTier` — string — Meta's messaging tier, such as TIER_250, TIER_2K, TIER_10K or TIER_100K.
+      - `dailyUniqueLimit` — number — The number of distinct recipients the tier allows per 24 hours.
+      - `qualityRating` — string — Meta's quality rating of the sender, such as GREEN, YELLOW or RED.
+      - `throughputLevel` — string — Meta's throughput level, STANDARD or HIGH.
+      - `messagesPerSecond` — number — The messages per second the throughput level allows.
+      - `healthStatus` — string — Meta's overall health of the sender, such as AVAILABLE, LIMITED or BLOCKED.
+      - `daily` — WhatsAppDailyLimit — Template sends of the sender's company today (UTC), against its Meta limit. Meta counts distinct recipients in a rolling 24 hours: this count is a pre-check, and Meta can still refuse a send.
+        - _(nesting depth limit — see `WhatsAppDailyLimit` in the Schemas appendix)_
+
 **`ListWhatsAppNumbersResponseContent`**
 
 - `type` — string **(required)** _(default=RESULT)_
@@ -1433,6 +1553,24 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
   - `numbers` — array _(default=[])_
     - _array of_ `string`
 
+**`ListWhatsAppSendersResponseContent`**
+
+- `type` — string **(required)** _(default=WHATSAPP.NUMBERS)_
+- `success` — boolean **(required)**
+- `data` — array **(required)**
+  - _array of_ `WhatsAppSender`
+    - `number` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
+    - `displayName` — string — The sender's verified name at Meta; null when its limits are null.
+    - `limits` — WhatsAppSenderLimits — Meta's limits on one WhatsApp sender; a member is null when the supplier does not give it.
+      - `messagingTier` — string — Meta's messaging tier, such as TIER_250, TIER_2K, TIER_10K or TIER_100K.
+      - `dailyUniqueLimit` — number — The number of distinct recipients the tier allows per 24 hours.
+      - `qualityRating` — string — Meta's quality rating of the sender, such as GREEN, YELLOW or RED.
+      - `throughputLevel` — string — Meta's throughput level, STANDARD or HIGH.
+      - `messagesPerSecond` — number — The messages per second the throughput level allows.
+      - `healthStatus` — string — Meta's overall health of the sender, such as AVAILABLE, LIMITED or BLOCKED.
+      - `daily` — WhatsAppDailyLimit — Template sends of the sender's company today (UTC), against its Meta limit. Meta counts distinct recipients in a rolling 24 hours: this count is a pre-check, and Meta can still refuse a send.
+        - _(nesting depth limit — see `WhatsAppDailyLimit` in the Schemas appendix)_
+
 **`ListWhatsAppTemplatesA2SResponseContent`**
 
 - `type` — string **(required)** _(default=WHATSAPP.TEMPLATES)_
@@ -1441,15 +1579,21 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
 - `data` — array **(required)**
   - _array of_ `Template`
     - `name` — string **(required)**
-    - `parameterFormat` — string **(required)** _(enum: `NAMED`)_
+    - `parameterFormat` — string _(enum: `NAMED`, `POSITIONAL`)_
     - `components` — array **(required)**
       - _array of_ `Component`
         - _(nesting depth limit — see `Component` in the Schemas appendix)_
     - `language` — string **(required)**
-    - `status` — string **(required)** _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+    - `status` — string **(required)** — Meta's template statuses, as the supplier passes them on. _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
     - `category` — string **(required)** _(enum: `MARKETING`, `UTILITY`, `AUTHENTICATION`)_
     - `subCategory` — string
     - `id` — string **(required)**
+    - `statusReason` — string — Why Meta rejected or limited the template. Only for WDA Campaigns.
+    - `parameters` — TemplateParameterNames
+      - `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+        - _array of_ `string`
+      - `body` — array **(required)**
+        - _array of_ `string`
 
 **`ListWhatsAppTemplatesResponseContent`**
 
@@ -1459,15 +1603,21 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
 - `data` — array **(required)**
   - _array of_ `Template`
     - `name` — string **(required)**
-    - `parameterFormat` — string **(required)** _(enum: `NAMED`)_
+    - `parameterFormat` — string _(enum: `NAMED`, `POSITIONAL`)_
     - `components` — array **(required)**
       - _array of_ `Component`
         - _(nesting depth limit — see `Component` in the Schemas appendix)_
     - `language` — string **(required)**
-    - `status` — string **(required)** _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+    - `status` — string **(required)** — Meta's template statuses, as the supplier passes them on. _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
     - `category` — string **(required)** _(enum: `MARKETING`, `UTILITY`, `AUTHENTICATION`)_
     - `subCategory` — string
     - `id` — string **(required)**
+    - `statusReason` — string — Why Meta rejected or limited the template. Only for WDA Campaigns.
+    - `parameters` — TemplateParameterNames
+      - `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+        - _array of_ `string`
+      - `body` — array **(required)**
+        - _array of_ `string`
 
 **`MessagingWindowClosedErrorResponseContent`**
 
@@ -1517,6 +1667,27 @@ _One button under a message. Which members are required depends on the action, w
 - `postbackdata` — string — Returned on the next inbound message when the button is pressed, as postbackData. Required for a Reply, which is the only action that comes back to us as an inbound. _(minLen=1)_
 - `optin` — any — The opt-in request. Required when the action is optin, and meaningless otherwise.
 
+**`OrderEndCustomer`**
+
+_The company the numbers are ordered for, as the supplier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The check is server-side and the VALIDATION_ERROR message names the first missing member._
+
+- `name` — string
+- `registrationNumber` — string — Company registration number. Required for ES (CIF/NIF, for example B12345678); spaces, dots and dashes are removed. Not sent to the supplier for the other countries.
+- `address` — OrderEndCustomerAddress
+  - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+  - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
+  - `postalCode` — string
+  - `city` — string
+  - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
+
+**`OrderEndCustomerAddress`**
+
+- `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+- `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
+- `postalCode` — string
+- `city` — string
+- `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
+
 **`OrderErrorResponseContent`**
 
 - `type` — string **(required)** _(default=order-error)_
@@ -1527,18 +1698,27 @@ _One button under a message. Which members are required depends on the action, w
 
 **`OrderSearchCriteria`**
 
-_Search criteria for phone number ordering. At least one of city, state, zip, or areaCode must be provided._
+_Search criteria for phone number ordering. US and CA: at least one of city, state, zip, or areaCode must be provided; CA does not use zip (see zip). GB, DE, CH, ES, IT, AT and LU: city and state are not used, nor zip except as the test switch (see zip); numbers are selected by areaCode, which LU does not need (see areaCode)._
 
 - `country` — string **(required)** _(default=US)_
 - `state` — string
-- `quantity` — number **(required)** _(min=1; max=1000)_
+- `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000. GB, DE, CH, ES, IT and LU: 1 to 9. AT: 1, since an AT order gives one main number and the end customer sets its extensions on the PBX; order more AT numbers as separate orders. A larger quantity is refused with VALIDATION_ERROR. _(min=1; max=1000)_
 - `city` — string
-- `zip` — string _(pattern=^[A-Za-z0-9\-]{1,10}$)_
-- `areaCode` — string — Requested area code (NANP NPA, 3 digits, first digit 2-9) for number selection. A leading '+' or country/trunk code '1' is accepted and stripped server-side. _(pattern=^\+?1?[2-9][0-9]{2}$)_
+- `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the supplier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR); one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
+- `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
+- `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the supplier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The check is server-side and the VALIDATION_ERROR message names the first missing member.
+  - `name` — string
+  - `registrationNumber` — string — Company registration number. Required for ES (CIF/NIF, for example B12345678); spaces, dots and dashes are removed. Not sent to the supplier for the other countries.
+  - `address` — OrderEndCustomerAddress
+    - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+    - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
+    - `postalCode` — string
+    - `city` — string
+    - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
 
 **`ParameterFormat`**
 
-- string _(enum: `NAMED`)_
+- string _(enum: `NAMED`, `POSITIONAL`)_
 
 **`ProvisionEsimSubscriberRequestContent`**
 
@@ -1985,15 +2165,17 @@ _One suggested reply under an RCS message._
     - _array of_ `TemplateParameter`
       - `name` — string **(required)**
       - `value` — string **(required)**
+- `campaignId` — string — The campaign of this message; only from WDA Campaigns, always with clientMessageId. Status events and replies carry it back. _(minLen=1; maxLen=64)_
+- `clientMessageId` — string — The caller's id of this message, unique within the company. A repeat from another number answers 409. _(minLen=1; maxLen=128)_
 
 **`SendWhatsAppTemplateResponseContent`**
 
 - `type` — string **(required)** _(default=RESULT)_
 - `success` — boolean **(required)**
-- `status` — string **(required)** _(default=RECEIVED)_
-- `id` — string **(required)**
-- `company` — string **(required)**
-- `data` — SendWhatsAppTemplateData **(required)**
+- `status` — string — Absent on a duplicate.
+- `id` — string **(required)** — The message id; on a duplicate, the first message's id.
+- `company` — string — Absent on a duplicate.
+- `data` — SendWhatsAppTemplateData
   - `from` — string _(pattern=^\+[0-9]{10,14}$)_
   - `to` — string — A WhatsApp user: a phone number, or the Business-Scoped User ID (BSUID, `<ISO country code>.<up to 128 letters and digits>`) Meta sends instead of the number for a user with a username. Classound and x-bees keep a BSUID in Meta's spelling, such as `TR.3189549211436051`, and never change its letter case; x-bees finds a user by a BSUID regardless of letter case. Authentication templates cannot be sent to a BSUID. _(pattern=^(\+[0-9]{10,14}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
   - `template` — TemplateWithParameters
@@ -2003,6 +2185,7 @@ _One suggested reply under an RCS message._
         - _(nesting depth limit — see `TemplateParameter` in the Schemas appendix)_
   - `pbx` — string
   - `extension` — string
+- `duplicate` — boolean — True when this clientMessageId was already sent; `id` is the first message.
 
 **`SmsNumbersResult`**
 
@@ -2057,11 +2240,11 @@ _The messaging supplier refused the message._
 **`Template`**
 
 - `name` — string **(required)**
-- `parameterFormat` — string **(required)** _(enum: `NAMED`)_
+- `parameterFormat` — string _(enum: `NAMED`, `POSITIONAL`)_
 - `components` — array **(required)**
   - _array of_ `Component`
     - `type` — string **(required)** _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
-    - `format` — string **(required)** _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
+    - `format` — string _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
     - `text` — string
     - `example` — ComponentExample
       - `headerHandle` — array
@@ -2072,10 +2255,16 @@ _The messaging supplier refused the message._
       - _array of_ `Button`
         - _(nesting depth limit — see `Button` in the Schemas appendix)_
 - `language` — string **(required)**
-- `status` — string **(required)** _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+- `status` — string **(required)** — Meta's template statuses, as the supplier passes them on. _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
 - `category` — string **(required)** _(enum: `MARKETING`, `UTILITY`, `AUTHENTICATION`)_
 - `subCategory` — string
 - `id` — string **(required)**
+- `statusReason` — string — Why Meta rejected or limited the template. Only for WDA Campaigns.
+- `parameters` — TemplateParameterNames
+  - `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+    - _array of_ `string`
+  - `body` — array **(required)**
+    - _array of_ `string`
 
 **`TemplateCategory`**
 
@@ -2086,9 +2275,18 @@ _The messaging supplier refused the message._
 - `name` — string **(required)**
 - `value` — string **(required)**
 
+**`TemplateParameterNames`**
+
+- `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+  - _array of_ `string`
+- `body` — array **(required)**
+  - _array of_ `string`
+
 **`TemplateStatus`**
 
-- string _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+_Meta's template statuses, as the supplier passes them on._
+
+- string _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
 
 **`TemplateWithParameters`**
 
@@ -2110,6 +2308,21 @@ _The messaging supplier refused the message._
 - `uid` — string **(required)** — Stable primary identifier of the terminated subscriber _(pattern=^[0-9]{7}$)_
 - `extension` — string — User extension at time of termination (from DynamoDB)
 - `subUID` — string — eSIM subscriber UID
+
+**`TooManyRequestsErrorResponseContent`**
+
+_The sender is limited; nothing was sent. Resend the same clientMessageId later, at nextFreeAt with reason daily-limit-reached._
+
+- `type` — string _(default=too-many-requests)_
+- `description` — string
+- `reason` — string — Why a campaign template send was answered 429. _(enum: `daily-limit-reached`)_
+- `nextFreeAt` — string — With daily-limit-reached: midnight UTC, when the company's daily count resets. _(format=date-time)_
+
+**`TooManyRequestsReason`**
+
+_Why a campaign template send was answered 429._
+
+- string _(enum: `daily-limit-reached`)_
 
 **`TransformEntry`**
 
@@ -2145,11 +2358,57 @@ _The messaging supplier refused the message._
 
 - `type` — string _(default=user-not-found)_
 - `description` — string _(default=Customer doesn't exist)_
+- `reason` — string — Why a campaign template send was refused. _(enum: `template-not-approved`, `invalid-number`, `sender-not-ready`, `template-not-found`)_
+
+**`WhatsAppDailyLimit`**
+
+_Template sends of the sender's company today (UTC), against its Meta limit. Meta counts distinct recipients in a rolling 24 hours: this count is a pre-check, and Meta can still refuse a send._
+
+- `limit` — number — The highest Meta limit among the company's numbers; null when one of them has none.
+- `remaining` — number — How many more template sends the company has today; null when there is no limit.
+- `nextFreeAt` — string — Midnight UTC, when the count resets; null when nothing was sent today. _(format=date-time)_
 
 **`WhatsAppNumbersResult`**
 
 - `companyId` — string **(required)**
 - `numbers` — array _(default=[])_
   - _array of_ `string`
+
+**`WhatsAppSendRefusalReason`**
+
+_Why a campaign template send was refused._
+
+- string _(enum: `template-not-approved`, `invalid-number`, `sender-not-ready`, `template-not-found`)_
+
+**`WhatsAppSender`**
+
+- `number` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
+- `displayName` — string — The sender's verified name at Meta; null when its limits are null.
+- `limits` — WhatsAppSenderLimits — Meta's limits on one WhatsApp sender; a member is null when the supplier does not give it.
+  - `messagingTier` — string — Meta's messaging tier, such as TIER_250, TIER_2K, TIER_10K or TIER_100K.
+  - `dailyUniqueLimit` — number — The number of distinct recipients the tier allows per 24 hours.
+  - `qualityRating` — string — Meta's quality rating of the sender, such as GREEN, YELLOW or RED.
+  - `throughputLevel` — string — Meta's throughput level, STANDARD or HIGH.
+  - `messagesPerSecond` — number — The messages per second the throughput level allows.
+  - `healthStatus` — string — Meta's overall health of the sender, such as AVAILABLE, LIMITED or BLOCKED.
+  - `daily` — WhatsAppDailyLimit — Template sends of the sender's company today (UTC), against its Meta limit. Meta counts distinct recipients in a rolling 24 hours: this count is a pre-check, and Meta can still refuse a send.
+    - `limit` — number — The highest Meta limit among the company's numbers; null when one of them has none.
+    - `remaining` — number — How many more template sends the company has today; null when there is no limit.
+    - `nextFreeAt` — string — Midnight UTC, when the count resets; null when nothing was sent today. _(format=date-time)_
+
+**`WhatsAppSenderLimits`**
+
+_Meta's limits on one WhatsApp sender; a member is null when the supplier does not give it._
+
+- `messagingTier` — string — Meta's messaging tier, such as TIER_250, TIER_2K, TIER_10K or TIER_100K.
+- `dailyUniqueLimit` — number — The number of distinct recipients the tier allows per 24 hours.
+- `qualityRating` — string — Meta's quality rating of the sender, such as GREEN, YELLOW or RED.
+- `throughputLevel` — string — Meta's throughput level, STANDARD or HIGH.
+- `messagesPerSecond` — number — The messages per second the throughput level allows.
+- `healthStatus` — string — Meta's overall health of the sender, such as AVAILABLE, LIMITED or BLOCKED.
+- `daily` — WhatsAppDailyLimit — Template sends of the sender's company today (UTC), against its Meta limit. Meta counts distinct recipients in a rolling 24 hours: this count is a pre-check, and Meta can still refuse a send.
+  - `limit` — number — The highest Meta limit among the company's numbers; null when one of them has none.
+  - `remaining` — number — How many more template sends the company has today; null when there is no limit.
+  - `nextFreeAt` — string — Midnight UTC, when the count resets; null when nothing was sent today. _(format=date-time)_
 
 </details>

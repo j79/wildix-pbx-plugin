@@ -646,7 +646,7 @@ Executes a connector with the invocation payload supplied by the model or agent.
     - `executionId` — string **(required)** — Identifier the connector broker stamps on this dispatch, for correlating its own logs. Distinct from `traceId`, which addresses the run recorded in wilma-traces.
     - `traceId` — string — Trace recording this execution in wilma-traces — the action dispatched, its input and its output. Read it with the wilma-traces GetTrace operation. Minted for this call and returned only here, so it is what ties an administrator's report of a misbehaving connector to the run behind it. `executionId` correlates the broker's own logs and is not accepted by the traces API. _(minLen=1; maxLen=128)_
     - `definitionVersion` — string **(required)** — Definition version used for validation and execution. _(minLen=1; maxLen=64)_
-- Errors: `400`, `401`, `403`, `404`, `500`
+- Errors: `400`, `401`, `403`, `404`, `500`, `503`
 
 #### `POST` `/v2/tools/describe`
 
@@ -727,7 +727,7 @@ Execute a tool with the provided input.
     - `version` — number — Published tool version that executed: the pinned version when the call carried one, otherwise the latestVersion resolved at execution time. Absent when draft is true, because a draft has no version. _(min=1)_
     - `draft` — boolean — True when the call executed the tool's mutable draft (draft on ExecuteTool).
     - `revision` — number — Draft revision that executed when draft is true; correlates a run with the exact draft state, which `version` cannot because a draft moves under its own name.
-- Errors: `400`, `401`, `403`, `404`, `500`
+- Errors: `400`, `401`, `403`, `404`, `500`, `503`
 
 #### `GET` `/v2/tools/items/{toolId}`
 
@@ -1144,6 +1144,70 @@ Replaces the mutable draft with a published version's definition. The draft revi
     - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
 - Errors: `400`, `401`, `403`, `404`, `409`, `500`
 
+### Migrations
+
+#### `POST` `/v2/tools/legacy-migrations/apply` 🆕
+
+Applies a migration plan. When a write fails, the operation deletes the resources it created and restores the resources it updated. Fails with `ConflictException` when the current plan hash differs from `planHash`, or a name or revision changed during the writes; `ValidationException` when the plan has a blocking warning or a tool is refused as not valid; `NotFoundException` when no legacy bot has the given identifier; and `ServiceUnavailableException` when a read or a write gets no answer and a later call may succeed.
+
+- operationId: `ApplyLegacyMigration`
+- **Scopes**: `tools:ApplyLegacyMigration`
+- **Parameters**
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+- **Request body** (`application/json` — `ApplyLegacyMigrationRequestContent`) **(required)**
+  - `legacyBotId` — string **(required)** — Identifier of the legacy bot to migrate.
+  - `answers` — LegacyMigrationAnswers — Answers to migration questions. The key is the question identifier.
+    - _map of_ `string`
+  - `planHash` — string **(required)** — The `planHash` that the preview returned for the same input.
+- **Response 200** (`ApplyLegacyMigrationResponseContent`)
+  - `resources` — array **(required)**
+    - _array of_ `LegacyMigrationResult`
+      - `legacyId` — string **(required)**
+      - `kind` — string **(required)** — Kind of a resource in a migration plan. _(enum: `agent`, `tool`, `secret`)_
+      - `operation` — string **(required)** — Operation that a migration plan item performs. _(enum: `create`, `update`)_
+      - `resourceId` — string **(required)**
+- Errors: `400`, `401`, `403`, `404`, `409`, `500`, `503`
+
+#### `POST` `/v2/tools/legacy-migrations/preview` 🆕
+
+Computes the plan that migrates a legacy bot into Wilma agent resources, and changes nothing. `items` lists every resource that the migration creates or updates. Fails with `NotFoundException` when no legacy bot has the given identifier, and `ServiceUnavailableException` when the legacy bot cannot be read and a later call may succeed.
+
+- operationId: `PreviewLegacyMigration`
+- **Scopes**: `tools:PreviewLegacyMigration`, `tools:read`
+- **Parameters**
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+- **Request body** (`application/json` — `PreviewLegacyMigrationRequestContent`) **(required)**
+  - `legacyBotId` — string **(required)** — Identifier of the legacy bot to migrate.
+  - `answers` — LegacyMigrationAnswers — Answers to migration questions. The key is the question identifier.
+    - _map of_ `string`
+- **Response 200** (`PreviewLegacyMigrationResponseContent`)
+  - `items` — array **(required)** — The resources that the migration creates or updates.
+    - _array of_ `LegacyMigrationPlanItem`
+      - `key` — string **(required)** — Stable key of the item within the plan.
+      - `kind` — string **(required)** — Kind of a resource in a migration plan. _(enum: `agent`, `tool`, `secret`)_
+      - `operation` — string **(required)** — Operation that a migration plan item performs. _(enum: `create`, `update`)_
+      - `name` — string **(required)** — Name of the resource.
+      - `legacyId` — string **(required)** — Identifier of the legacy object that the resource comes from.
+      - `targetId` — string — Identifier of the existing resource. Absent when the operation is `create`.
+      - `changes` — array **(required)** — Paths of the members that the operation changes. Empty when the resource stays as it is; the apply does not write it.
+        - _array of_ `string`
+      - `payload` — any **(required)** — The resource as the migration writes it. A new credential value shows as `<value copied>`, and the value of an existing Secret that the migration keeps shows as `<value kept>`.
+  - `planHash` — string **(required)** — Hash of the plan. Send it to `ApplyLegacyMigration` to apply exactly this plan.
+  - `warnings` — array **(required)**
+    - _array of_ `LegacyMigrationWarning`
+      - `code` — string **(required)** — Machine-readable code of the warning.
+      - `legacyPath` — string **(required)** — Path in the legacy bot that causes the warning.
+      - `message` — string **(required)**
+      - `blocking` — boolean **(required)** — When true, the migration cannot be applied until the cause is removed.
+  - `questions` — array **(required)** — Questions the caller can answer to change the plan. Send the answers in a new preview.
+    - _array of_ `LegacyMigrationQuestion`
+      - `id` — string **(required)**
+      - `text` — string **(required)**
+      - `options` — array **(required)**
+        - _array of_ `string`
+      - `default` — string **(required)** — The option that the migration uses when the caller gives no answer.
+- Errors: `400`, `401`, `403`, `404`, `500`, `503`
+
 ### Mentions
 
 #### `GET` `/v2/tools/mentions/resolve`
@@ -1163,7 +1227,7 @@ Reads the current content of one referenced resource for an agent. Service-only.
 
 ### Schemas appendix — Wilma Tools API
 
-<details><summary>89 component schemas</summary>
+<details><summary>100 component schemas</summary>
 
 **`Actor`**
 
@@ -1180,6 +1244,22 @@ _Who performed an action: an interactive user, an API key or an internal service
 **`AlreadyExistExceptionResponseContent`**
 
 - `message` — string **(required)**
+
+**`ApplyLegacyMigrationRequestContent`**
+
+- `legacyBotId` — string **(required)** — Identifier of the legacy bot to migrate.
+- `answers` — LegacyMigrationAnswers — Answers to migration questions. The key is the question identifier.
+  - _map of_ `string`
+- `planHash` — string **(required)** — The `planHash` that the preview returned for the same input.
+
+**`ApplyLegacyMigrationResponseContent`**
+
+- `resources` — array **(required)**
+  - _array of_ `LegacyMigrationResult`
+    - `legacyId` — string **(required)**
+    - `kind` — string **(required)** — Kind of a resource in a migration plan. _(enum: `agent`, `tool`, `secret`)_
+    - `operation` — string **(required)** — Operation that a migration plan item performs. _(enum: `create`, `update`)_
+    - `resourceId` — string **(required)**
 
 **`CapabilityDescription`**
 
@@ -1863,6 +1943,66 @@ _The complete, versionable configuration of a tool. This is what gets snapshotte
     - `id` — string **(required)** — User id, API key id or service name, depending on the actor type.
     - `name` — string — Human readable name of the actor at the time of the action.
 
+**`LegacyMigrationAnswers`**
+
+_Answers to migration questions. The key is the question identifier._
+
+- _map of_ `string`
+
+**`LegacyMigrationKind`**
+
+_Kind of a resource in a migration plan._
+
+- string _(enum: `agent`, `tool`, `secret`)_
+
+**`LegacyMigrationOperation`**
+
+_Operation that a migration plan item performs._
+
+- string _(enum: `create`, `update`)_
+
+**`LegacyMigrationPlanItem`**
+
+_One resource that a migration creates or updates._
+
+- `key` — string **(required)** — Stable key of the item within the plan.
+- `kind` — string **(required)** — Kind of a resource in a migration plan. _(enum: `agent`, `tool`, `secret`)_
+- `operation` — string **(required)** — Operation that a migration plan item performs. _(enum: `create`, `update`)_
+- `name` — string **(required)** — Name of the resource.
+- `legacyId` — string **(required)** — Identifier of the legacy object that the resource comes from.
+- `targetId` — string — Identifier of the existing resource. Absent when the operation is `create`.
+- `changes` — array **(required)** — Paths of the members that the operation changes. Empty when the resource stays as it is; the apply does not write it.
+  - _array of_ `string`
+- `payload` — any **(required)** — The resource as the migration writes it. A new credential value shows as `<value copied>`, and the value of an existing Secret that the migration keeps shows as `<value kept>`.
+
+**`LegacyMigrationQuestion`**
+
+_A question whose answer changes the plan._
+
+- `id` — string **(required)**
+- `text` — string **(required)**
+- `options` — array **(required)**
+  - _array of_ `string`
+- `default` — string **(required)** — The option that the migration uses when the caller gives no answer.
+
+**`LegacyMigrationResult`**
+
+_A resource that the migration created or updated._
+
+- `legacyId` — string **(required)**
+- `kind` — string **(required)** — Kind of a resource in a migration plan. _(enum: `agent`, `tool`, `secret`)_
+- `operation` — string **(required)** — Operation that a migration plan item performs. _(enum: `create`, `update`)_
+- `resourceId` — string **(required)**
+
+**`LegacyMigrationWarning`**
+
+_A condition that the migration found in the legacy bot._
+
+- `code` — string **(required)** — Machine-readable code of the warning.
+- `legacyPath` — string **(required)** — Path in the legacy bot that causes the warning.
+- `message` — string **(required)**
+- `blocking` — boolean **(required)** — When true, the migration cannot be applied until the cause is removed.
+
 **`ListConnectorDefinitionsResponseContent`**
 
 - `definitions` — array **(required)** — Connector definitions in the current page.
@@ -1981,6 +2121,40 @@ _The complete, versionable configuration of a tool. This is what gets snapshotte
 **`NotFoundExceptionResponseContent`**
 
 - `message` — string **(required)** _(default=Not found)_
+
+**`PreviewLegacyMigrationRequestContent`**
+
+- `legacyBotId` — string **(required)** — Identifier of the legacy bot to migrate.
+- `answers` — LegacyMigrationAnswers — Answers to migration questions. The key is the question identifier.
+  - _map of_ `string`
+
+**`PreviewLegacyMigrationResponseContent`**
+
+- `items` — array **(required)** — The resources that the migration creates or updates.
+  - _array of_ `LegacyMigrationPlanItem`
+    - `key` — string **(required)** — Stable key of the item within the plan.
+    - `kind` — string **(required)** — Kind of a resource in a migration plan. _(enum: `agent`, `tool`, `secret`)_
+    - `operation` — string **(required)** — Operation that a migration plan item performs. _(enum: `create`, `update`)_
+    - `name` — string **(required)** — Name of the resource.
+    - `legacyId` — string **(required)** — Identifier of the legacy object that the resource comes from.
+    - `targetId` — string — Identifier of the existing resource. Absent when the operation is `create`.
+    - `changes` — array **(required)** — Paths of the members that the operation changes. Empty when the resource stays as it is; the apply does not write it.
+      - _array of_ `string`
+    - `payload` — any **(required)** — The resource as the migration writes it. A new credential value shows as `<value copied>`, and the value of an existing Secret that the migration keeps shows as `<value kept>`.
+- `planHash` — string **(required)** — Hash of the plan. Send it to `ApplyLegacyMigration` to apply exactly this plan.
+- `warnings` — array **(required)**
+  - _array of_ `LegacyMigrationWarning`
+    - `code` — string **(required)** — Machine-readable code of the warning.
+    - `legacyPath` — string **(required)** — Path in the legacy bot that causes the warning.
+    - `message` — string **(required)**
+    - `blocking` — boolean **(required)** — When true, the migration cannot be applied until the cause is removed.
+- `questions` — array **(required)** — Questions the caller can answer to change the plan. Send the answers in a new preview.
+  - _array of_ `LegacyMigrationQuestion`
+    - `id` — string **(required)**
+    - `text` — string **(required)**
+    - `options` — array **(required)**
+      - _array of_ `string`
+    - `default` — string **(required)** — The option that the migration uses when the caller gives no answer.
 
 **`PublishToolVersionRequestContent`**
 

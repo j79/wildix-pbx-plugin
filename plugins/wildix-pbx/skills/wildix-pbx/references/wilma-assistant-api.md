@@ -272,7 +272,7 @@ Completes connecting a `user`-mode connector after the authorization flow succee
 
 ### Other
 
-#### `POST` `/v2/assistant/dictation/describe` 🆕
+#### `POST` `/v2/assistant/dictation/describe`
 
 Describes the connect parameters and the frames of the assistant dictation WebSocket `/v2/assistant/dictation/ws`. Utility method: use the generated shapes to build a client or a server of the socket.
 

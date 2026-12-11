@@ -35,7 +35,7 @@ Get SSL certificate for the auto.wildixin.com service domain
       - `fullchainPem` — string — Fullchain PEM
 - Errors: `400`, `401`, `403`, `500`
 
-#### `GET` `/api/v2/ssh-key` 🆕
+#### `GET` `/api/v2/ssh-key`
 
 Get the SSH public key that Wildix support uses to access the PBX
 

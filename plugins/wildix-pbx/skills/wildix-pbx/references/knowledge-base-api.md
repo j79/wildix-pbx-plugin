@@ -23,7 +23,7 @@ List all data sources for the current company
     - _array of_ `DataSourceItem`
       - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
       - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-      - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+      - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
       - `config` — union **(required)**
         - _oneOf_ — exactly one of:
           - **`confluence`**
@@ -46,6 +46,13 @@ List all data sources for the current company
               - `maxPages` — number — Upper bound on how many pages may be selected for indexing. Server-side limits still apply and take precedence _(min=1; max=2000)_
               - `pages` — WebsitePagesConfig
                 - _(nesting depth limit — see `WebsitePagesConfig` in the Schemas appendix)_
+          - **`sharepoint`**
+            - `sharepoint` — SharePointConfig **(required)**
+              - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+              - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+                - _(nesting depth limit — see `SharePointDriveConfig` in the Schemas appendix)_
+              - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+                - _array of_ `string`
           - **`files`**
             - `files` — any **(required)**
       - `syncSchedule` — object
@@ -66,12 +73,12 @@ Register a new data source with minimal configuration. All other parameters will
 - **Request body** (`application/json` — `CreateDataSourceRequestContent`) **(required)**
   - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
   - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
 - **Response 201** (`CreateDataSourceResponseContent`)
   - `dataSource` — DataSourceItem **(required)**
     - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
     - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `config` — union **(required)**
       - _oneOf_ — exactly one of:
         - **`confluence`**
@@ -101,6 +108,14 @@ Register a new data source with minimal configuration. All other parameters will
             - `pages` — WebsitePagesConfig
               - `enabled` — array **(required)** — Absolute page URLs that should be fetched and indexed. These are the pages the user selected from the discovery result, and the complete set: anything absent is not indexed
                 - _array of_ `string`
+        - **`sharepoint`**
+          - `sharepoint` — SharePointConfig **(required)**
+            - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+            - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+              - _array of_ `SharePointDriveConfig`
+                - _(nesting depth limit — see `SharePointDriveConfig` in the Schemas appendix)_
+            - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+              - _array of_ `string`
         - **`files`**
           - `files` — any **(required)**
     - `syncSchedule` — object
@@ -123,7 +138,7 @@ Get a data source by its ID
   - `dataSource` — DataSourceItem **(required)**
     - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
     - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `config` — union **(required)**
       - _oneOf_ — exactly one of:
         - **`confluence`**
@@ -153,6 +168,14 @@ Get a data source by its ID
             - `pages` — WebsitePagesConfig
               - `enabled` — array **(required)** — Absolute page URLs that should be fetched and indexed. These are the pages the user selected from the discovery result, and the complete set: anything absent is not indexed
                 - _array of_ `string`
+        - **`sharepoint`**
+          - `sharepoint` — SharePointConfig **(required)**
+            - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+            - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+              - _array of_ `SharePointDriveConfig`
+                - _(nesting depth limit — see `SharePointDriveConfig` in the Schemas appendix)_
+            - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+              - _array of_ `string`
         - **`files`**
           - `files` — any **(required)**
     - `syncSchedule` — object
@@ -178,7 +201,7 @@ Update a data source by its ID
   - `dataSource` — DataSourceItem **(required)**
     - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
     - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `config` — union **(required)**
       - _oneOf_ — exactly one of:
         - **`confluence`**
@@ -208,6 +231,14 @@ Update a data source by its ID
             - `pages` — WebsitePagesConfig
               - `enabled` — array **(required)** — Absolute page URLs that should be fetched and indexed. These are the pages the user selected from the discovery result, and the complete set: anything absent is not indexed
                 - _array of_ `string`
+        - **`sharepoint`**
+          - `sharepoint` — SharePointConfig **(required)**
+            - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+            - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+              - _array of_ `SharePointDriveConfig`
+                - _(nesting depth limit — see `SharePointDriveConfig` in the Schemas appendix)_
+            - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+              - _array of_ `string`
         - **`files`**
           - `files` — any **(required)**
     - `syncSchedule` — object
@@ -291,6 +322,17 @@ Configure a data source by its ID
           - `pages` — WebsitePagesConfig
             - `enabled` — array **(required)** — Absolute page URLs that should be fetched and indexed. These are the pages the user selected from the discovery result, and the complete set: anything absent is not indexed
               - _array of_ `string`
+      - **`sharepoint`**
+        - `sharepoint` — SharePointConfig **(required)**
+          - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+          - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+            - _array of_ `SharePointDriveConfig`
+              - `siteId` — string **(required)** — Microsoft Graph ID of the SharePoint site that holds the library
+              - `driveId` — string **(required)** — Microsoft Graph ID of the document library (drive)
+              - `folders` — SharePointFoldersConfig **(required)**
+                - _(nesting depth limit — see `SharePointFoldersConfig` in the Schemas appendix)_
+          - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+            - _array of_ `string`
       - **`files`**
         - `files` — any **(required)**
   - `syncSchedule` — object
@@ -298,7 +340,7 @@ Configure a data source by its ID
   - `dataSource` — DataSourceItem **(required)**
     - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
     - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `config` — union **(required)**
       - _oneOf_ — exactly one of:
         - **`confluence`**
@@ -328,6 +370,14 @@ Configure a data source by its ID
             - `pages` — WebsitePagesConfig
               - `enabled` — array **(required)** — Absolute page URLs that should be fetched and indexed. These are the pages the user selected from the discovery result, and the complete set: anything absent is not indexed
                 - _array of_ `string`
+        - **`sharepoint`**
+          - `sharepoint` — SharePointConfig **(required)**
+            - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+            - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+              - _array of_ `SharePointDriveConfig`
+                - _(nesting depth limit — see `SharePointDriveConfig` in the Schemas appendix)_
+            - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+              - _array of_ `string`
         - **`files`**
           - `files` — any **(required)**
     - `syncSchedule` — object
@@ -366,6 +416,17 @@ Describe the data source by its ID. It will return additional information about 
     - `website` — DescribeDataSourceWebsiteParameters
       - `discover` — DescribeDataSourceWebsiteDiscoverParameters
         - `url` — string **(required)** — Starting page URL of the website. Must be https and resolve to a public address _(minLen=1; maxLen=2048)_
+    - `sharepoint` — DescribeDataSourceSharePointParameters
+      - `session` — DescribeDataSourceSharePointSessionParameters
+        - `userId` — string **(required)** — User ID for the Nango connect session. Defaults to 'admin' for admin user context _(default=admin)_
+      - `sites` — DescribeDataSourceSharePointSitesParameters
+        - `search` — string — Text to search site names for. If omitted, the sites the connected account can access are listed _(minLen=1; maxLen=200)_
+      - `drives` — DescribeDataSourceSharePointDrivesParameters
+        - `siteId` — string **(required)** — Microsoft Graph ID of the site whose document libraries are listed _(minLen=1; maxLen=512)_
+      - `folders` — DescribeDataSourceSharePointFoldersParameters
+        - `driveId` — string **(required)** — Microsoft Graph ID of the document library (drive) to list folders from _(minLen=1; maxLen=512)_
+        - `parentId` — string **(required)** — Parent folder item ID to list folders from. Use 'root' to start from the top of the library _(default=root; minLen=1; maxLen=512)_
+      - `labels` — DescribeDataSourceSharePointLabelsParameters
     - `proxy` — any — Parameters for describing proxy data source (type-specific, implementation varies)
     - `files` — any — Parameters for describing file-based data source (type-specific, implementation varies)
 - **Response 200** (`DescribeDataSourceResponseContent`)
@@ -403,6 +464,30 @@ Describe the data source by its ID. It will return additional information about 
       - `limits` — DescribeDataSourceWebsiteLimits **(required)**
         - `maxSelectedPages` — number **(required)** — Maximum number of pages that may be selected for indexing
         - `maxDiscoveredPages` — number **(required)** — Maximum number of pages the discovery step returns
+    - `sharepoint` — DescribeDataSourceSharePointResult
+      - `sessionId` — string — Nango session ID for the SharePoint integration, used to run the OAuth connection in the browser
+      - `sites` — array — Sites matching the requested search
+        - _array of_ `DescribeDataSourceSharePointSiteResult`
+          - `id` — string **(required)** — Microsoft Graph ID of the site
+          - `name` — string **(required)** — Display name of the site
+          - `webUrl` — string — URL of the site
+      - `drives` — array — Document libraries of the requested site
+        - _array of_ `DescribeDataSourceSharePointDriveResult`
+          - `id` — string **(required)** — Microsoft Graph ID of the document library (drive)
+          - `siteId` — string **(required)** — Microsoft Graph ID of the site that holds the library
+          - `name` — string **(required)** — Display name of the library
+          - `webUrl` — string — URL of the library
+      - `folders` — array — Folders under the requested parent folder
+        - _array of_ `DescribeDataSourceSharePointFolderResult`
+          - `id` — string **(required)** — Item ID of the folder within its library
+          - `parentId` — string **(required)** — Item ID of the parent folder, or empty for a folder at the top of the library
+          - `name` — string **(required)** — Display name of the folder
+      - `labels` — array — Sensitivity labels of the connected tenant, sublabels included
+        - _array of_ `DescribeDataSourceSharePointLabelResult`
+          - `id` — string **(required)** — Sensitivity label ID (GUID)
+          - `name` — string **(required)** — Display name of the label
+          - `parentId` — string — ID of the parent label, when this label is a sublabel
+          - `description` — string — Description of the label as the tenant defines it
     - `proxy` — any — Result of describing proxy data source (type-specific results)
     - `files` — any — Result of describing file-based data source (type-specific results)
 - Errors: `400`, `401`, `403`, `404`
@@ -876,7 +961,7 @@ Query a knowledge base by its ID and return the answer from the LLM
       - `documentTitle` — string **(required)**
       - `documentUrl` — string **(required)**
       - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-      - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+      - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
       - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
       - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
       - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -902,7 +987,7 @@ Query a knowledge base by its ID and return the answer from the LLM
       - `documentTitle` — string **(required)**
       - `documentUrl` — string **(required)**
       - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-      - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+      - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
       - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
       - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
       - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -937,7 +1022,7 @@ Search a knowledge base by its ID and return the chunks that match the query wit
       - `documentTitle` — string **(required)**
       - `documentUrl` — string **(required)**
       - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-      - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+      - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
       - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
       - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
       - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -1021,7 +1106,7 @@ You can use this endpoint to retrieve the search history.
           - `documentTitle` — string **(required)**
           - `documentUrl` — string **(required)**
           - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-          - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+          - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
           - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
           - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
           - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -1089,7 +1174,7 @@ You can use this endpoint to retrieve the search history statistics.
 
 ### Schemas appendix — Knowledge Base API
 
-<details><summary>106 component schemas</summary>
+<details><summary>120 component schemas</summary>
 
 **`AnswerMetadata`**
 
@@ -1134,6 +1219,13 @@ You can use this endpoint to retrieve the search history statistics.
         - `maxPages` — number — Upper bound on how many pages may be selected for indexing. Server-side limits still apply and take precedence _(min=1; max=2000)_
         - `pages` — WebsitePagesConfig
           - _(nesting depth limit — see `WebsitePagesConfig` in the Schemas appendix)_
+    - **`sharepoint`**
+      - `sharepoint` — SharePointConfig **(required)**
+        - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+        - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+          - _(nesting depth limit — see `SharePointDriveConfig` in the Schemas appendix)_
+        - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+          - _array of_ `string`
     - **`files`**
       - `files` — any **(required)**
 - `syncSchedule` — object
@@ -1143,7 +1235,7 @@ You can use this endpoint to retrieve the search history statistics.
 - `dataSource` — DataSourceItem **(required)**
   - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
   - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
   - `config` — union **(required)**
     - _oneOf_ — exactly one of:
       - **`confluence`**
@@ -1155,6 +1247,9 @@ You can use this endpoint to retrieve the search history statistics.
       - **`website`**
         - `website` — WebsiteConfig **(required)**
           - _(nesting depth limit — see `WebsiteConfig` in the Schemas appendix)_
+      - **`sharepoint`**
+        - `sharepoint` — SharePointConfig **(required)**
+          - _(nesting depth limit — see `SharePointConfig` in the Schemas appendix)_
       - **`files`**
         - `files` — any **(required)**
   - `syncSchedule` — object
@@ -1190,14 +1285,14 @@ You can use this endpoint to retrieve the search history statistics.
 
 - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
 - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-- `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+- `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
 
 **`CreateDataSourceResponseContent`**
 
 - `dataSource` — DataSourceItem **(required)**
   - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
   - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
   - `config` — union **(required)**
     - _oneOf_ — exactly one of:
       - **`confluence`**
@@ -1209,6 +1304,9 @@ You can use this endpoint to retrieve the search history statistics.
       - **`website`**
         - `website` — WebsiteConfig **(required)**
           - _(nesting depth limit — see `WebsiteConfig` in the Schemas appendix)_
+      - **`sharepoint`**
+        - `sharepoint` — SharePointConfig **(required)**
+          - _(nesting depth limit — see `SharePointConfig` in the Schemas appendix)_
       - **`files`**
         - `files` — any **(required)**
   - `syncSchedule` — object
@@ -1310,6 +1408,14 @@ You can use this endpoint to retrieve the search history statistics.
       - `pages` — WebsitePagesConfig
         - `enabled` — array **(required)** — Absolute page URLs that should be fetched and indexed. These are the pages the user selected from the discovery result, and the complete set: anything absent is not indexed
           - _array of_ `string`
+  - **`sharepoint`**
+    - `sharepoint` — SharePointConfig **(required)**
+      - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+      - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+        - _array of_ `SharePointDriveConfig`
+          - _(nesting depth limit — see `SharePointDriveConfig` in the Schemas appendix)_
+      - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+        - _array of_ `string`
   - **`files`**
     - `files` — any **(required)**
 
@@ -1317,7 +1423,7 @@ You can use this endpoint to retrieve the search history statistics.
 
 - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
 - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-- `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+- `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
 - `config` — union **(required)**
   - _oneOf_ — exactly one of:
     - **`confluence`**
@@ -1340,6 +1446,13 @@ You can use this endpoint to retrieve the search history statistics.
         - `maxPages` — number — Upper bound on how many pages may be selected for indexing. Server-side limits still apply and take precedence _(min=1; max=2000)_
         - `pages` — WebsitePagesConfig
           - _(nesting depth limit — see `WebsitePagesConfig` in the Schemas appendix)_
+    - **`sharepoint`**
+      - `sharepoint` — SharePointConfig **(required)**
+        - `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+        - `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+          - _(nesting depth limit — see `SharePointDriveConfig` in the Schemas appendix)_
+        - `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+          - _array of_ `string`
     - **`files`**
       - `files` — any **(required)**
 - `syncSchedule` — object
@@ -1368,7 +1481,7 @@ You can use this endpoint to retrieve the search history statistics.
 
 **`DataSourceType`**
 
-- string _(enum: `files`, `confluence`, `gdrive`, `website`)_
+- string _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
 
 **`DescribeDataSourceConfluencePageResult`**
 
@@ -1474,6 +1587,17 @@ You can use this endpoint to retrieve the search history statistics.
 - `website` — DescribeDataSourceWebsiteParameters
   - `discover` — DescribeDataSourceWebsiteDiscoverParameters
     - `url` — string **(required)** — Starting page URL of the website. Must be https and resolve to a public address _(minLen=1; maxLen=2048)_
+- `sharepoint` — DescribeDataSourceSharePointParameters
+  - `session` — DescribeDataSourceSharePointSessionParameters
+    - `userId` — string **(required)** — User ID for the Nango connect session. Defaults to 'admin' for admin user context _(default=admin)_
+  - `sites` — DescribeDataSourceSharePointSitesParameters
+    - `search` — string — Text to search site names for. If omitted, the sites the connected account can access are listed _(minLen=1; maxLen=200)_
+  - `drives` — DescribeDataSourceSharePointDrivesParameters
+    - `siteId` — string **(required)** — Microsoft Graph ID of the site whose document libraries are listed _(minLen=1; maxLen=512)_
+  - `folders` — DescribeDataSourceSharePointFoldersParameters
+    - `driveId` — string **(required)** — Microsoft Graph ID of the document library (drive) to list folders from _(minLen=1; maxLen=512)_
+    - `parentId` — string **(required)** — Parent folder item ID to list folders from. Use 'root' to start from the top of the library _(default=root; minLen=1; maxLen=512)_
+  - `labels` — DescribeDataSourceSharePointLabelsParameters
 - `proxy` — any — Parameters for describing proxy data source (type-specific, implementation varies)
 - `files` — any — Parameters for describing file-based data source (type-specific, implementation varies)
 
@@ -1498,6 +1622,17 @@ You can use this endpoint to retrieve the search history statistics.
   - `website` — DescribeDataSourceWebsiteParameters
     - `discover` — DescribeDataSourceWebsiteDiscoverParameters
       - `url` — string **(required)** — Starting page URL of the website. Must be https and resolve to a public address _(minLen=1; maxLen=2048)_
+  - `sharepoint` — DescribeDataSourceSharePointParameters
+    - `session` — DescribeDataSourceSharePointSessionParameters
+      - `userId` — string **(required)** — User ID for the Nango connect session. Defaults to 'admin' for admin user context _(default=admin)_
+    - `sites` — DescribeDataSourceSharePointSitesParameters
+      - `search` — string — Text to search site names for. If omitted, the sites the connected account can access are listed _(minLen=1; maxLen=200)_
+    - `drives` — DescribeDataSourceSharePointDrivesParameters
+      - `siteId` — string **(required)** — Microsoft Graph ID of the site whose document libraries are listed _(minLen=1; maxLen=512)_
+    - `folders` — DescribeDataSourceSharePointFoldersParameters
+      - `driveId` — string **(required)** — Microsoft Graph ID of the document library (drive) to list folders from _(minLen=1; maxLen=512)_
+      - `parentId` — string **(required)** — Parent folder item ID to list folders from. Use 'root' to start from the top of the library _(default=root; minLen=1; maxLen=512)_
+    - `labels` — DescribeDataSourceSharePointLabelsParameters
   - `proxy` — any — Parameters for describing proxy data source (type-specific, implementation varies)
   - `files` — any — Parameters for describing file-based data source (type-specific, implementation varies)
 
@@ -1526,6 +1661,20 @@ You can use this endpoint to retrieve the search history statistics.
     - `limits` — DescribeDataSourceWebsiteLimits **(required)**
       - `maxSelectedPages` — number **(required)** — Maximum number of pages that may be selected for indexing
       - `maxDiscoveredPages` — number **(required)** — Maximum number of pages the discovery step returns
+  - `sharepoint` — DescribeDataSourceSharePointResult
+    - `sessionId` — string — Nango session ID for the SharePoint integration, used to run the OAuth connection in the browser
+    - `sites` — array — Sites matching the requested search
+      - _array of_ `DescribeDataSourceSharePointSiteResult`
+        - _(nesting depth limit — see `DescribeDataSourceSharePointSiteResult` in the Schemas appendix)_
+    - `drives` — array — Document libraries of the requested site
+      - _array of_ `DescribeDataSourceSharePointDriveResult`
+        - _(nesting depth limit — see `DescribeDataSourceSharePointDriveResult` in the Schemas appendix)_
+    - `folders` — array — Folders under the requested parent folder
+      - _array of_ `DescribeDataSourceSharePointFolderResult`
+        - _(nesting depth limit — see `DescribeDataSourceSharePointFolderResult` in the Schemas appendix)_
+    - `labels` — array — Sensitivity labels of the connected tenant, sublabels included
+      - _array of_ `DescribeDataSourceSharePointLabelResult`
+        - _(nesting depth limit — see `DescribeDataSourceSharePointLabelResult` in the Schemas appendix)_
   - `proxy` — any — Result of describing proxy data source (type-specific results)
   - `files` — any — Result of describing file-based data source (type-specific results)
 
@@ -1564,8 +1713,118 @@ You can use this endpoint to retrieve the search history statistics.
   - `limits` — DescribeDataSourceWebsiteLimits **(required)**
     - `maxSelectedPages` — number **(required)** — Maximum number of pages that may be selected for indexing
     - `maxDiscoveredPages` — number **(required)** — Maximum number of pages the discovery step returns
+- `sharepoint` — DescribeDataSourceSharePointResult
+  - `sessionId` — string — Nango session ID for the SharePoint integration, used to run the OAuth connection in the browser
+  - `sites` — array — Sites matching the requested search
+    - _array of_ `DescribeDataSourceSharePointSiteResult`
+      - `id` — string **(required)** — Microsoft Graph ID of the site
+      - `name` — string **(required)** — Display name of the site
+      - `webUrl` — string — URL of the site
+  - `drives` — array — Document libraries of the requested site
+    - _array of_ `DescribeDataSourceSharePointDriveResult`
+      - `id` — string **(required)** — Microsoft Graph ID of the document library (drive)
+      - `siteId` — string **(required)** — Microsoft Graph ID of the site that holds the library
+      - `name` — string **(required)** — Display name of the library
+      - `webUrl` — string — URL of the library
+  - `folders` — array — Folders under the requested parent folder
+    - _array of_ `DescribeDataSourceSharePointFolderResult`
+      - `id` — string **(required)** — Item ID of the folder within its library
+      - `parentId` — string **(required)** — Item ID of the parent folder, or empty for a folder at the top of the library
+      - `name` — string **(required)** — Display name of the folder
+  - `labels` — array — Sensitivity labels of the connected tenant, sublabels included
+    - _array of_ `DescribeDataSourceSharePointLabelResult`
+      - `id` — string **(required)** — Sensitivity label ID (GUID)
+      - `name` — string **(required)** — Display name of the label
+      - `parentId` — string — ID of the parent label, when this label is a sublabel
+      - `description` — string — Description of the label as the tenant defines it
 - `proxy` — any — Result of describing proxy data source (type-specific results)
 - `files` — any — Result of describing file-based data source (type-specific results)
+
+**`DescribeDataSourceSharePointDriveResult`**
+
+- `id` — string **(required)** — Microsoft Graph ID of the document library (drive)
+- `siteId` — string **(required)** — Microsoft Graph ID of the site that holds the library
+- `name` — string **(required)** — Display name of the library
+- `webUrl` — string — URL of the library
+
+**`DescribeDataSourceSharePointDrivesParameters`**
+
+- `siteId` — string **(required)** — Microsoft Graph ID of the site whose document libraries are listed _(minLen=1; maxLen=512)_
+
+**`DescribeDataSourceSharePointFolderResult`**
+
+- `id` — string **(required)** — Item ID of the folder within its library
+- `parentId` — string **(required)** — Item ID of the parent folder, or empty for a folder at the top of the library
+- `name` — string **(required)** — Display name of the folder
+
+**`DescribeDataSourceSharePointFoldersParameters`**
+
+- `driveId` — string **(required)** — Microsoft Graph ID of the document library (drive) to list folders from _(minLen=1; maxLen=512)_
+- `parentId` — string **(required)** — Parent folder item ID to list folders from. Use 'root' to start from the top of the library _(default=root; minLen=1; maxLen=512)_
+
+**`DescribeDataSourceSharePointLabelResult`**
+
+- `id` — string **(required)** — Sensitivity label ID (GUID)
+- `name` — string **(required)** — Display name of the label
+- `parentId` — string — ID of the parent label, when this label is a sublabel
+- `description` — string — Description of the label as the tenant defines it
+
+**`DescribeDataSourceSharePointLabelsParameters`**
+
+- DescribeDataSourceSharePointLabelsParameters
+
+**`DescribeDataSourceSharePointParameters`**
+
+- `session` — DescribeDataSourceSharePointSessionParameters
+  - `userId` — string **(required)** — User ID for the Nango connect session. Defaults to 'admin' for admin user context _(default=admin)_
+- `sites` — DescribeDataSourceSharePointSitesParameters
+  - `search` — string — Text to search site names for. If omitted, the sites the connected account can access are listed _(minLen=1; maxLen=200)_
+- `drives` — DescribeDataSourceSharePointDrivesParameters
+  - `siteId` — string **(required)** — Microsoft Graph ID of the site whose document libraries are listed _(minLen=1; maxLen=512)_
+- `folders` — DescribeDataSourceSharePointFoldersParameters
+  - `driveId` — string **(required)** — Microsoft Graph ID of the document library (drive) to list folders from _(minLen=1; maxLen=512)_
+  - `parentId` — string **(required)** — Parent folder item ID to list folders from. Use 'root' to start from the top of the library _(default=root; minLen=1; maxLen=512)_
+- `labels` — DescribeDataSourceSharePointLabelsParameters
+
+**`DescribeDataSourceSharePointResult`**
+
+- `sessionId` — string — Nango session ID for the SharePoint integration, used to run the OAuth connection in the browser
+- `sites` — array — Sites matching the requested search
+  - _array of_ `DescribeDataSourceSharePointSiteResult`
+    - `id` — string **(required)** — Microsoft Graph ID of the site
+    - `name` — string **(required)** — Display name of the site
+    - `webUrl` — string — URL of the site
+- `drives` — array — Document libraries of the requested site
+  - _array of_ `DescribeDataSourceSharePointDriveResult`
+    - `id` — string **(required)** — Microsoft Graph ID of the document library (drive)
+    - `siteId` — string **(required)** — Microsoft Graph ID of the site that holds the library
+    - `name` — string **(required)** — Display name of the library
+    - `webUrl` — string — URL of the library
+- `folders` — array — Folders under the requested parent folder
+  - _array of_ `DescribeDataSourceSharePointFolderResult`
+    - `id` — string **(required)** — Item ID of the folder within its library
+    - `parentId` — string **(required)** — Item ID of the parent folder, or empty for a folder at the top of the library
+    - `name` — string **(required)** — Display name of the folder
+- `labels` — array — Sensitivity labels of the connected tenant, sublabels included
+  - _array of_ `DescribeDataSourceSharePointLabelResult`
+    - `id` — string **(required)** — Sensitivity label ID (GUID)
+    - `name` — string **(required)** — Display name of the label
+    - `parentId` — string — ID of the parent label, when this label is a sublabel
+    - `description` — string — Description of the label as the tenant defines it
+
+**`DescribeDataSourceSharePointSessionParameters`**
+
+- `userId` — string **(required)** — User ID for the Nango connect session. Defaults to 'admin' for admin user context _(default=admin)_
+
+**`DescribeDataSourceSharePointSiteResult`**
+
+- `id` — string **(required)** — Microsoft Graph ID of the site
+- `name` — string **(required)** — Display name of the site
+- `webUrl` — string — URL of the site
+
+**`DescribeDataSourceSharePointSitesParameters`**
+
+- `search` — string — Text to search site names for. If omitted, the sites the connected account can access are listed _(minLen=1; maxLen=200)_
 
 **`DescribeDataSourceWebsiteDiscoverParameters`**
 
@@ -1666,7 +1925,7 @@ You can use this endpoint to retrieve the search history statistics.
     - `documentTitle` — string **(required)**
     - `documentUrl` — string **(required)**
     - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-    - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
     - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
     - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -1694,7 +1953,7 @@ You can use this endpoint to retrieve the search history statistics.
     - `documentTitle` — string **(required)**
     - `documentUrl` — string **(required)**
     - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-    - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
     - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
     - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -1708,7 +1967,7 @@ You can use this endpoint to retrieve the search history statistics.
 - `dataSource` — DataSourceItem **(required)**
   - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
   - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
   - `config` — union **(required)**
     - _oneOf_ — exactly one of:
       - **`confluence`**
@@ -1720,6 +1979,9 @@ You can use this endpoint to retrieve the search history statistics.
       - **`website`**
         - `website` — WebsiteConfig **(required)**
           - _(nesting depth limit — see `WebsiteConfig` in the Schemas appendix)_
+      - **`sharepoint`**
+        - `sharepoint` — SharePointConfig **(required)**
+          - _(nesting depth limit — see `SharePointConfig` in the Schemas appendix)_
       - **`files`**
         - `files` — any **(required)**
   - `syncSchedule` — object
@@ -1902,7 +2164,7 @@ You can use this endpoint to retrieve the search history statistics.
   - _array of_ `DataSourceItem`
     - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
     - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `config` — union **(required)**
       - _oneOf_ — exactly one of:
         - **`confluence`**
@@ -1910,6 +2172,8 @@ You can use this endpoint to retrieve the search history statistics.
         - **`gdrive`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`website`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`sharepoint`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`files`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
@@ -2125,7 +2389,7 @@ You can use this endpoint to retrieve the search history statistics.
     - `documentTitle` — string **(required)**
     - `documentUrl` — string **(required)**
     - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-    - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
     - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
     - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -2159,7 +2423,7 @@ You can use this endpoint to retrieve the search history statistics.
 - `documentTitle` — string **(required)**
 - `documentUrl` — string **(required)**
 - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-- `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+- `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
 - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
 - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
 - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -2232,7 +2496,7 @@ You can use this endpoint to retrieve the search history statistics.
     - `documentTitle` — string **(required)**
     - `documentUrl` — string **(required)**
     - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-    - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+    - `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
     - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
     - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
     - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -2251,7 +2515,7 @@ You can use this endpoint to retrieve the search history statistics.
 - `documentTitle` — string **(required)**
 - `documentUrl` — string **(required)**
 - `dataSourceId` — string **(required)** — Unique identifier of the data source _(pattern=^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$; minLen=36; maxLen=36)_
-- `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+- `dataSourceType` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
 - `score` — number **(required)** — The total score of the result, calculated from the semantic search score and the full-text search score. _(format=double)_
 - `fullTextScore` — number — The score of the result, calculated from the full-text bm25 search score. _(format=double)_
 - `semanticScore` — number — The score of the result, calculated from the semantic vector search score. _(format=double)_
@@ -2272,6 +2536,38 @@ You can use this endpoint to retrieve the search history statistics.
 **`SearchThresholdValue`**
 
 - string _(enum: `low`, `medium`, `high`)_
+
+**`SharePointConfig`**
+
+- `nangoConnectionId` — string **(required)** — The Nango connection ID for Microsoft SharePoint. This establishes the OAuth connection used to read the selected libraries
+- `drives` — array **(required)** — The document libraries to synchronize. Only these libraries are read: a source never syncs everything the account can access
+  - _array of_ `SharePointDriveConfig`
+    - `siteId` — string **(required)** — Microsoft Graph ID of the SharePoint site that holds the library
+    - `driveId` — string **(required)** — Microsoft Graph ID of the document library (drive)
+    - `folders` — SharePointFoldersConfig **(required)**
+      - `enabled` — array **(required)** — Folder item IDs within the library that should be included in the synchronization, with their subfolders. Use 'root' for the whole library
+        - _array of_ `string`
+      - `disabled` — array **(required)** — Folder item IDs within the library that should be excluded from the synchronization, with their subfolders
+        - _array of_ `string`
+- `excludedSensitivityLabels` — array **(required)** — Sensitivity label IDs (GUIDs) whose files must never be indexed. A file carrying one of these labels, or a sublabel of one, is skipped, and removed at the next sync if it was indexed. A file whose label cannot be read, or that is encrypted, is always skipped
+  - _array of_ `string`
+
+**`SharePointDriveConfig`**
+
+- `siteId` — string **(required)** — Microsoft Graph ID of the SharePoint site that holds the library
+- `driveId` — string **(required)** — Microsoft Graph ID of the document library (drive)
+- `folders` — SharePointFoldersConfig **(required)**
+  - `enabled` — array **(required)** — Folder item IDs within the library that should be included in the synchronization, with their subfolders. Use 'root' for the whole library
+    - _array of_ `string`
+  - `disabled` — array **(required)** — Folder item IDs within the library that should be excluded from the synchronization, with their subfolders
+    - _array of_ `string`
+
+**`SharePointFoldersConfig`**
+
+- `enabled` — array **(required)** — Folder item IDs within the library that should be included in the synchronization, with their subfolders. Use 'root' for the whole library
+  - _array of_ `string`
+- `disabled` — array **(required)** — Folder item IDs within the library that should be excluded from the synchronization, with their subfolders
+  - _array of_ `string`
 
 **`SyncDataSourceMode`**
 
@@ -2309,7 +2605,7 @@ You can use this endpoint to retrieve the search history statistics.
 - `dataSource` — DataSourceItem **(required)**
   - `name` — string **(required)** — Descriptive name for the data source. Used for identification and display in the UI. Examples: 'Product Confluence', 'Customer Service Docs', 'Engineering Wikis'. Length: 2-100 characters _(minLen=2; maxLen=100)_
   - `description` — string — Optional detailed description of the data source content and purpose. Helps users understand what data is included. Examples: 'Contains product documentation and service guides from Confluence', 'Customer service articles synced from Zendesk'. Length: 0-1000 characters _(maxLen=1000)_
-  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`)_
+  - `type` — string **(required)** _(enum: `files`, `confluence`, `gdrive`, `website`, `sharepoint`)_
   - `config` — union **(required)**
     - _oneOf_ — exactly one of:
       - **`confluence`**
@@ -2321,6 +2617,9 @@ You can use this endpoint to retrieve the search history statistics.
       - **`website`**
         - `website` — WebsiteConfig **(required)**
           - _(nesting depth limit — see `WebsiteConfig` in the Schemas appendix)_
+      - **`sharepoint`**
+        - `sharepoint` — SharePointConfig **(required)**
+          - _(nesting depth limit — see `SharePointConfig` in the Schemas appendix)_
       - **`files`**
         - `files` — any **(required)**
   - `syncSchedule` — object

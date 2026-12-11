@@ -53,7 +53,7 @@ _OpenAPI: WIM calendar service — version —_
       - `visibility` — string **(required)** _(enum: `public`, `private`, `confidential`)_
 - Errors: `400`
 
-#### `GET` `/calendar/event` 🆕
+#### `GET` `/calendar/event`
 
 Get one event of the owner with the context it was booked with (resource and extra data). Returns 404 (BadRequestNotFoundError) when the event does not exist, was cancelled, or belongs to another company; these cases are indistinguishable.
 

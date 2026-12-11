@@ -697,8 +697,8 @@ _Visual emphasis of the asset card._
 
 **`ChatAnalyticsLiveTranscriptionEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — object **(required)**
@@ -878,7 +878,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceParticipant`**
 
@@ -894,7 +894,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `pbxExtension` — string
 - `pbxGroupId` — string
 - `xbsId` — string
-- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceParticipantRole`**
 
@@ -1491,8 +1491,8 @@ _Original WDA live transcription event for the assisted conversation surface._
         - `location` — string — The location specifies a geographic point using latitude and longitude coordinates. Example 'lat=29.3008&lon=1.7002'
   - **`chat`**
     - `chat` — ChatAnalyticsLiveTranscriptionEvent **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
@@ -1562,7 +1562,7 @@ _Original WDA live transcription event for the assisted conversation surface._
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`CopilotTranscriptionEvent`**
 
@@ -1591,8 +1591,8 @@ _A live transcription segment from the assisted conversation. Carries the origin
           - _(nesting depth limit — see `CallParticipant` in the Schemas appendix)_
     - **`chat`**
       - `chat` — ChatAnalyticsLiveTranscriptionEvent **(required)**
-        - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+        - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
         - `time` — number **(required)**
         - `company` — string **(required)** _(minLen=3; maxLen=30)_
         - `event` — object **(required)**
@@ -2211,7 +2211,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 
 **`PbxLicenseType`**
 
-- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`PlaybookClientAction`**
 

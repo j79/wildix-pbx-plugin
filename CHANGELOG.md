@@ -7,6 +7,50 @@ Toutes les évolutions notables du plugin sont consignées ici, la plus récente
 - Les révisions sans route ajoutée sont notées dans la section « Révisions sans publication », sans changement de version ; leurs écarts sont intégrés à la version suivante.
 - Le détail complet de chaque révision figure dans le rapport des écarts du dossier [`reports/`](reports/).
 
+## [0.3.4] — 2026-12-11
+
+Révision de la référence API du 2026-12-11, comparée à celle du 2026-12-02. Rapport : [`reports/rapport-ecarts-20261211.md`](reports/rapport-ecarts-20261211.md).
+
+Cette version intègre les écarts de la révision sans publication du 2026-12-04 (WDA History, WDA Insights, WDA Stream, x-bees Conversations).
+
+### Synthèse
+
+- 955 routes publiées dans 49 services.
+- 28 routes nouvelles, 44 routes modifiées, aucune route retirée.
+- 22 routes publiées mais marquées `deprecated` par Wildix ; 8 routes retirées conservées au total.
+- La spécification de l'**x-caracal API** demeure introuvable sur docs.wildix.com (erreur 404) : sa section est conservée telle quelle.
+
+### Ajouté
+
+- **Cloud PBX Server API** (16 routes) : messagerie vocale (`GET`, `PUT`, `DELETE` sur `/api/v1/VoiceMail/` et `/api/v1/user/{extension}/voicemail/`), présence (`PUT /api/v1/Personal/Presence/`, `PUT /api/v1/user/{extension}/presence/`), réglages (`GET /api/v1/pbx/settings`, `GET`/`PUT /api/v1/personal/settings`), fonctions personnelles (`GET`/`POST /api/v2/personal/features`), ainsi que `GET /api/v1/Colleagues/`, `GET /api/v1/PBX/candidates` et `GET /api/v1/PBX/ping`.
+- **History API** (5 routes) : statistiques par agent sous `POST /v2/history/services/users/…` (`aggregations`, `events`, `pauses`, `rings`, `sessions`).
+- **Insights API** (3 routes) : objectifs de service — `GET /v2/insights/service-targets`, `PUT …/service-targets/defaults` et `PUT …/service-targets/queues/{serviceId}`.
+- **Classound API** : `GET /v1/a2s/whatsapp/numbers` et `GET /v1/s2s/whatsapp/senders`.
+- **Wilma Tools API** : migration des outils hérités, `POST /v2/tools/legacy-migrations/preview` et `…/apply`.
+
+### Modifié
+
+- **History API** (7 routes) : champ `consultationOf` sur les flux d'appel et les conversations ; agrégations de files d'attente refondues (taux de réponse et d'abandon, médianes et 90ᵉ centiles d'attente, etc. ; `rates`, `held` et `abandonedOnHold` retirés) ; codes `422` et `503` sur les routes `/v2/history/services/conversations*`.
+- **Stream API** (7 routes) : champ `consultationOf` ; sur les événements, sonneries d'agents (`agentRings`, `ringStartTime`, `ringEndTime`, `ringEndCause`, `refused`) et champs `campaignId`, `clientMessageId`, `supplierCode`.
+- **Wilma Agents API** (7 routes) : champ `greetingInstructions`.
+- **Knowledge Base API** (6 routes) : sources de données SharePoint (`sharepoint`, `drives`, `siteId`, `driveId`) et `excludedSensitivityLabels`.
+- **Classound API** (4 routes) : modèles WhatsApp enrichis (`body`, `header`, `parameters`, `statusReason`) ; `POST /v1/s2s/whatsapp/templates` accepte `campaignId`, `clientMessageId`, `duplicate` et renvoie aussi `409` et `429` ; adresse et client final sur `POST /v1/numbers/ordering/order`.
+- **Wilma Secrets API (Credential Broker)** (4 routes) : code `503` sur la confirmation et l'obtention de jetons.
+- **Wilma Skills API** (4 routes) : champ `startInstructions`.
+- **Insights API** (2 routes) : champ `consultationOf`.
+- **Wilma Tools API** (2 routes) : code `503` sur l'exécution d'outils et de connecteurs.
+- **Kite API** : `GET /v2/kite/whatsapp/templates/{serviceNumber}`, champs `body`, `header`, `parameters` et `statusReason`.
+
+### Marqué `deprecated` par Wildix
+
+- Inchangé depuis la version 0.3.2 : 22 routes (Wilma Assistant, Integrations, Insights, Conversations, Users & ChatBots, WNS Email).
+
+### Conservé
+
+- 8 routes retirées lors de révisions antérieures, toujours conservées : WMP Info API (3), STT Service (2), TTS Service (2), URL-Preview Service (1).
+- Section **x-caracal API** reprise de la version précédente, faute de spécification disponible.
+- Section **Webhooks** reprise sans modification.
+
 ## [0.3.3] — 2026-12-02
 
 Révision de la référence API du 2026-12-02, comparée à celle du 2026-11-20. Rapport : [`reports/rapport-ecarts-20261202.md`](reports/rapport-ecarts-20261202.md).

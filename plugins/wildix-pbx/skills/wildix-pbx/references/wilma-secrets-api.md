@@ -341,7 +341,7 @@ is what makes this consent rather than a claim.
       - `extension` — string — PBX extension of the owning user.
     - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
     - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
-- Errors: `400`, `404`, `409`
+- Errors: `400`, `404`, `409`, `503`
 
 #### `POST` `/v2/secrets/connections/{connectionId}/sessions`
 
@@ -379,7 +379,7 @@ For a USER connection, use GetUserConnectionToken.
     - `expiresAt` — string — Absolute expiry; callers must not cache past this instant.
   - `connectionConfig` — ConnectionConfig — Provider parameters the authorization flow itself needs, e.g. `{"hostname": "eu.app.clio.com"}`. A provider may template its OAuth endpoints on these — Clio's authorization and token URLs are both `https://${connectionConfig.hostname}/…` — so for those providers a connection simply cannot be authorized without one. Which fields a provider declares, and their allowed values, are published on the connector definition as `authorization.connectionConfiguration`. Configuration, never credentials. The keys a provider's broker reserves for swapping the OAuth application itself are refused rather than forwarded.
     - _map of_ `string`
-- Errors: `400`, `404`, `409`
+- Errors: `400`, `404`, `409`, `503`
 
 #### `POST` `/v2/secrets/connections/{connectionId}/verify`
 
@@ -619,7 +619,7 @@ connection, and marks the USER connection ACTIVE.
       - `extension` — string — PBX extension of the owning user.
     - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
     - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
-- Errors: `400`, `404`, `409`
+- Errors: `400`, `404`, `409`, `503`
 
 #### `POST` `/v2/secrets/user-connections/{provider}/sessions`
 
@@ -662,11 +662,11 @@ audited. Fails with ConflictException when the user has not connected the provid
     - `expiresAt` — string — Absolute expiry; callers must not cache past this instant.
   - `connectionConfig` — ConnectionConfig — Provider parameters the authorization flow itself needs, e.g. `{"hostname": "eu.app.clio.com"}`. A provider may template its OAuth endpoints on these — Clio's authorization and token URLs are both `https://${connectionConfig.hostname}/…` — so for those providers a connection simply cannot be authorized without one. Which fields a provider declares, and their allowed values, are published on the connector definition as `authorization.connectionConfiguration`. Configuration, never credentials. The keys a provider's broker reserves for swapping the OAuth application itself are refused rather than forwarded.
     - _map of_ `string`
-- Errors: `400`, `404`, `409`
+- Errors: `400`, `404`, `409`, `503`
 
 ### Schemas appendix — Wilma Secrets API (Credential Broker)
 
-<details><summary>45 component schemas</summary>
+<details><summary>46 component schemas</summary>
 
 **`Actor`**
 
@@ -1169,6 +1169,12 @@ _Non-secret companion fields, returned on management responses (the sensitive ha
 _Lifecycle state of a secret._
 
 - string _(enum: `pending`, `active`)_
+
+**`ServiceUnavailableExceptionResponseContent`**
+
+_The service is temporarily unable to handle the request; retry later._
+
+- `message` — string **(required)**
 
 **`UpdateConnectionRequestContent`**
 
