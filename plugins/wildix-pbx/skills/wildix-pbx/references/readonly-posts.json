@@ -256,6 +256,31 @@
  },
  {
   "ref": "history-api",
+  "path": "/v2/history/services/users/aggregations",
+  "op": "ListServiceUsersAggregations"
+ },
+ {
+  "ref": "history-api",
+  "path": "/v2/history/services/users/events",
+  "op": "ListServiceUsersEvents"
+ },
+ {
+  "ref": "history-api",
+  "path": "/v2/history/services/users/pauses",
+  "op": "ListServiceUsersPauses"
+ },
+ {
+  "ref": "history-api",
+  "path": "/v2/history/services/users/rings",
+  "op": "ListServiceUsersRings"
+ },
+ {
+  "ref": "history-api",
+  "path": "/v2/history/services/users/sessions",
+  "op": "ListServiceUsersSessions"
+ },
+ {
+  "ref": "history-api",
   "path": "/v2/history/user/calls",
   "op": "QueryUserCalls"
  },
@@ -413,6 +438,11 @@
   "ref": "wilma-tools-api",
   "path": "/v2/tools/describe",
   "op": "DescribeTools"
+ },
+ {
+  "ref": "wilma-tools-api",
+  "path": "/v2/tools/legacy-migrations/preview",
+  "op": "PreviewLegacyMigration"
  },
  {
   "ref": "wilma-voice-api",

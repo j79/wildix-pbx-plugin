@@ -101,6 +101,7 @@ Retrieves information for ongoing call.
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -263,6 +264,7 @@ Retrieves information and annotations for ongoing call.
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -460,6 +462,7 @@ Retrieves information and transcription for ongoing call.
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -584,8 +587,8 @@ Retrieves information and annotations for ongoing chat.
   - `company` (query) — string _(minLen=3; maxLen=30)_
 - **Response 200** (`GetOngoingChatAnnotationsResponseContent`)
   - `chat` — ChatAnalyticsLiveProgressEvent **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -688,8 +691,8 @@ Retrieves information and annotations for ongoing chat.
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
   - `annotations` — array
     - _array of_ `ChatAnalyticsLiveAnnotationEvent`
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
@@ -763,7 +766,7 @@ Retrieves information for ongoing conference.
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
     - `transcriptionLanguage` — string
     - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -827,7 +830,7 @@ Retrieves information and annotations for ongoing conference.
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
     - `transcriptionLanguage` — string
     - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -920,7 +923,7 @@ Retrieves information and transcription for ongoing conference.
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
     - `transcriptionLanguage` — string
     - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -981,7 +984,7 @@ Retrieves information and transcription for ongoing conference.
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - Errors: `400`, `404`
 
 #### `POST` `/v2/stream/conversations`
@@ -1083,6 +1086,7 @@ Retrieves ongoing conversations. Once the conversation ends the item would be di
           - `mergeWith` — string
           - `splitReason` — string
           - `splitTransferType` — string
+          - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
           - `remotePhone` — string
           - `remotePhoneCountryCode` — number
           - `remotePhoneCountryCodeStr` — string
@@ -1135,7 +1139,7 @@ Retrieves ongoing conversations. Once the conversation ends the item would be di
           - `pbxExtension` — string
           - `pbxGroupId` — string
           - `xbsId` — string
-          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
       - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
       - `transcriptionLanguage` — string
       - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -1164,8 +1168,8 @@ Retrieves ongoing conversations. Once the conversation ends the item would be di
         - _array of_ `string`
   - `chats` — array **(required)**
     - _array of_ `ChatAnalyticsLiveProgressEvent`
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
@@ -1330,6 +1334,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `flags` — array
               - _array of_ `string`
             - `sipCallId` — string
+            - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
             - `licenses` — array
               - _array of_ `License`
       - **`callUpdate`**
@@ -1388,6 +1393,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `flags` — array
               - _array of_ `string`
             - `sipCallId` — string
+            - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
             - `mos` — CallMosData
               - `caller` — string
               - `callee` — string
@@ -1447,6 +1453,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `flags` — array
               - _array of_ `string`
             - `sipCallId` — string
+            - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
             - `mos` — CallMosData
               - `caller` — string
               - `callee` — string
@@ -1654,7 +1661,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `pbxSerial` — string
             - `pbxExtension` — string
             - `pbxGroupId` — string
-            - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+            - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
             - `xbsId` — string
       - **`conferenceAnnotate`**
         - `conferenceAnnotate` — ConferenceAnnotateConsumeEvent **(required)**
@@ -1947,6 +1954,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `media` — array
               - _array of_ `string`
             - `quoteMessageId` — string
+            - `campaignId` — string — The campaignId of a campaign send.
+            - `clientMessageId` — string — The clientMessageId of a campaign send.
       - **`whatsappStatus`**
         - `whatsappStatus` — WhatsAppStatusConsumeEvent **(required)**
           - `pbx` — string **(required)**
@@ -1957,11 +1966,14 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `from` — string **(required)** _(minLen=3)_
             - `to` — string **(required)** _(minLen=3)_
             - `id` — string **(required)**
-            - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+            - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
             - `reason` — string **(required)**
             - `channel` — string _(default=whatsapp)_
             - `parts` — number
             - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+            - `campaignId` — string — The campaignId of a campaign send.
+            - `clientMessageId` — string — The clientMessageId of a campaign send.
+            - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
       - **`messengerInbound`**
         - `messengerInbound` — MessengerInboundConsumeEvent **(required)** — An inbound Facebook Messenger message, put on the stream by classound
           - `pbx` — string **(required)**
@@ -2124,6 +2136,9 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
             - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
               - _array of_ `string`
+            - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+              - _array of_ `ServiceCallAgentRing`
+                - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
             - `callId` — string **(required)** — Identifier of the call this record describes.
             - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
             - `startTime` — number
@@ -2134,6 +2149,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
               - _array of_ `ServiceCallAgentData`
                 - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+            - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+            - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
             - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
             - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
             - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -2151,6 +2168,9 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
             - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
               - _array of_ `string`
+            - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+              - _array of_ `ServiceCallAgentRing`
+                - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
             - `callId` — string **(required)** — Identifier of the call this record describes.
             - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
             - `startTime` — number
@@ -2161,6 +2181,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
               - _array of_ `ServiceCallAgentData`
                 - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+            - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+            - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
             - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
             - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
             - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -2178,6 +2200,9 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
             - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
               - _array of_ `string`
+            - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+              - _array of_ `ServiceCallAgentRing`
+                - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
             - `callId` — string **(required)** — Identifier of the call this record describes.
             - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
             - `startTime` — number
@@ -2188,6 +2213,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
               - _array of_ `ServiceCallAgentData`
                 - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+            - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+            - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
             - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
             - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
             - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -2317,6 +2344,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `media` — array
         - _array of_ `string`
       - `quoteMessageId` — string
+      - `campaignId` — string — The campaignId of a campaign send.
+      - `clientMessageId` — string — The clientMessageId of a campaign send.
   - `WhatsAppStatusEvent` — WhatsAppStatusEvent
     - `pbx` — string **(required)**
     - `company` — string **(required)**
@@ -2326,11 +2355,14 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `from` — string **(required)** _(minLen=3)_
       - `to` — string **(required)** _(minLen=3)_
       - `id` — string **(required)**
-      - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+      - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
       - `reason` — string **(required)**
       - `channel` — string _(default=whatsapp)_
       - `parts` — number
       - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+      - `campaignId` — string — The campaignId of a campaign send.
+      - `clientMessageId` — string — The clientMessageId of a campaign send.
+      - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
   - `MessengerInboundEvent` — MessengerInboundEvent
     - `pbx` — string **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
@@ -2415,8 +2447,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `buckets` — boolean — Services topic only. Set to true to also get stats.buckets (the stats window as a time series, for trend charts) in the subscribe snapshot and in every service_stats_update. Implies stats. Defaults to false: the series is the largest part of the stats, so it is sent only to the subscriptions that ask for it.
     - `periodMinutes` — number — Services topic only. Rolling lookback window in minutes: omit or 15 for the current 15-minute UTC bucket; 30, 45 or 60 for the last 30, 45 or 60 minutes, read from 15-minute UTC buckets (kept for the last hour only), so the oldest bucket is counted whole and the covered span reported in periodSeconds is up to 15 minutes more. For longer windows use periodStartAt or periodStart. Cannot be combined with periodStartAt or periodStart. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
     - `periodStartAt` — number — Services topic only. Start of the stats window in epoch milliseconds, instead of periodMinutes: stats cover everything from this time up to now, for example the start of a shift. It must be on an hour boundary in UTC (stats are kept in hourly UTC buckets, so a start that is not a full UTC hour, such as 08:30, is rejected) and not in the future, otherwise a validation error is returned. The window is exact: windowStartedAt equals this value and periodSeconds is the time since it. It does not slide: the covered span grows until you ask again with a new start. Stats are kept for 24 hours, so a start older than that is clamped to the oldest hour kept (see windowStartedAt for what you got). Cannot be combined with periodMinutes or periodStart. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-    - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets; use utcOffsetMinutes to say where the day starts (UTC when omitted). The window start moves to the new day by itself at midnight, so the subscription never needs renewing. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-    - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for 0 (UTC day).
+    - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets. The day is the one of each service's PBX, in the time zone the PBX reports (the UTC day while the PBX has reported none); a PBX in a part-hour zone starts its day at the previous whole hour. The window start moves to the new day by itself at the PBX's midnight, so the subscription never needs renewing. The day's offset is taken from the PBX's zone when subscribing: a daylight saving switch, or a PBX that changes its zone, is counted after the next subscribe (API Gateway closes a connection within 2 hours, and the client subscribes again). utcOffsetMinutes overrides it. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
+    - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for the day of each service's PBX (see periodStart), which is what a client normally wants. This shape is deprecated: Omit it: periodStart "today" counts the day of each service's PBX. _(deprecated)_
     - `serviceLevelSeconds` — number — Services topic only. Service-level target in seconds for answeredWithinSl on the subscribe snapshot and later service_stats_update events. Omit for 20; otherwise one of 5, 10, 15, 20, 25, 30. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
   - `WebsocketUnsubscribeAction` — WebsocketUnsubscribeAction
     - `action` — object **(required)**
@@ -2513,6 +2545,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `mergeWith` — string
         - `splitReason` — string
         - `splitTransferType` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `remotePhone` — string
         - `remotePhoneCountryCode` — number
         - `remotePhoneCountryCodeStr` — string
@@ -2743,6 +2776,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `mergeWith` — string
         - `splitReason` — string
         - `splitTransferType` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `remotePhone` — string
         - `remotePhoneCountryCode` — number
         - `remotePhoneCountryCodeStr` — string
@@ -2887,20 +2921,20 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `flowIndex` — number **(required)**
     - `cost` — number **(required)** _(format=double)_
   - `ChatAnalyticsLiveCompleteEvent` — ChatAnalyticsLiveCompleteEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
   - `ChatAnalyticsLiveInterruptedEvent` — ChatAnalyticsLiveInterruptedEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
   - `ChatAnalyticsLiveAnnotationEvent` — ChatAnalyticsLiveAnnotationEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -2930,8 +2964,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
         - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
   - `ChatAnalyticsLiveProgressEvent` — ChatAnalyticsLiveProgressEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -3033,8 +3067,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
   - `ChatAnalyticsLiveTranscriptionEvent` — ChatAnalyticsLiveTranscriptionEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -3219,14 +3253,16 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `createdAt` — string **(required)**
       - `updatedAt` — string
   - `ChatAnalyticsManagerMissedEvent` — ChatAnalyticsManagerMissedEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — string **(required)** _(default=chat_manager_missed)_
+    - `channelId` — string — The x-bees Stream channel identifier of the missed chat. May be absent for events from older producers. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+    - `channelType` — string _(enum: `direct`, `group`)_
   - `ChatAnalyticsRecordEvent` — ChatAnalyticsRecordEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `pbx` — string
@@ -3360,8 +3396,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
     - `type` — string **(required)** _(default=chat)_
   - `ChatAnalyticsAnnotationsRecordEvent` — ChatAnalyticsAnnotationsRecordEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
@@ -3390,8 +3426,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
     - `type` — object **(required)**
   - `ChatAnalyticsTranscriptionRecordEvent` — ChatAnalyticsTranscriptionRecordEvent
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `transcription` — ChatTranscription **(required)**
@@ -3499,7 +3535,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
     - `transcriptionLanguage` — string
     - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -3601,7 +3637,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `ConferenceAnalyticsLiveJoinEvent` — ConferenceAnalyticsLiveJoinEvent
     - `id` — string **(required)**
     - `time` — number **(required)**
@@ -3620,7 +3656,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `ConferenceAnalyticsLiveLeaveEvent` — ConferenceAnalyticsLiveLeaveEvent
     - `id` — string **(required)**
     - `time` — number **(required)**
@@ -3639,7 +3675,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `ConferenceAnalyticsRecordEvent` — ConferenceAnalyticsRecordEvent
     - `id` — string **(required)**
     - `time` — number **(required)**
@@ -3669,7 +3705,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `pbxExtension` — string
           - `pbxGroupId` — string
           - `xbsId` — string
-          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
         - `totalDuration` — number **(required)**
         - `totalSpeakDuration` — number **(required)**
         - `joinTime` — number **(required)**
@@ -3772,7 +3808,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `PresenceAnalyticsStatusEvent` — PresenceAnalyticsStatusEvent
     - `id` — string
     - `ext` — string
@@ -3813,7 +3849,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `PresenceAnalyticsTelephonyEvent` — PresenceAnalyticsTelephonyEvent
     - `id` — string
     - `ext` — string
@@ -3909,8 +3945,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `buckets` — boolean — Services topic only. Set to true to also get stats.buckets (the stats window as a time series, for trend charts) in the subscribe snapshot and in every service_stats_update. Implies stats. Defaults to false: the series is the largest part of the stats, so it is sent only to the subscriptions that ask for it.
       - `periodMinutes` — number — Services topic only. Rolling lookback window in minutes: omit or 15 for the current 15-minute UTC bucket; 30, 45 or 60 for the last 30, 45 or 60 minutes, read from 15-minute UTC buckets (kept for the last hour only), so the oldest bucket is counted whole and the covered span reported in periodSeconds is up to 15 minutes more. For longer windows use periodStartAt or periodStart. Cannot be combined with periodStartAt or periodStart. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
       - `periodStartAt` — number — Services topic only. Start of the stats window in epoch milliseconds, instead of periodMinutes: stats cover everything from this time up to now, for example the start of a shift. It must be on an hour boundary in UTC (stats are kept in hourly UTC buckets, so a start that is not a full UTC hour, such as 08:30, is rejected) and not in the future, otherwise a validation error is returned. The window is exact: windowStartedAt equals this value and periodSeconds is the time since it. It does not slide: the covered span grows until you ask again with a new start. Stats are kept for 24 hours, so a start older than that is clamped to the oldest hour kept (see windowStartedAt for what you got). Cannot be combined with periodMinutes or periodStart. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-      - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets; use utcOffsetMinutes to say where the day starts (UTC when omitted). The window start moves to the new day by itself at midnight, so the subscription never needs renewing. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-      - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for 0 (UTC day).
+      - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets. The day is the one of each service's PBX, in the time zone the PBX reports (the UTC day while the PBX has reported none); a PBX in a part-hour zone starts its day at the previous whole hour. The window start moves to the new day by itself at the PBX's midnight, so the subscription never needs renewing. The day's offset is taken from the PBX's zone when subscribing: a daylight saving switch, or a PBX that changes its zone, is counted after the next subscribe (API Gateway closes a connection within 2 hours, and the client subscribes again). utcOffsetMinutes overrides it. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
+      - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for the day of each service's PBX (see periodStart), which is what a client normally wants. This shape is deprecated: Omit it: periodStart "today" counts the day of each service's PBX. _(deprecated)_
       - `serviceLevelSeconds` — number — Services topic only. Service-level target in seconds for answeredWithinSl on the subscribe snapshot and later service_stats_update events. Omit for 20; otherwise one of 5, 10, 15, 20, 25, 30. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
   - `WebsocketUnsubscribeBadRequestException` — WebsocketUnsubscribeBadRequestException
     - `event` — string
@@ -3977,7 +4013,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `WebhookCallLiveProgressEvent` — WebhookCallLiveProgressEvent
     - `id` — string **(required)**
     - `pbx` — string
@@ -4068,6 +4104,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mergeWith` — string
           - `splitReason` — string
           - `splitTransferType` — string
+          - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
           - `remotePhone` — string
           - `remotePhoneCountryCode` — number
           - `remotePhoneCountryCodeStr` — string
@@ -4308,6 +4345,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mergeWith` — string
           - `splitReason` — string
           - `splitTransferType` — string
+          - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
           - `remotePhone` — string
           - `remotePhoneCountryCode` — number
           - `remotePhoneCountryCodeStr` — string
@@ -4427,6 +4465,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mergeWith` — string
           - `splitReason` — string
           - `splitTransferType` — string
+          - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
           - `remotePhone` — string
           - `remotePhoneCountryCode` — number
           - `remotePhoneCountryCodeStr` — string
@@ -4546,6 +4585,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mergeWith` — string
           - `splitReason` — string
           - `splitTransferType` — string
+          - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
           - `remotePhone` — string
           - `remotePhoneCountryCode` — number
           - `remotePhoneCountryCodeStr` — string
@@ -4665,6 +4705,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mergeWith` — string
           - `splitReason` — string
           - `splitTransferType` — string
+          - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
           - `remotePhone` — string
           - `remotePhoneCountryCode` — number
           - `remotePhoneCountryCodeStr` — string
@@ -4781,6 +4822,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mergeWith` — string
           - `splitReason` — string
           - `splitTransferType` — string
+          - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
           - `remotePhone` — string
           - `remotePhoneCountryCode` — number
           - `remotePhoneCountryCodeStr` — string
@@ -4902,6 +4944,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `mergeWith` — string
         - `splitReason` — string
         - `splitTransferType` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `remotePhone` — string
         - `remotePhoneCountryCode` — number
         - `remotePhoneCountryCodeStr` — string
@@ -5047,6 +5090,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `mergeWith` — string
         - `splitReason` — string
         - `splitTransferType` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `remotePhone` — string
         - `remotePhoneCountryCode` — number
         - `remotePhoneCountryCodeStr` — string
@@ -5186,6 +5230,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `mergeWith` — string
         - `splitReason` — string
         - `splitTransferType` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `remotePhone` — string
         - `remotePhoneCountryCode` — number
         - `remotePhoneCountryCodeStr` — string
@@ -5345,6 +5390,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `mergeWith` — string
         - `splitReason` — string
         - `splitTransferType` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `remotePhone` — string
         - `remotePhoneCountryCode` — number
         - `remotePhoneCountryCodeStr` — string
@@ -5493,6 +5539,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `mergeWith` — string
         - `splitReason` — string
         - `splitTransferType` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `remotePhone` — string
         - `remotePhoneCountryCode` — number
         - `remotePhoneCountryCodeStr` — string
@@ -5613,7 +5660,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `pbxExtension` — string
           - `pbxGroupId` — string
           - `xbsId` — string
-          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
       - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
       - `transcriptionLanguage` — string
       - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -5726,7 +5773,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `WebhookConferenceLiveLeaveEvent` — WebhookConferenceLiveLeaveEvent
     - `id` — string **(required)**
     - `pbx` — string
@@ -5752,7 +5799,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `WebhookConferenceLiveTranscriptionEvent` — WebhookConferenceLiveTranscriptionEvent
     - `id` — string **(required)**
     - `pbx` — string
@@ -5790,7 +5837,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `pbxExtension` — string
         - `pbxGroupId` — string
         - `xbsId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `WebhookConferenceCompletedEvent` — WebhookConferenceCompletedEvent
     - `id` — string **(required)**
     - `pbx` — string
@@ -5827,7 +5874,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `pbxExtension` — string
             - `pbxGroupId` — string
             - `xbsId` — string
-            - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+            - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
           - `totalDuration` — number **(required)**
           - `totalSpeakDuration` — number **(required)**
           - `joinTime` — number **(required)**
@@ -6198,6 +6245,12 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
       - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
         - _array of_ `string`
+      - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+        - _array of_ `ServiceCallAgentRing`
+          - `id` — string **(required)** — The agent, as in relatedAgents.
+          - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+          - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+          - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
       - `callId` — string **(required)** — Identifier of the call this record describes.
       - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
       - `startTime` — number
@@ -6251,8 +6304,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `time` — number **(required)**
     - `integrationId` — string **(required)**
     - `data` — ChatAnalyticsLiveProgressEvent **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
@@ -6358,8 +6411,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `time` — number **(required)**
     - `integrationId` — string **(required)**
     - `data` — ChatAnalyticsLiveCompleteEvent **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
@@ -6371,8 +6424,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `time` — number **(required)**
     - `integrationId` — string **(required)**
     - `data` — ChatAnalyticsLiveInterruptedEvent **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
@@ -6384,8 +6437,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `time` — number **(required)**
     - `integrationId` — string **(required)**
     - `data` — ChatAnalyticsLiveAnnotationEvent **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — object **(required)**
@@ -6420,11 +6473,13 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `time` — number **(required)**
     - `integrationId` — string **(required)**
     - `data` — ChatAnalyticsManagerMissedEvent **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `event` — string **(required)** _(default=chat_manager_missed)_
+      - `channelId` — string — The x-bees Stream channel identifier of the missed chat. May be absent for events from older producers. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+      - `channelType` — string _(enum: `direct`, `group`)_
   - `WebhookChatCompletedEvent` — WebhookChatCompletedEvent
     - `id` — string **(required)**
     - `pbx` — string
@@ -6433,8 +6488,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `time` — number **(required)**
     - `integrationId` — string **(required)**
     - `data` — ChatAnalyticsRecordEvent **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `pbx` — string
@@ -6567,8 +6622,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `integrationId` — string **(required)**
     - `data` — WebhookChatAnnotationsCompletedEventData **(required)**
       - `chat` — ChatRecord **(required)**
-        - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+        - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
         - `time` — number **(required)**
         - `company` — string **(required)** _(minLen=3; maxLen=30)_
         - `pbx` — string
@@ -6691,8 +6746,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `integrationId` — string **(required)**
     - `data` — WebhookChatInsightsCompletedEventData **(required)**
       - `chat` — ChatRecord **(required)**
-        - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+        - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
         - `time` — number **(required)**
         - `company` — string **(required)** _(minLen=3; maxLen=30)_
         - `pbx` — string
@@ -6804,8 +6859,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `integrationId` — string **(required)**
     - `data` — WebhookChatSummaryCompletedEventData **(required)**
       - `chat` — ChatRecord **(required)**
-        - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+        - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
         - `time` — number **(required)**
         - `company` — string **(required)** _(minLen=3; maxLen=30)_
         - `pbx` — string
@@ -7116,11 +7171,14 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `from` — string **(required)** _(minLen=3)_
       - `to` — string **(required)** _(minLen=3)_
       - `id` — string **(required)**
-      - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+      - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
       - `reason` — string **(required)**
       - `channel` — string _(default=whatsapp)_
       - `parts` — number
       - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+      - `campaignId` — string — The campaignId of a campaign send.
+      - `clientMessageId` — string — The clientMessageId of a campaign send.
+      - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
   - `WebhookMessengerStatusEvent` — WebhookMessengerStatusEvent — A Facebook Messenger delivery report, delivered to an integration's webhook. The same event the chats queue carries, with the webhook envelope around it: a customer subscribed to delivery reports gets them for SMS, WhatsApp and Messenger alike. Inbound messages have no webhook event on any of the three channels
     - `id` — string **(required)**
     - `pbx` — string
@@ -7181,24 +7239,25 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `calls` — array — List of calls in the service
       - _array of_ `string`
     - `stats` — ServiceStats — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-      - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+      - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
       - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
       - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-      - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+      - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
       - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
       - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
       - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-      - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+      - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+      - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
       - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
       - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
       - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-      - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+      - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
       - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
       - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
       - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
       - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
       - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-      - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+      - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
       - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
       - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
       - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -7242,6 +7301,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `abandoned` — number **(required)**
           - `shortAbandoned` — number **(required)**
           - `transferred` — number **(required)**
+          - `refused` — number — Callers the service refused at the entry, as ServiceStats.refused. Absent from a sender that does not count them apart yet: read it as 0.
           - `answeredWaitSumMs` — number **(required)**
           - `abandonedWaitSumMs` — number **(required)**
           - `unansweredWaitSumMs` — number **(required)**
@@ -7297,18 +7357,19 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `periods` — array **(required)** — Periods changed since the previous snapshot.
       - _array of_ `ServiceStatsPeriodSnapshot`
         - `windowStartedAt` — number **(required)** — Start of the 15-minute UTC period (epoch ms).
-        - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters.
+        - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused).
         - `outbound` — number — Number of outbound queue calls received in the period.
         - `answered` — number — Number of calls answered in the period.
-        - `unanswered` — number — Number of unanswered queue calls in the period.
+        - `unanswered` — number — Number of unanswered queue calls in the period. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
         - `unknown` — number — Number of queue calls that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent).
         - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer), including the short abandons counted in shortAbandoned.
         - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer). A part of abandoned, not in addition to it.
-        - `transferred` — number — Number of answered queue calls that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+        - `transferred` — number — Answered queue calls handed on by a transfer; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+        - `refused` — number — Callers the service refused at the entry: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
         - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls.
         - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls.
         - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned.
-        - `waitCount` — number — Number of queue waits, counted when the call enters the queue.
+        - `waitCount` — number — Number of queue waits, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused).
         - `talkSumMs` — number — Total talk duration in milliseconds of answered calls.
         - `talkCount` — number — Number of answered calls included in talkSumMs.
         - `acwSumMs` — number — Total after-call work time in milliseconds. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
@@ -7342,18 +7403,19 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `hourlyPeriods` — array **(required)** — Hourly periods changed since the previous snapshot, sent at most once per minute. Each is the sum of the 15-minute periods of one UTC hour, and serves lookbacks of 2 hours and longer.
       - _array of_ `ServiceStatsPeriodSnapshot`
         - `windowStartedAt` — number **(required)** — Start of the 15-minute UTC period (epoch ms).
-        - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters.
+        - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused).
         - `outbound` — number — Number of outbound queue calls received in the period.
         - `answered` — number — Number of calls answered in the period.
-        - `unanswered` — number — Number of unanswered queue calls in the period.
+        - `unanswered` — number — Number of unanswered queue calls in the period. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
         - `unknown` — number — Number of queue calls that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent).
         - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer), including the short abandons counted in shortAbandoned.
         - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer). A part of abandoned, not in addition to it.
-        - `transferred` — number — Number of answered queue calls that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+        - `transferred` — number — Answered queue calls handed on by a transfer; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+        - `refused` — number — Callers the service refused at the entry: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
         - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls.
         - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls.
         - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned.
-        - `waitCount` — number — Number of queue waits, counted when the call enters the queue.
+        - `waitCount` — number — Number of queue waits, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused).
         - `talkSumMs` — number — Total talk duration in milliseconds of answered calls.
         - `talkCount` — number — Number of answered calls included in talkSumMs.
         - `acwSumMs` — number — Total after-call work time in milliseconds. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
@@ -7397,24 +7459,25 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `event` — object **(required)**
     - `version` — number **(required)** — Version of the stats snapshot that triggered this event. Grows with every snapshot of a service; a client ignores an event older than the one it already applied.
     - `stats` — ServiceStats **(required)** — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-      - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+      - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
       - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
       - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-      - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+      - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
       - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
       - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
       - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-      - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+      - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+      - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
       - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
       - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
       - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-      - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+      - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
       - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
       - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
       - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
       - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
       - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-      - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+      - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
       - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
       - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
       - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -7458,6 +7521,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `abandoned` — number **(required)**
           - `shortAbandoned` — number **(required)**
           - `transferred` — number **(required)**
+          - `refused` — number — Callers the service refused at the entry, as ServiceStats.refused. Absent from a sender that does not count them apart yet: read it as 0.
           - `answeredWaitSumMs` — number **(required)**
           - `abandonedWaitSumMs` — number **(required)**
           - `unansweredWaitSumMs` — number **(required)**
@@ -7478,6 +7542,12 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
     - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
       - _array of_ `string`
+    - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+      - _array of_ `ServiceCallAgentRing`
+        - `id` — string **(required)** — The agent, as in relatedAgents.
+        - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+        - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+        - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
     - `callId` — string **(required)** — Identifier of the call this record describes.
     - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
     - `startTime` — number
@@ -7558,6 +7628,12 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
         - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
           - _array of_ `string`
+        - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+          - _array of_ `ServiceCallAgentRing`
+            - `id` — string **(required)** — The agent, as in relatedAgents.
+            - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+            - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+            - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
         - `time` — number **(required)** — Time when the action was emitted (epoch ms).
         - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
     - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
@@ -7670,8 +7746,8 @@ Retrieves live snapshot plus statistics for the requested lookback window. Perio
     - _array of_ `string`
   - `periodMinutes` — number — Rolling lookback window in minutes: omit or 15 for the current 15-minute UTC bucket; 30, 45 or 60 for the last 30, 45 or 60 minutes, read from 15-minute UTC buckets (kept for the last hour only), so the oldest bucket is counted whole and the covered span reported in periodSeconds is up to 15 minutes more. For longer windows use periodStartAt or periodStart. Cannot be combined with periodStartAt or periodStart.
   - `periodStartAt` — number — Start of the stats window in epoch milliseconds, instead of periodMinutes: stats cover everything from this time up to now, for example the start of a shift. It must be on an hour boundary in UTC (stats are kept in hourly UTC buckets, so a start that is not a full UTC hour, such as 08:30, is rejected) and not in the future, otherwise a validation error is returned. The window is exact: windowStartedAt equals this value and periodSeconds is the time since it. It does not slide: the covered span grows until you ask again with a new start. Stats are kept for 24 hours, so a start older than that is clamped to the oldest hour kept (see windowStartedAt for what you got). Cannot be combined with periodMinutes or periodStart. With includeAgentStats the number of ids allowed is the same as for a 24-hour lookback.
-  - `periodStart` — string — Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets; use utcOffsetMinutes to say where the day starts (UTC when omitted). It is evaluated when the request is made. Cannot be combined with periodMinutes or periodStartAt. With includeAgentStats the number of ids allowed is the same as for a 24-hour lookback.
-  - `utcOffsetMinutes` — number — With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). Send the offset in effect now, which changes with daylight saving time. Omit for 0 (UTC day).
+  - `periodStart` — string — Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets. The day is the one of each service's PBX, in the time zone the PBX reports (daylight saving time included; the UTC day while the PBX has reported none); a PBX in a part-hour zone starts its day at the previous whole hour. utcOffsetMinutes overrides it. It is evaluated when the request is made. Cannot be combined with periodMinutes or periodStartAt. With includeAgentStats the number of ids allowed is the same as for a 24-hour lookback.
+  - `utcOffsetMinutes` — number — With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). Send the offset in effect now, which changes with daylight saving time. Omit for the day of each service's PBX (see periodStart), which is what a client normally wants. This shape is deprecated: Omit it: periodStart "today" counts the day of each service's PBX. _(deprecated)_
   - `serviceLevelSeconds` — number — Service-level target in seconds for answeredWithinSl. Omit for 20; otherwise one of 5, 10, 15, 20, 25, 30.
   - `includeAgentStats` — boolean — Set to true to also get agentStats (per-agent counters and occupancy). Defaults to false: per-agent data is the largest part of the read, so it is skipped unless asked for. With agentStats, a lookback of a day allows fewer ids per request (see ids).
   - `includeBuckets` — boolean — Set to true to also get stats.buckets, the window as a time series. Defaults to false.
@@ -7680,24 +7756,25 @@ Retrieves live snapshot plus statistics for the requested lookback window. Perio
     - _array of_ `ServiceStatsInfo`
       - `id` — string **(required)** — The unique identifier of the service.
       - `stats` — ServiceStats **(required)** — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-        - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+        - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
         - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
         - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-        - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+        - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
         - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
         - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
         - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-        - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+        - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+        - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
         - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
         - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
         - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-        - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+        - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
         - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
         - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
         - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
         - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
         - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-        - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+        - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
         - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
         - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
         - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -7741,6 +7818,7 @@ Retrieves live snapshot plus statistics for the requested lookback window. Perio
             - `abandoned` — number **(required)**
             - `shortAbandoned` — number **(required)**
             - `transferred` — number **(required)**
+            - `refused` — number — Callers the service refused at the entry, as ServiceStats.refused. Absent from a sender that does not count them apart yet: read it as 0.
             - `answeredWaitSumMs` — number **(required)**
             - `abandonedWaitSumMs` — number **(required)**
             - `unansweredWaitSumMs` — number **(required)**
@@ -7755,7 +7833,7 @@ Retrieves live snapshot plus statistics for the requested lookback window. Perio
 
 ### Schemas appendix — Stream API
 
-<details><summary>438 component schemas</summary>
+<details><summary>439 component schemas</summary>
 
 **`ActionElement`**
 
@@ -8200,6 +8278,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -8310,6 +8389,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `mergeWith` — string
 - `splitReason` — string
 - `splitTransferType` — string
+- `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
 - `remotePhone` — string
 - `remotePhoneCountryCode` — number
 - `remotePhoneCountryCodeStr` — string
@@ -8508,6 +8588,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -8624,6 +8705,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `mergeWith` — string
 - `splitReason` — string
 - `splitTransferType` — string
+- `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
 - `remotePhone` — string
 - `remotePhoneCountryCode` — number
 - `remotePhoneCountryCodeStr` — string
@@ -9260,6 +9342,7 @@ _Payload for completed call transcription event with CDS reference._
 - `mergeWith` — string
 - `splitReason` — string
 - `splitTransferType` — string
+- `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
 - `remotePhone` — string
 - `remotePhoneCountryCode` — number
 - `remotePhoneCountryCodeStr` — string
@@ -9626,6 +9709,7 @@ _RTP statistics grouped by caller and callee legs._
   - `flags` — array
     - _array of_ `string`
   - `sipCallId` — string
+  - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
   - `mos` — CallMosData
     - `caller` — string
     - `callee` — string
@@ -9721,6 +9805,7 @@ _RTP statistics grouped by caller and callee legs._
 - `flags` — array
   - _array of_ `string`
 - `sipCallId` — string
+- `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
 - `mos` — CallMosData
   - `caller` — string
   - `callee` — string
@@ -9846,6 +9931,7 @@ _RTP statistics grouped by caller and callee legs._
   - `flags` — array
     - _array of_ `string`
   - `sipCallId` — string
+  - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
   - `licenses` — array
     - _array of_ `License`
 
@@ -9899,6 +9985,7 @@ _RTP statistics grouped by caller and callee legs._
 - `flags` — array
   - _array of_ `string`
 - `sipCallId` — string
+- `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
 - `licenses` — array
   - _array of_ `License`
 
@@ -10037,6 +10124,7 @@ _RTP statistics grouped by caller and callee legs._
   - `flags` — array
     - _array of_ `string`
   - `sipCallId` — string
+  - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
   - `mos` — CallMosData
     - `caller` — string
     - `callee` — string
@@ -10091,6 +10179,7 @@ _RTP statistics grouped by caller and callee legs._
 - `flags` — array
   - _array of_ `string`
 - `sipCallId` — string
+- `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
 - `mos` — CallMosData
   - `caller` — string
   - `callee` — string
@@ -10240,8 +10329,8 @@ _Set when classound refused a reply because the person's messaging window is clo
 
 **`ChatAnalyticsAnnotationsRecordEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
@@ -10269,8 +10358,8 @@ _Set when classound refused a reply because the person's messaging window is clo
 
 **`ChatAnalyticsLiveAnnotationEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — object **(required)**
@@ -10300,24 +10389,24 @@ _Set when classound refused a reply because the person's messaging window is clo
 
 **`ChatAnalyticsLiveCompleteEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — object **(required)**
 
 **`ChatAnalyticsLiveInterruptedEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — object **(required)**
 
 **`ChatAnalyticsLiveProgressEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — object **(required)**
@@ -10422,8 +10511,8 @@ _Set when classound refused a reply because the person's messaging window is clo
 
 **`ChatAnalyticsLiveTranscriptionEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — object **(required)**
@@ -10568,16 +10657,18 @@ _Set when classound refused a reply because the person's messaging window is clo
 
 **`ChatAnalyticsManagerMissedEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `event` — string **(required)** _(default=chat_manager_missed)_
+- `channelId` — string — The x-bees Stream channel identifier of the missed chat. May be absent for events from older producers. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+- `channelType` — string _(enum: `direct`, `group`)_
 
 **`ChatAnalyticsRecordEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `pbx` — string
@@ -10704,8 +10795,8 @@ _Set when classound refused a reply because the person's messaging window is clo
 
 **`ChatAnalyticsTranscriptionRecordEvent`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `transcription` — ChatTranscription **(required)**
@@ -11485,8 +11576,8 @@ _This shape is deprecated._
 
 **`ChatRecord`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `pbx` — string
@@ -11876,7 +11967,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceAnalyticsLiveLeaveEvent`**
 
@@ -11897,7 +11988,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceAnalyticsLiveProgressEvent`**
 
@@ -11922,7 +12013,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
 - `transcriptionLanguage` — string
 - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -11985,7 +12076,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceAnalyticsRecordEvent`**
 
@@ -12017,7 +12108,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `totalDuration` — number **(required)**
     - `totalSpeakDuration` — number **(required)**
     - `joinTime` — number **(required)**
@@ -12070,7 +12161,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `totalDuration` — number **(required)**
 - `totalSpeakDuration` — number **(required)**
 - `joinTime` — number **(required)**
@@ -12103,7 +12194,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceAnnotateConsumeEvent`**
 
@@ -12199,7 +12290,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `pbxSerial` — string
   - `pbxExtension` — string
   - `pbxGroupId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `xbsId` — string
 
 **`ConferenceJoinConsumeEventData`**
@@ -12212,7 +12303,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `pbxSerial` — string
 - `pbxExtension` — string
 - `pbxGroupId` — string
-- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `xbsId` — string
 
 **`ConferenceKeepAliveConsumeEvent`**
@@ -12249,7 +12340,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `pbxExtension` — string
 - `pbxGroupId` — string
 - `xbsId` — string
-- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceParticipantRole`**
 
@@ -12274,7 +12365,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceRecord`**
 
@@ -12306,7 +12397,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `totalDuration` — number **(required)**
     - `totalSpeakDuration` — number **(required)**
     - `joinTime` — number **(required)**
@@ -12560,6 +12651,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `flags` — array
           - _array of_ `string`
         - `sipCallId` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `licenses` — array
           - _(nesting depth limit — see `License` in the Schemas appendix)_
   - **`callUpdate`**
@@ -12588,6 +12680,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `flags` — array
           - _array of_ `string`
         - `sipCallId` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `mos` — CallMosData
           - _(nesting depth limit — see `CallMosData` in the Schemas appendix)_
   - **`callSplit`**
@@ -12616,6 +12709,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `flags` — array
           - _array of_ `string`
         - `sipCallId` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `mos` — CallMosData
           - _(nesting depth limit — see `CallMosData` in the Schemas appendix)_
         - `rtpStats` — CallRtpStatsData — RTP statistics grouped by caller and callee legs.
@@ -12805,7 +12899,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `pbxSerial` — string
         - `pbxExtension` — string
         - `pbxGroupId` — string
-        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
         - `xbsId` — string
   - **`conferenceAnnotate`**
     - `conferenceAnnotate` — ConferenceAnnotateConsumeEvent **(required)**
@@ -12982,6 +13076,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `media` — array
           - _array of_ `string`
         - `quoteMessageId` — string
+        - `campaignId` — string — The campaignId of a campaign send.
+        - `clientMessageId` — string — The clientMessageId of a campaign send.
   - **`whatsappStatus`**
     - `whatsappStatus` — WhatsAppStatusConsumeEvent **(required)**
       - `pbx` — string **(required)**
@@ -12992,11 +13088,14 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `from` — string **(required)** _(minLen=3)_
         - `to` — string **(required)** _(minLen=3)_
         - `id` — string **(required)**
-        - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+        - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
         - `reason` — string **(required)**
         - `channel` — string _(default=whatsapp)_
         - `parts` — number
         - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+        - `campaignId` — string — The campaignId of a campaign send.
+        - `clientMessageId` — string — The clientMessageId of a campaign send.
+        - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
   - **`messengerInbound`**
     - `messengerInbound` — MessengerInboundConsumeEvent **(required)** — An inbound Facebook Messenger message, put on the stream by classound
       - `pbx` — string **(required)**
@@ -13153,6 +13252,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
         - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
           - _array of_ `string`
+        - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+          - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
         - `callId` — string **(required)** — Identifier of the call this record describes.
         - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
         - `startTime` — number
@@ -13161,6 +13262,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _(nesting depth limit — see `ServiceCustomer` in the Schemas appendix)_
         - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
           - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+        - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+        - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
         - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
         - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
         - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -13178,6 +13281,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
         - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
           - _array of_ `string`
+        - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+          - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
         - `callId` — string **(required)** — Identifier of the call this record describes.
         - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
         - `startTime` — number
@@ -13186,6 +13291,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _(nesting depth limit — see `ServiceCustomer` in the Schemas appendix)_
         - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
           - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+        - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+        - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
         - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
         - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
         - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -13203,6 +13310,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
         - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
           - _array of_ `string`
+        - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+          - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
         - `callId` — string **(required)** — Identifier of the call this record describes.
         - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
         - `startTime` — number
@@ -13211,6 +13320,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _(nesting depth limit — see `ServiceCustomer` in the Schemas appendix)_
         - `agentsData` — array — Optional agent-specific SIP dialog enrichment for ringing service calls.
           - _(nesting depth limit — see `ServiceCallAgentData` in the Schemas appendix)_
+        - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+        - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
         - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
         - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
         - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -13811,6 +13922,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `media` — array
       - _array of_ `string`
     - `quoteMessageId` — string
+    - `campaignId` — string — The campaignId of a campaign send.
+    - `clientMessageId` — string — The clientMessageId of a campaign send.
 - `WhatsAppStatusEvent` — WhatsAppStatusEvent
   - `pbx` — string **(required)**
   - `company` — string **(required)**
@@ -13820,11 +13933,14 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `from` — string **(required)** _(minLen=3)_
     - `to` — string **(required)** _(minLen=3)_
     - `id` — string **(required)**
-    - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+    - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
     - `reason` — string **(required)**
     - `channel` — string _(default=whatsapp)_
     - `parts` — number
     - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+    - `campaignId` — string — The campaignId of a campaign send.
+    - `clientMessageId` — string — The clientMessageId of a campaign send.
+    - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
 - `MessengerInboundEvent` — MessengerInboundEvent
   - `pbx` — string **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
@@ -13909,8 +14025,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `buckets` — boolean — Services topic only. Set to true to also get stats.buckets (the stats window as a time series, for trend charts) in the subscribe snapshot and in every service_stats_update. Implies stats. Defaults to false: the series is the largest part of the stats, so it is sent only to the subscriptions that ask for it.
   - `periodMinutes` — number — Services topic only. Rolling lookback window in minutes: omit or 15 for the current 15-minute UTC bucket; 30, 45 or 60 for the last 30, 45 or 60 minutes, read from 15-minute UTC buckets (kept for the last hour only), so the oldest bucket is counted whole and the covered span reported in periodSeconds is up to 15 minutes more. For longer windows use periodStartAt or periodStart. Cannot be combined with periodStartAt or periodStart. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
   - `periodStartAt` — number — Services topic only. Start of the stats window in epoch milliseconds, instead of periodMinutes: stats cover everything from this time up to now, for example the start of a shift. It must be on an hour boundary in UTC (stats are kept in hourly UTC buckets, so a start that is not a full UTC hour, such as 08:30, is rejected) and not in the future, otherwise a validation error is returned. The window is exact: windowStartedAt equals this value and periodSeconds is the time since it. It does not slide: the covered span grows until you ask again with a new start. Stats are kept for 24 hours, so a start older than that is clamped to the oldest hour kept (see windowStartedAt for what you got). Cannot be combined with periodMinutes or periodStart. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-  - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets; use utcOffsetMinutes to say where the day starts (UTC when omitted). The window start moves to the new day by itself at midnight, so the subscription never needs renewing. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-  - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for 0 (UTC day).
+  - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets. The day is the one of each service's PBX, in the time zone the PBX reports (the UTC day while the PBX has reported none); a PBX in a part-hour zone starts its day at the previous whole hour. The window start moves to the new day by itself at the PBX's midnight, so the subscription never needs renewing. The day's offset is taken from the PBX's zone when subscribing: a daylight saving switch, or a PBX that changes its zone, is counted after the next subscribe (API Gateway closes a connection within 2 hours, and the client subscribes again). utcOffsetMinutes overrides it. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
+  - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for the day of each service's PBX (see periodStart), which is what a client normally wants. This shape is deprecated: Omit it: periodStart "today" counts the day of each service's PBX. _(deprecated)_
   - `serviceLevelSeconds` — number — Services topic only. Service-level target in seconds for answeredWithinSl on the subscribe snapshot and later service_stats_update events. Omit for 20; otherwise one of 5, 10, 15, 20, 25, 30. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
 - `WebsocketUnsubscribeAction` — WebsocketUnsubscribeAction
   - `action` — object **(required)**
@@ -13968,6 +14084,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -14126,6 +14243,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -14209,20 +14327,20 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `flowIndex` — number **(required)**
   - `cost` — number **(required)** _(format=double)_
 - `ChatAnalyticsLiveCompleteEvent` — ChatAnalyticsLiveCompleteEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
 - `ChatAnalyticsLiveInterruptedEvent` — ChatAnalyticsLiveInterruptedEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
 - `ChatAnalyticsLiveAnnotationEvent` — ChatAnalyticsLiveAnnotationEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
@@ -14247,8 +14365,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
       - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
 - `ChatAnalyticsLiveProgressEvent` — ChatAnalyticsLiveProgressEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
@@ -14335,8 +14453,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `source` — AnnotationSource **(required)** — Producer of an annotation. Generic identifiers allow callers to attach context such as tool id/name, user id/name, etc., without constraining the source type to a fixed shape.
         - _(nesting depth limit — see `AnnotationSource` in the Schemas appendix)_
 - `ChatAnalyticsLiveTranscriptionEvent` — ChatAnalyticsLiveTranscriptionEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
@@ -14419,14 +14537,16 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `createdAt` — string **(required)**
     - `updatedAt` — string
 - `ChatAnalyticsManagerMissedEvent` — ChatAnalyticsManagerMissedEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — string **(required)** _(default=chat_manager_missed)_
+  - `channelId` — string — The x-bees Stream channel identifier of the missed chat. May be absent for events from older producers. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+  - `channelType` — string _(enum: `direct`, `group`)_
 - `ChatAnalyticsRecordEvent` — ChatAnalyticsRecordEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `pbx` — string
@@ -14520,8 +14640,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `AnnotationSource` in the Schemas appendix)_
   - `type` — string **(required)** _(default=chat)_
 - `ChatAnalyticsAnnotationsRecordEvent` — ChatAnalyticsAnnotationsRecordEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
@@ -14535,8 +14655,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `AnnotationSource` in the Schemas appendix)_
   - `type` — object **(required)**
 - `ChatAnalyticsTranscriptionRecordEvent` — ChatAnalyticsTranscriptionRecordEvent
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `transcription` — ChatTranscription **(required)**
@@ -14568,7 +14688,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
   - `transcriptionLanguage` — string
   - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -14650,7 +14770,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `ConferenceAnalyticsLiveJoinEvent` — ConferenceAnalyticsLiveJoinEvent
   - `id` — string **(required)**
   - `time` — number **(required)**
@@ -14669,7 +14789,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `ConferenceAnalyticsLiveLeaveEvent` — ConferenceAnalyticsLiveLeaveEvent
   - `id` — string **(required)**
   - `time` — number **(required)**
@@ -14688,7 +14808,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `ConferenceAnalyticsRecordEvent` — ConferenceAnalyticsRecordEvent
   - `id` — string **(required)**
   - `time` — number **(required)**
@@ -14770,7 +14890,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `PresenceAnalyticsStatusEvent` — PresenceAnalyticsStatusEvent
   - `id` — string
   - `ext` — string
@@ -14811,7 +14931,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `PresenceAnalyticsTelephonyEvent` — PresenceAnalyticsTelephonyEvent
   - `id` — string
   - `ext` — string
@@ -14907,8 +15027,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `buckets` — boolean — Services topic only. Set to true to also get stats.buckets (the stats window as a time series, for trend charts) in the subscribe snapshot and in every service_stats_update. Implies stats. Defaults to false: the series is the largest part of the stats, so it is sent only to the subscriptions that ask for it.
     - `periodMinutes` — number — Services topic only. Rolling lookback window in minutes: omit or 15 for the current 15-minute UTC bucket; 30, 45 or 60 for the last 30, 45 or 60 minutes, read from 15-minute UTC buckets (kept for the last hour only), so the oldest bucket is counted whole and the covered span reported in periodSeconds is up to 15 minutes more. For longer windows use periodStartAt or periodStart. Cannot be combined with periodStartAt or periodStart. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
     - `periodStartAt` — number — Services topic only. Start of the stats window in epoch milliseconds, instead of periodMinutes: stats cover everything from this time up to now, for example the start of a shift. It must be on an hour boundary in UTC (stats are kept in hourly UTC buckets, so a start that is not a full UTC hour, such as 08:30, is rejected) and not in the future, otherwise a validation error is returned. The window is exact: windowStartedAt equals this value and periodSeconds is the time since it. It does not slide: the covered span grows until you ask again with a new start. Stats are kept for 24 hours, so a start older than that is clamped to the oldest hour kept (see windowStartedAt for what you got). Cannot be combined with periodMinutes or periodStart. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-    - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets; use utcOffsetMinutes to say where the day starts (UTC when omitted). The window start moves to the new day by itself at midnight, so the subscription never needs renewing. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-    - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for 0 (UTC day).
+    - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets. The day is the one of each service's PBX, in the time zone the PBX reports (the UTC day while the PBX has reported none); a PBX in a part-hour zone starts its day at the previous whole hour. The window start moves to the new day by itself at the PBX's midnight, so the subscription never needs renewing. The day's offset is taken from the PBX's zone when subscribing: a daylight saving switch, or a PBX that changes its zone, is counted after the next subscribe (API Gateway closes a connection within 2 hours, and the client subscribes again). utcOffsetMinutes overrides it. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
+    - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for the day of each service's PBX (see periodStart), which is what a client normally wants. This shape is deprecated: Omit it: periodStart "today" counts the day of each service's PBX. _(deprecated)_
     - `serviceLevelSeconds` — number — Services topic only. Service-level target in seconds for answeredWithinSl on the subscribe snapshot and later service_stats_update events. Omit for 20; otherwise one of 5, 10, 15, 20, 25, 30. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
 - `WebsocketUnsubscribeBadRequestException` — WebsocketUnsubscribeBadRequestException
   - `event` — string
@@ -14975,7 +15095,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `WebhookCallLiveProgressEvent` — WebhookCallLiveProgressEvent
   - `id` — string **(required)**
   - `pbx` — string
@@ -15264,6 +15384,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -15339,6 +15460,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -15412,6 +15534,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -15487,6 +15610,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -15562,6 +15686,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -15691,7 +15816,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `WebhookConferenceLiveLeaveEvent` — WebhookConferenceLiveLeaveEvent
   - `id` — string **(required)**
   - `pbx` — string
@@ -15717,7 +15842,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `WebhookConferenceLiveTranscriptionEvent` — WebhookConferenceLiveTranscriptionEvent
   - `id` — string **(required)**
   - `pbx` — string
@@ -15755,7 +15880,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `WebhookConferenceCompletedEvent` — WebhookConferenceCompletedEvent
   - `id` — string **(required)**
   - `pbx` — string
@@ -15988,6 +16113,9 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
     - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
       - _array of_ `string`
+    - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+      - _array of_ `ServiceCallAgentRing`
+        - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
     - `callId` — string **(required)** — Identifier of the call this record describes.
     - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
     - `startTime` — number
@@ -16039,8 +16167,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `integrationId` — string **(required)**
   - `data` — ChatAnalyticsLiveProgressEvent **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -16078,8 +16206,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `integrationId` — string **(required)**
   - `data` — ChatAnalyticsLiveCompleteEvent **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -16091,8 +16219,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `integrationId` — string **(required)**
   - `data` — ChatAnalyticsLiveInterruptedEvent **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -16104,8 +16232,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `integrationId` — string **(required)**
   - `data` — ChatAnalyticsLiveAnnotationEvent **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -16125,11 +16253,13 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `integrationId` — string **(required)**
   - `data` — ChatAnalyticsManagerMissedEvent **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — string **(required)** _(default=chat_manager_missed)_
+    - `channelId` — string — The x-bees Stream channel identifier of the missed chat. May be absent for events from older producers. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+    - `channelType` — string _(enum: `direct`, `group`)_
 - `WebhookChatCompletedEvent` — WebhookChatCompletedEvent
   - `id` — string **(required)**
   - `pbx` — string
@@ -16138,8 +16268,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `time` — number **(required)**
   - `integrationId` — string **(required)**
   - `data` — ChatAnalyticsRecordEvent **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `pbx` — string
@@ -16212,8 +16342,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `integrationId` — string **(required)**
   - `data` — WebhookChatAnnotationsCompletedEventData **(required)**
     - `chat` — ChatRecord **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `pbx` — string
@@ -16249,8 +16379,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `integrationId` — string **(required)**
   - `data` — WebhookChatInsightsCompletedEventData **(required)**
     - `chat` — ChatRecord **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `pbx` — string
@@ -16286,8 +16416,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `integrationId` — string **(required)**
   - `data` — WebhookChatSummaryCompletedEventData **(required)**
     - `chat` — ChatRecord **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `pbx` — string
@@ -16495,11 +16625,14 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `from` — string **(required)** _(minLen=3)_
     - `to` — string **(required)** _(minLen=3)_
     - `id` — string **(required)**
-    - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+    - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
     - `reason` — string **(required)**
     - `channel` — string _(default=whatsapp)_
     - `parts` — number
     - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+    - `campaignId` — string — The campaignId of a campaign send.
+    - `clientMessageId` — string — The clientMessageId of a campaign send.
+    - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
 - `WebhookMessengerStatusEvent` — WebhookMessengerStatusEvent — A Facebook Messenger delivery report, delivered to an integration's webhook. The same event the chats queue carries, with the webhook envelope around it: a customer subscribed to delivery reports gets them for SMS, WhatsApp and Messenger alike. Inbound messages have no webhook event on any of the three channels
   - `id` — string **(required)**
   - `pbx` — string
@@ -16560,24 +16693,25 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `calls` — array — List of calls in the service
     - _array of_ `string`
   - `stats` — ServiceStats — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-    - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+    - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
     - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
     - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-    - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+    - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
     - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
     - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
     - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-    - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+    - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+    - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
     - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
     - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
     - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-    - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+    - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
     - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
     - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
     - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
     - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
     - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-    - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+    - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
     - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
     - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
     - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -16644,18 +16778,19 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `periods` — array **(required)** — Periods changed since the previous snapshot.
     - _array of_ `ServiceStatsPeriodSnapshot`
       - `windowStartedAt` — number **(required)** — Start of the 15-minute UTC period (epoch ms).
-      - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters.
+      - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused).
       - `outbound` — number — Number of outbound queue calls received in the period.
       - `answered` — number — Number of calls answered in the period.
-      - `unanswered` — number — Number of unanswered queue calls in the period.
+      - `unanswered` — number — Number of unanswered queue calls in the period. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
       - `unknown` — number — Number of queue calls that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent).
       - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer), including the short abandons counted in shortAbandoned.
       - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer). A part of abandoned, not in addition to it.
-      - `transferred` — number — Number of answered queue calls that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+      - `transferred` — number — Answered queue calls handed on by a transfer; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+      - `refused` — number — Callers the service refused at the entry: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
       - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls.
       - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls.
       - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned.
-      - `waitCount` — number — Number of queue waits, counted when the call enters the queue.
+      - `waitCount` — number — Number of queue waits, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused).
       - `talkSumMs` — number — Total talk duration in milliseconds of answered calls.
       - `talkCount` — number — Number of answered calls included in talkSumMs.
       - `acwSumMs` — number — Total after-call work time in milliseconds. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
@@ -16674,18 +16809,19 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `hourlyPeriods` — array **(required)** — Hourly periods changed since the previous snapshot, sent at most once per minute. Each is the sum of the 15-minute periods of one UTC hour, and serves lookbacks of 2 hours and longer.
     - _array of_ `ServiceStatsPeriodSnapshot`
       - `windowStartedAt` — number **(required)** — Start of the 15-minute UTC period (epoch ms).
-      - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters.
+      - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused).
       - `outbound` — number — Number of outbound queue calls received in the period.
       - `answered` — number — Number of calls answered in the period.
-      - `unanswered` — number — Number of unanswered queue calls in the period.
+      - `unanswered` — number — Number of unanswered queue calls in the period. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
       - `unknown` — number — Number of queue calls that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent).
       - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer), including the short abandons counted in shortAbandoned.
       - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer). A part of abandoned, not in addition to it.
-      - `transferred` — number — Number of answered queue calls that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+      - `transferred` — number — Answered queue calls handed on by a transfer; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+      - `refused` — number — Callers the service refused at the entry: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
       - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls.
       - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls.
       - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned.
-      - `waitCount` — number — Number of queue waits, counted when the call enters the queue.
+      - `waitCount` — number — Number of queue waits, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused).
       - `talkSumMs` — number — Total talk duration in milliseconds of answered calls.
       - `talkCount` — number — Number of answered calls included in talkSumMs.
       - `acwSumMs` — number — Total after-call work time in milliseconds. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
@@ -16714,24 +16850,25 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `event` — object **(required)**
   - `version` — number **(required)** — Version of the stats snapshot that triggered this event. Grows with every snapshot of a service; a client ignores an event older than the one it already applied.
   - `stats` — ServiceStats **(required)** — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-    - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+    - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
     - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
     - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-    - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+    - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
     - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
     - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
     - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-    - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+    - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+    - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
     - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
     - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
     - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-    - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+    - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
     - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
     - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
     - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
     - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
     - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-    - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+    - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
     - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
     - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
     - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -16763,6 +16900,12 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
   - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
     - _array of_ `string`
+  - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+    - _array of_ `ServiceCallAgentRing`
+      - `id` — string **(required)** — The agent, as in relatedAgents.
+      - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+      - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+      - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
   - `callId` — string **(required)** — Identifier of the call this record describes.
   - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
   - `startTime` — number
@@ -16843,6 +16986,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
       - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
         - _array of_ `string`
+      - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+        - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
       - `time` — number **(required)** — Time when the action was emitted (epoch ms).
       - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
   - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
@@ -16971,6 +17116,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -17095,6 +17241,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -17199,6 +17346,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -17272,8 +17420,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
 **`GetOngoingChatAnnotationsResponseContent`**
 
 - `chat` — ChatAnalyticsLiveProgressEvent **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
@@ -17361,8 +17509,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `AnnotationSource` in the Schemas appendix)_
 - `annotations` — array
   - _array of_ `ChatAnalyticsLiveAnnotationEvent`
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -17399,7 +17547,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
   - `transcriptionLanguage` — string
   - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -17453,7 +17601,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
   - `transcriptionLanguage` — string
   - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -17493,7 +17641,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
   - `transcriptionLanguage` — string
   - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -17539,7 +17687,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`GetServiceStatsRequestContent`**
 
@@ -17547,8 +17695,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - _array of_ `string`
 - `periodMinutes` — number — Rolling lookback window in minutes: omit or 15 for the current 15-minute UTC bucket; 30, 45 or 60 for the last 30, 45 or 60 minutes, read from 15-minute UTC buckets (kept for the last hour only), so the oldest bucket is counted whole and the covered span reported in periodSeconds is up to 15 minutes more. For longer windows use periodStartAt or periodStart. Cannot be combined with periodStartAt or periodStart.
 - `periodStartAt` — number — Start of the stats window in epoch milliseconds, instead of periodMinutes: stats cover everything from this time up to now, for example the start of a shift. It must be on an hour boundary in UTC (stats are kept in hourly UTC buckets, so a start that is not a full UTC hour, such as 08:30, is rejected) and not in the future, otherwise a validation error is returned. The window is exact: windowStartedAt equals this value and periodSeconds is the time since it. It does not slide: the covered span grows until you ask again with a new start. Stats are kept for 24 hours, so a start older than that is clamped to the oldest hour kept (see windowStartedAt for what you got). Cannot be combined with periodMinutes or periodStart. With includeAgentStats the number of ids allowed is the same as for a 24-hour lookback.
-- `periodStart` — string — Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets; use utcOffsetMinutes to say where the day starts (UTC when omitted). It is evaluated when the request is made. Cannot be combined with periodMinutes or periodStartAt. With includeAgentStats the number of ids allowed is the same as for a 24-hour lookback.
-- `utcOffsetMinutes` — number — With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). Send the offset in effect now, which changes with daylight saving time. Omit for 0 (UTC day).
+- `periodStart` — string — Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets. The day is the one of each service's PBX, in the time zone the PBX reports (daylight saving time included; the UTC day while the PBX has reported none); a PBX in a part-hour zone starts its day at the previous whole hour. utcOffsetMinutes overrides it. It is evaluated when the request is made. Cannot be combined with periodMinutes or periodStartAt. With includeAgentStats the number of ids allowed is the same as for a 24-hour lookback.
+- `utcOffsetMinutes` — number — With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). Send the offset in effect now, which changes with daylight saving time. Omit for the day of each service's PBX (see periodStart), which is what a client normally wants. This shape is deprecated: Omit it: periodStart "today" counts the day of each service's PBX. _(deprecated)_
 - `serviceLevelSeconds` — number — Service-level target in seconds for answeredWithinSl. Omit for 20; otherwise one of 5, 10, 15, 20, 25, 30.
 - `includeAgentStats` — boolean — Set to true to also get agentStats (per-agent counters and occupancy). Defaults to false: per-agent data is the largest part of the read, so it is skipped unless asked for. With agentStats, a lookback of a day allows fewer ids per request (see ids).
 - `includeBuckets` — boolean — Set to true to also get stats.buckets, the window as a time series. Defaults to false.
@@ -17559,24 +17707,25 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - _array of_ `ServiceStatsInfo`
     - `id` — string **(required)** — The unique identifier of the service.
     - `stats` — ServiceStats **(required)** — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-      - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+      - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
       - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
       - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-      - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+      - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
       - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
       - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
       - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-      - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+      - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+      - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
       - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
       - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
       - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-      - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+      - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
       - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
       - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
       - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
       - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
       - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-      - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+      - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
       - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
       - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
       - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -18109,7 +18258,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
 
 **`PbxLicenseType`**
 
-- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`Presence`**
 
@@ -18151,7 +18300,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`PresenceAnalyticsEventType`**
 
@@ -18327,8 +18476,8 @@ _Four differences from the WhatsApp status event this shape was copied from, all
       - _array of_ `string`
 - `chats` — array **(required)**
   - _array of_ `ChatAnalyticsLiveProgressEvent`
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `event` — object **(required)**
@@ -18814,24 +18963,25 @@ _Record representation of a service agent status update._
 - `calls` — array — List of calls in the service
   - _array of_ `string`
 - `stats` — ServiceStats — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-  - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+  - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
   - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
   - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-  - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+  - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
   - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
   - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
   - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-  - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+  - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+  - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
   - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
   - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
   - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-  - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+  - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
   - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
   - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
   - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
   - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
   - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-  - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+  - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
   - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
   - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
   - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -18875,6 +19025,7 @@ _Record representation of a service agent status update._
       - `abandoned` — number **(required)**
       - `shortAbandoned` — number **(required)**
       - `transferred` — number **(required)**
+      - `refused` — number — Callers the service refused at the entry, as ServiceStats.refused. Absent from a sender that does not count them apart yet: read it as 0.
       - `answeredWaitSumMs` — number **(required)**
       - `abandonedWaitSumMs` — number **(required)**
       - `unansweredWaitSumMs` — number **(required)**
@@ -18895,6 +19046,15 @@ _Record representation of a service agent status update._
 - `id` — string **(required)**
 - `sipCallId` — string **(required)**
 - `userExtension` — string **(required)**
+
+**`ServiceCallAgentRing`**
+
+_The ring of one agent that a CANCEL or an ANSWER ended, as the PBX saw it._
+
+- `id` — string **(required)** — The agent, as in relatedAgents.
+- `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+- `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+- `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
 
 **`ServiceCallAnalyticsLiveCompleteEvent`**
 
@@ -18935,6 +19095,12 @@ _Base service call structure._
 - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
 - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
   - _array of_ `string`
+- `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+  - _array of_ `ServiceCallAgentRing`
+    - `id` — string **(required)** — The agent, as in relatedAgents.
+    - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+    - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+    - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
 - `callId` — string **(required)** — Identifier of the call this record describes.
 - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
 - `startTime` — number
@@ -18997,6 +19163,9 @@ _Finalized record representation of a service call lifecycle, containing the ful
     - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
     - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
       - _array of_ `string`
+    - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+      - _array of_ `ServiceCallAgentRing`
+        - _(nesting depth limit — see `ServiceCallAgentRing` in the Schemas appendix)_
     - `time` — number **(required)** — Time when the action was emitted (epoch ms).
     - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
 - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
@@ -19013,6 +19182,12 @@ _Base service call structure._
 - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
 - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
   - _array of_ `string`
+- `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+  - _array of_ `ServiceCallAgentRing`
+    - `id` — string **(required)** — The agent, as in relatedAgents.
+    - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+    - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+    - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
 - `callId` — string **(required)** — Identifier of the call this record describes.
 - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
 - `startTime` — number
@@ -19025,6 +19200,8 @@ _Base service call structure._
     - `id` — string **(required)**
     - `sipCallId` — string **(required)**
     - `userExtension` — string **(required)**
+- `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+- `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
 - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
 - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
 - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -19043,6 +19220,12 @@ _Base service call structure._
   - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
   - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
     - _array of_ `string`
+  - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+    - _array of_ `ServiceCallAgentRing`
+      - `id` — string **(required)** — The agent, as in relatedAgents.
+      - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+      - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+      - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
   - `callId` — string **(required)** — Identifier of the call this record describes.
   - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
   - `startTime` — number
@@ -19055,6 +19238,8 @@ _Base service call structure._
       - `id` — string **(required)**
       - `sipCallId` — string **(required)**
       - `userExtension` — string **(required)**
+  - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+  - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
   - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
   - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
   - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -19077,6 +19262,12 @@ _Base service call structure._
   - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
   - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
     - _array of_ `string`
+  - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+    - _array of_ `ServiceCallAgentRing`
+      - `id` — string **(required)** — The agent, as in relatedAgents.
+      - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+      - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+      - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
   - `callId` — string **(required)** — Identifier of the call this record describes.
   - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
   - `startTime` — number
@@ -19089,6 +19280,8 @@ _Base service call structure._
       - `id` — string **(required)**
       - `sipCallId` — string **(required)**
       - `userExtension` — string **(required)**
+  - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+  - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
   - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
   - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
   - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -19103,6 +19296,12 @@ _A single lifecycle entry inside ServiceCallAnalyticsRecordEvent.actions, captur
 - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
 - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
   - _array of_ `string`
+- `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+  - _array of_ `ServiceCallAgentRing`
+    - `id` — string **(required)** — The agent, as in relatedAgents.
+    - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+    - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+    - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
 - `time` — number **(required)** — Time when the action was emitted (epoch ms).
 - `eventTrigger` — string **(required)** _(enum: `service.init`, `service.update`, `service.end`, `service.call_init`, `service.call_update`, `service.call_end`, `service.agent_join`, `service.agent_update`, `service.agent_leave`)_
 
@@ -19119,6 +19318,12 @@ _A single lifecycle entry inside ServiceCallAnalyticsRecordEvent.actions, captur
   - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
   - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
     - _array of_ `string`
+  - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+    - _array of_ `ServiceCallAgentRing`
+      - `id` — string **(required)** — The agent, as in relatedAgents.
+      - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+      - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+      - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
   - `callId` — string **(required)** — Identifier of the call this record describes.
   - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
   - `startTime` — number
@@ -19131,6 +19336,8 @@ _A single lifecycle entry inside ServiceCallAnalyticsRecordEvent.actions, captur
       - `id` — string **(required)**
       - `sipCallId` — string **(required)**
       - `userExtension` — string **(required)**
+  - `timeZone` — string — PBX timeZone (e.g., 'Europe/Kyiv') at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
+  - `aclGroup` — string — ACL group identifier of the service at the call's start. Sent with SERVICE_CALL_INIT only, and only by PBXs that send it.
   - `holdTime` — number — Hold time in ms of an answered service call: the time the call spent on hold from the answer to the end of the visit. Sent with SERVICE_CALL_END of an answered incoming call, and only by PBXs that send it; absent when unknown.
   - `holdCount` — number — How many times the customer was put on hold from the answer to the end of the visit. Sent with holdTime.
   - `maxHoldTime` — number — The longest single hold in ms within the visit (from the answer to the end). Sent with holdTime.
@@ -19230,24 +19437,25 @@ _Basic information about a service, used in list responses._
 
 _Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes._
 
-- `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+- `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
 - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
 - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-- `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+- `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
 - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
 - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
 - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-- `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+- `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+- `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
 - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
 - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
 - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-- `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+- `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
 - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
 - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
 - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
 - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
 - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-- `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+- `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
 - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
 - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
 - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -19291,6 +19499,7 @@ _Lookback volume and agent counters for overlapping 15-minute UTC buckets. Defau
     - `abandoned` — number **(required)**
     - `shortAbandoned` — number **(required)**
     - `transferred` — number **(required)**
+    - `refused` — number — Callers the service refused at the entry, as ServiceStats.refused. Absent from a sender that does not count them apart yet: read it as 0.
     - `answeredWaitSumMs` — number **(required)**
     - `abandonedWaitSumMs` — number **(required)**
     - `unansweredWaitSumMs` — number **(required)**
@@ -19311,24 +19520,25 @@ _Lookback volume and agent counters for overlapping 15-minute UTC buckets. Defau
 - `event` — object **(required)**
 - `version` — number **(required)** — Version of the stats snapshot that triggered this event. Grows with every snapshot of a service; a client ignores an event older than the one it already applied.
 - `stats` — ServiceStats **(required)** — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-  - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+  - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
   - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
   - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-  - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+  - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
   - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
   - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
   - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-  - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+  - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+  - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
   - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
   - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
   - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-  - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+  - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
   - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
   - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
   - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
   - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
   - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-  - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+  - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
   - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
   - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
   - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -19372,6 +19582,7 @@ _Lookback volume and agent counters for overlapping 15-minute UTC buckets. Defau
       - `abandoned` — number **(required)**
       - `shortAbandoned` — number **(required)**
       - `transferred` — number **(required)**
+      - `refused` — number — Callers the service refused at the entry, as ServiceStats.refused. Absent from a sender that does not count them apart yet: read it as 0.
       - `answeredWaitSumMs` — number **(required)**
       - `abandonedWaitSumMs` — number **(required)**
       - `unansweredWaitSumMs` — number **(required)**
@@ -19397,6 +19608,7 @@ _The counters of one bucket of a stats window, counted like the same fields of S
 - `abandoned` — number **(required)**
 - `shortAbandoned` — number **(required)**
 - `transferred` — number **(required)**
+- `refused` — number — Callers the service refused at the entry, as ServiceStats.refused. Absent from a sender that does not count them apart yet: read it as 0.
 - `answeredWaitSumMs` — number **(required)**
 - `abandonedWaitSumMs` — number **(required)**
 - `unansweredWaitSumMs` — number **(required)**
@@ -19414,24 +19626,25 @@ _Service identifier plus lookback counters for the requested window._
 
 - `id` — string **(required)** — The unique identifier of the service.
 - `stats` — ServiceStats **(required)** — Lookback volume and agent counters for overlapping 15-minute UTC buckets. Default lookback is the current 15-minute UTC bucket when periodMinutes is omitted or 15. Live queue depth and derived rates/averages are computed by the client. Counters are updated as calls progress: offered and waitCount when a call enters the queue; answered, answeredWaitSumMs, maxWaitMs and the service-level histogram when it is answered; every other counter (including unanswered, abandoned, durations and per-agent counters) only when the call completes.
-  - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. Per-agent offered counts the calls rung to that agent.
+  - `offered` — number — Number of queue calls offered in the requested lookback window: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused). Per-agent offered counts the calls rung to that agent.
   - `outbound` — number — Number of outbound queue calls received in the requested lookback window.
   - `answered` — number — Number of calls answered in the requested lookback window. Counted when the call is answered.
-  - `unanswered` — number — Number of unanswered queue calls in the requested lookback window.
+  - `unanswered` — number — Number of unanswered queue calls in the requested lookback window. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
   - `unknown` — number — Number of queue calls in the requested lookback window that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent). With no call waiting, offered = (answered - transferred) + transferred + abandoned + unanswered + unknown, where answered includes the transferred calls.
   - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer) in the requested lookback window, including the short abandons counted in shortAbandoned.
   - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer) in the requested lookback window. A part of abandoned, not in addition to it.
-  - `transferred` — number — Number of answered queue calls in the requested lookback window that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+  - `transferred` — number — Answered queue calls handed on by a transfer in the requested lookback window; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+  - `refused` — number — Number of callers the service refused at the entry in the requested lookback window: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
   - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls in the requested lookback window, added when the call is answered. Divide by answered for the average speed of answer (ASA).
   - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls (the caller hung up before an answer) in the requested lookback window, added when the call completes.
   - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned (for example a queue timeout, or an unknown outcome) in the requested lookback window, added when the call completes.
-  - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
+  - `waitCount` — number — Number of queue waits in the requested lookback window, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused). Until a call is answered or completes its wait is not yet in the wait sums, so (answeredWaitSumMs + abandonedWaitSumMs + unansweredWaitSumMs) / waitCount understates the average while calls are waiting.
   - `talkSumMs` — number — Total talk duration in milliseconds for answered calls in the requested lookback window.
   - `talkCount` — number — Number of answered calls included in talkSumMs in the requested lookback window.
   - `acwSumMs` — number — Total after-call work time in milliseconds in the requested lookback window. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
   - `ringSumMs` — number — Total ring time in milliseconds of the service's calls in the requested lookback window, added when each call completes. Per call: from the first time the call started ringing any agent to the answer, or to the end of the call when nobody answered; re-rings and pauses included.
   - `ringCount` — number — Number of calls included in ringSumMs in the requested lookback window. Calls that never rang an agent are not counted.
-  - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base.
+  - `answeredWithinSl` — number — Number of calls answered within serviceLevelSeconds in the requested lookback window. Service level is the numerator answeredWithinSl divided by the calls with a known outcome, short abandons (likely misdials) left out: answered + (abandoned - shortAbandoned) + unanswered, where abandoned includes shortAbandoned. Calls still waiting are not in the base. Refused callers are not in it.
   - `serviceLevelSeconds` — number — Service-level target in seconds that answeredWithinSl was counted against. 20 when the request omitted serviceLevelSeconds.
   - `maxWaitMs` — number — Maximum queue wait time in milliseconds among waits that have ended in the requested lookback window (set when a call is answered, or when it ends unanswered). Calls still waiting are not included; see longestWaitStartedAt.
   - `windowStartedAt` — number — Start of the requested lookback window in epoch milliseconds (oldest overlapping 15-minute UTC bucket).
@@ -19475,6 +19688,7 @@ _Service identifier plus lookback counters for the requested window._
       - `abandoned` — number **(required)**
       - `shortAbandoned` — number **(required)**
       - `transferred` — number **(required)**
+      - `refused` — number — Callers the service refused at the entry, as ServiceStats.refused. Absent from a sender that does not count them apart yet: read it as 0.
       - `answeredWaitSumMs` — number **(required)**
       - `abandonedWaitSumMs` — number **(required)**
       - `unansweredWaitSumMs` — number **(required)**
@@ -19491,18 +19705,19 @@ _Service identifier plus lookback counters for the requested window._
 _Absolute counters of one service for one 15-minute UTC period, or for one UTC hour when sent in hourlyPeriods (the sum of that hour's 15-minute periods). Counters never decrease within a period; a receiver keeps the greater of the stored and the received value, so duplicated or reordered snapshots are harmless._
 
 - `windowStartedAt` — number **(required)** — Start of the 15-minute UTC period (epoch ms).
-- `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters.
+- `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused).
 - `outbound` — number — Number of outbound queue calls received in the period.
 - `answered` — number — Number of calls answered in the period.
-- `unanswered` — number — Number of unanswered queue calls in the period.
+- `unanswered` — number — Number of unanswered queue calls in the period. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
 - `unknown` — number — Number of queue calls that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent).
 - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer), including the short abandons counted in shortAbandoned.
 - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer). A part of abandoned, not in addition to it.
-- `transferred` — number — Number of answered queue calls that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+- `transferred` — number — Answered queue calls handed on by a transfer; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+- `refused` — number — Callers the service refused at the entry: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
 - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls.
 - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls.
 - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned.
-- `waitCount` — number — Number of queue waits, counted when the call enters the queue.
+- `waitCount` — number — Number of queue waits, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused).
 - `talkSumMs` — number — Total talk duration in milliseconds of answered calls.
 - `talkCount` — number — Number of answered calls included in talkSumMs.
 - `acwSumMs` — number — Total after-call work time in milliseconds. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
@@ -19548,18 +19763,19 @@ _Snapshot of the service stats state, produced after service call and agent even
 - `periods` — array **(required)** — Periods changed since the previous snapshot.
   - _array of_ `ServiceStatsPeriodSnapshot`
     - `windowStartedAt` — number **(required)** — Start of the 15-minute UTC period (epoch ms).
-    - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters.
+    - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused).
     - `outbound` — number — Number of outbound queue calls received in the period.
     - `answered` — number — Number of calls answered in the period.
-    - `unanswered` — number — Number of unanswered queue calls in the period.
+    - `unanswered` — number — Number of unanswered queue calls in the period. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
     - `unknown` — number — Number of queue calls that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent).
     - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer), including the short abandons counted in shortAbandoned.
     - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer). A part of abandoned, not in addition to it.
-    - `transferred` — number — Number of answered queue calls that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+    - `transferred` — number — Answered queue calls handed on by a transfer; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+    - `refused` — number — Callers the service refused at the entry: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
     - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls.
     - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls.
     - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned.
-    - `waitCount` — number — Number of queue waits, counted when the call enters the queue.
+    - `waitCount` — number — Number of queue waits, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused).
     - `talkSumMs` — number — Total talk duration in milliseconds of answered calls.
     - `talkCount` — number — Number of answered calls included in talkSumMs.
     - `acwSumMs` — number — Total after-call work time in milliseconds. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
@@ -19579,18 +19795,19 @@ _Snapshot of the service stats state, produced after service call and agent even
 - `hourlyPeriods` — array **(required)** — Hourly periods changed since the previous snapshot, sent at most once per minute. Each is the sum of the 15-minute periods of one UTC hour, and serves lookbacks of 2 hours and longer.
   - _array of_ `ServiceStatsPeriodSnapshot`
     - `windowStartedAt` — number **(required)** — Start of the 15-minute UTC period (epoch ms).
-    - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters.
+    - `offered` — number — Number of queue calls offered in the period: every call that entered the queue, counted when it enters. A caller the service refused at the entry is taken out again when its end arrives (see refused).
     - `outbound` — number — Number of outbound queue calls received in the period.
     - `answered` — number — Number of calls answered in the period.
-    - `unanswered` — number — Number of unanswered queue calls in the period.
+    - `unanswered` — number — Number of unanswered queue calls in the period. Includes callers forwarded before anyone answered; the historical report shows them as forwarded.
     - `unknown` — number — Number of queue calls that ended without an outcome: nobody answered and the call never reported an end (it was closed after going silent).
     - `abandoned` — number — Number of queue-abandoned calls (caller hung up without an answer), including the short abandons counted in shortAbandoned.
     - `shortAbandoned` — number — Number of short-abandoned calls (caller hung up within 5s without an answer). A part of abandoned, not in addition to it.
-    - `transferred` — number — Number of answered queue calls that an agent passed on: the call ended with a transfer or a forward (reason of the call end). A call nobody answered is never counted here.
+    - `transferred` — number — Answered queue calls handed on by a transfer; an answered call that ended with a forward is counted here. A call nobody answered is never counted here.
+    - `refused` — number — Callers the service refused at the entry: no agent could take calls, or the service was full. Not offered, not in any other figure. Absent from a sender that does not count them apart yet: read it as 0.
     - `answeredWaitSumMs` — number — Total wait time in milliseconds of answered calls.
     - `abandonedWaitSumMs` — number — Total wait time in milliseconds of abandoned calls.
     - `unansweredWaitSumMs` — number — Total wait time in milliseconds of calls that ended without an answer and were not abandoned.
-    - `waitCount` — number — Number of queue waits, counted when the call enters the queue.
+    - `waitCount` — number — Number of queue waits, counted when the call enters the queue. A caller the service refused at the entry is taken out again when its end arrives (see refused).
     - `talkSumMs` — number — Total talk duration in milliseconds of answered calls.
     - `talkCount` — number — Number of answered calls included in talkSumMs.
     - `acwSumMs` — number — Total after-call work time in milliseconds. Time agents spent in wrap-up (agent update reason 'Wrap-up time'), added when the interval ends, so an agent still in wrap-up is not included yet.
@@ -19987,6 +20204,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -20109,6 +20327,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `mergeWith` — string
   - `splitReason` — string
   - `splitTransferType` — string
+  - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
   - `remotePhone` — string
   - `remotePhoneCountryCode` — number
   - `remotePhoneCountryCodeStr` — string
@@ -20236,6 +20455,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -20347,6 +20567,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -20469,6 +20690,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `mergeWith` — string
   - `splitReason` — string
   - `splitTransferType` — string
+  - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
   - `remotePhone` — string
   - `remotePhoneCountryCode` — number
   - `remotePhoneCountryCodeStr` — string
@@ -20664,6 +20886,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -20744,6 +20967,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -20824,6 +21048,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -20904,6 +21129,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -20984,6 +21210,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -21139,6 +21366,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -21290,6 +21518,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `mergeWith` — string
   - `splitReason` — string
   - `splitTransferType` — string
+  - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
   - `remotePhone` — string
   - `remotePhoneCountryCode` — number
   - `remotePhoneCountryCodeStr` — string
@@ -21463,6 +21692,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -21583,6 +21813,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `mergeWith` — string
   - `splitReason` — string
   - `splitTransferType` — string
+  - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
   - `remotePhone` — string
   - `remotePhoneCountryCode` — number
   - `remotePhoneCountryCodeStr` — string
@@ -21724,6 +21955,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mergeWith` — string
     - `splitReason` — string
     - `splitTransferType` — string
+    - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
     - `remotePhone` — string
     - `remotePhoneCountryCode` — number
     - `remotePhoneCountryCodeStr` — string
@@ -21838,6 +22070,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `mergeWith` — string
   - `splitReason` — string
   - `splitTransferType` — string
+  - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
   - `remotePhone` — string
   - `remotePhoneCountryCode` — number
   - `remotePhoneCountryCodeStr` — string
@@ -21902,8 +22135,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `integrationId` — string **(required)**
 - `data` — WebhookChatAnnotationsCompletedEventData **(required)**
   - `chat` — ChatRecord **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `pbx` — string
@@ -21980,8 +22213,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 **`WebhookChatAnnotationsCompletedEventData`**
 
 - `chat` — ChatRecord **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `pbx` — string
@@ -22105,8 +22338,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `time` — number **(required)**
 - `integrationId` — string **(required)**
 - `data` — ChatAnalyticsRecordEvent **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `pbx` — string
@@ -22210,8 +22443,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `integrationId` — string **(required)**
 - `data` — WebhookChatInsightsCompletedEventData **(required)**
   - `chat` — ChatRecord **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `pbx` — string
@@ -22288,8 +22521,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 **`WebhookChatInsightsCompletedEventData`**
 
 - `chat` — ChatRecord **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `pbx` — string
@@ -22402,8 +22635,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `time` — number **(required)**
 - `integrationId` — string **(required)**
 - `data` — ChatAnalyticsLiveAnnotationEvent **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
@@ -22437,8 +22670,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `time` — number **(required)**
 - `integrationId` — string **(required)**
 - `data` — ChatAnalyticsLiveCompleteEvent **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
@@ -22452,8 +22685,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `time` — number **(required)**
 - `integrationId` — string **(required)**
 - `data` — ChatAnalyticsLiveInterruptedEvent **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
@@ -22467,8 +22700,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `time` — number **(required)**
 - `integrationId` — string **(required)**
 - `data` — ChatAnalyticsLiveProgressEvent **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — object **(required)**
@@ -22564,11 +22797,13 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `time` — number **(required)**
 - `integrationId` — string **(required)**
 - `data` — ChatAnalyticsManagerMissedEvent **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `event` — string **(required)** _(default=chat_manager_missed)_
+  - `channelId` — string — The x-bees Stream channel identifier of the missed chat. May be absent for events from older producers. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+  - `channelType` — string _(enum: `direct`, `group`)_
 
 **`WebhookChatSummaryCompletedEvent`**
 
@@ -22580,8 +22815,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `integrationId` — string **(required)**
 - `data` — WebhookChatSummaryCompletedEventData **(required)**
   - `chat` — ChatRecord **(required)**
-    - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+    - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+    - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
     - `time` — number **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
     - `pbx` — string
@@ -22687,8 +22922,8 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 **`WebhookChatSummaryCompletedEventData`**
 
 - `chat` — ChatRecord **(required)**
-  - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+  - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+  - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
   - `time` — number **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
   - `pbx` — string
@@ -23170,7 +23405,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`WebhookConferenceLiveLeaveEvent`**
 
@@ -23198,7 +23433,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`WebhookConferenceLiveProgressEvent`**
 
@@ -23230,7 +23465,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `transcriptionStatus` — string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
   - `transcriptionLanguage` — string
   - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
@@ -23284,7 +23519,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`WebhookConferenceSummaryCompletedEvent`**
 
@@ -23888,7 +24123,7 @@ _A Facebook Messenger delivery report, delivered to an integration's webhook. Th
     - `pbxExtension` — string
     - `pbxGroupId` — string
     - `xbsId` — string
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`WebhookPresenceConferenceEventData`**
 
@@ -23908,7 +24143,7 @@ _A Facebook Messenger delivery report, delivered to an integration's webhook. Th
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`WebhookPresenceTelephonyEvent`**
 
@@ -24037,6 +24272,12 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `queuePosition` — number — Queue position captured for this service-call lifecycle step when available.
   - `relatedAgents` — array — Agents related to this action (typically those ringing/answering/cancelling).
     - _array of_ `string`
+  - `agentRings` — array — CANCEL and ANSWER: one entry per agent of relatedAgents whose ring the PBX reports, with its start, its end and, for a ring ended on the agent's side, why. Absent from PBXs that do not report it.
+    - _array of_ `ServiceCallAgentRing`
+      - `id` — string **(required)** — The agent, as in relatedAgents.
+      - `ringStartTime` — number — When the agent's phone began to ring, epoch milliseconds.
+      - `ringEndTime` — number — When the ring ended, epoch milliseconds. Earlier than the action's time by up to about a second: the PBX sends the ends of one call together.
+      - `ringEndCause` — string — Why the ring ended on the agent's side: a word chosen by the PBX, not a Q.850 cause number. DECLINED: the phone declined the ring. BUSY: the phone answered busy to this ring. Not the agent status busy, which also covers a phone that is ringing. UNAVAILABLE: the phone could not be rung: not registered, not responding, or the ring failed for any reason other than a decline or a busy. Absent when the ring did not end on the agent's side (another agent answered, the caller left, the call moved on) and when its time ran out. The list is open: a newer PBX may send a word not listed here.
   - `callId` — string **(required)** — Identifier of the call this record describes.
   - `flowId` — number — Index of a call segment inside one call session. A call can have several flows after CALL.SPLIT (transfer, redirect, etc.)
   - `startTime` — number
@@ -24083,11 +24324,14 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `from` — string **(required)** _(minLen=3)_
   - `to` — string **(required)** _(minLen=3)_
   - `id` — string **(required)**
-  - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+  - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
   - `reason` — string **(required)**
   - `channel` — string _(default=whatsapp)_
   - `parts` — number
   - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+  - `campaignId` — string — The campaignId of a campaign send.
+  - `clientMessageId` — string — The clientMessageId of a campaign send.
+  - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
 
 **`WebsocketAction`**
 
@@ -24203,8 +24447,8 @@ _An RCS delivery report, delivered to an integration's webhook_
 - `buckets` — boolean — Services topic only. Set to true to also get stats.buckets (the stats window as a time series, for trend charts) in the subscribe snapshot and in every service_stats_update. Implies stats. Defaults to false: the series is the largest part of the stats, so it is sent only to the subscriptions that ask for it.
 - `periodMinutes` — number — Services topic only. Rolling lookback window in minutes: omit or 15 for the current 15-minute UTC bucket; 30, 45 or 60 for the last 30, 45 or 60 minutes, read from 15-minute UTC buckets (kept for the last hour only), so the oldest bucket is counted whole and the covered span reported in periodSeconds is up to 15 minutes more. For longer windows use periodStartAt or periodStart. Cannot be combined with periodStartAt or periodStart. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
 - `periodStartAt` — number — Services topic only. Start of the stats window in epoch milliseconds, instead of periodMinutes: stats cover everything from this time up to now, for example the start of a shift. It must be on an hour boundary in UTC (stats are kept in hourly UTC buckets, so a start that is not a full UTC hour, such as 08:30, is rejected) and not in the future, otherwise a validation error is returned. The window is exact: windowStartedAt equals this value and periodSeconds is the time since it. It does not slide: the covered span grows until you ask again with a new start. Stats are kept for 24 hours, so a start older than that is clamped to the oldest hour kept (see windowStartedAt for what you got). Cannot be combined with periodMinutes or periodStart. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-- `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets; use utcOffsetMinutes to say where the day starts (UTC when omitted). The window start moves to the new day by itself at midnight, so the subscription never needs renewing. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-- `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for 0 (UTC day).
+- `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets. The day is the one of each service's PBX, in the time zone the PBX reports (the UTC day while the PBX has reported none); a PBX in a part-hour zone starts its day at the previous whole hour. The window start moves to the new day by itself at the PBX's midnight, so the subscription never needs renewing. The day's offset is taken from the PBX's zone when subscribing: a daylight saving switch, or a PBX that changes its zone, is counted after the next subscribe (API Gateway closes a connection within 2 hours, and the client subscribes again). utcOffsetMinutes overrides it. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
+- `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for the day of each service's PBX (see periodStart), which is what a client normally wants. This shape is deprecated: Omit it: periodStart "today" counts the day of each service's PBX. _(deprecated)_
 - `serviceLevelSeconds` — number — Services topic only. Service-level target in seconds for answeredWithinSl on the subscribe snapshot and later service_stats_update events. Omit for 20; otherwise one of 5, 10, 15, 20, 25, 30. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
 
 **`WebsocketSubscribeBadRequestException`**
@@ -24225,8 +24469,8 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `buckets` — boolean — Services topic only. Set to true to also get stats.buckets (the stats window as a time series, for trend charts) in the subscribe snapshot and in every service_stats_update. Implies stats. Defaults to false: the series is the largest part of the stats, so it is sent only to the subscriptions that ask for it.
   - `periodMinutes` — number — Services topic only. Rolling lookback window in minutes: omit or 15 for the current 15-minute UTC bucket; 30, 45 or 60 for the last 30, 45 or 60 minutes, read from 15-minute UTC buckets (kept for the last hour only), so the oldest bucket is counted whole and the covered span reported in periodSeconds is up to 15 minutes more. For longer windows use periodStartAt or periodStart. Cannot be combined with periodStartAt or periodStart. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
   - `periodStartAt` — number — Services topic only. Start of the stats window in epoch milliseconds, instead of periodMinutes: stats cover everything from this time up to now, for example the start of a shift. It must be on an hour boundary in UTC (stats are kept in hourly UTC buckets, so a start that is not a full UTC hour, such as 08:30, is rejected) and not in the future, otherwise a validation error is returned. The window is exact: windowStartedAt equals this value and periodSeconds is the time since it. It does not slide: the covered span grows until you ask again with a new start. Stats are kept for 24 hours, so a start older than that is clamped to the oldest hour kept (see windowStartedAt for what you got). Cannot be combined with periodMinutes or periodStart. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-  - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets; use utcOffsetMinutes to say where the day starts (UTC when omitted). The window start moves to the new day by itself at midnight, so the subscription never needs renewing. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
-  - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for 0 (UTC day).
+  - `periodStart` — string — Services topic only. Start of the stats window at the start of the current day, instead of periodMinutes. The only value is "today". The window is exact and covers the day up to now, read from hourly buckets. The day is the one of each service's PBX, in the time zone the PBX reports (the UTC day while the PBX has reported none); a PBX in a part-hour zone starts its day at the previous whole hour. The window start moves to the new day by itself at the PBX's midnight, so the subscription never needs renewing. The day's offset is taken from the PBX's zone when subscribing: a daylight saving switch, or a PBX that changes its zone, is counted after the next subscribe (API Gateway closes a connection within 2 hours, and the client subscribes again). utcOffsetMinutes overrides it. Cannot be combined with periodMinutes or periodStartAt. Subscribing again with the same filter replaces the previous settings. Ignored for other topics.
+  - `utcOffsetMinutes` — number — Services topic only. With periodStart: offset of the day start from UTC in minutes, for example 120 for UTC+2 or -300 for UTC-5. Must be a whole number of hours between -720 and 840, because stats are kept in hourly UTC buckets; time zones with a half-hour or 45-minute offset are not supported (use periodStartAt there). The offset is fixed for the subscription: subscribe again when daylight saving time changes it. Omit for the day of each service's PBX (see periodStart), which is what a client normally wants. This shape is deprecated: Omit it: periodStart "today" counts the day of each service's PBX. _(deprecated)_
   - `serviceLevelSeconds` — number — Services topic only. Service-level target in seconds for answeredWithinSl on the subscribe snapshot and later service_stats_update events. Omit for 20; otherwise one of 5, 10, 15, 20, 25, 30. Subscribing again with the same filter replaces the previous settings. A connection subscribed both to all services and to a specific service gets the specific subscription's settings for that service. Ignored for other topics.
 
 **`WebsocketSubscribedEvent`**
@@ -24301,6 +24545,8 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `media` — array
     - _array of_ `string`
   - `quoteMessageId` — string
+  - `campaignId` — string — The campaignId of a campaign send.
+  - `clientMessageId` — string — The clientMessageId of a campaign send.
 
 **`WhatsAppInboundEvent`**
 
@@ -24318,6 +24564,8 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `media` — array
     - _array of_ `string`
   - `quoteMessageId` — string
+  - `campaignId` — string — The campaignId of a campaign send.
+  - `clientMessageId` — string — The clientMessageId of a campaign send.
 
 **`WhatsAppInboundEventData`**
 
@@ -24330,10 +24578,12 @@ _An RCS delivery report, delivered to an integration's webhook_
 - `media` — array
   - _array of_ `string`
 - `quoteMessageId` — string
+- `campaignId` — string — The campaignId of a campaign send.
+- `clientMessageId` — string — The clientMessageId of a campaign send.
 
 **`WhatsAppStatus`**
 
-_Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them._
+_Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes._
 
 - string _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
 
@@ -24347,11 +24597,14 @@ _Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Cla
   - `from` — string **(required)** _(minLen=3)_
   - `to` — string **(required)** _(minLen=3)_
   - `id` — string **(required)**
-  - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+  - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
   - `reason` — string **(required)**
   - `channel` — string _(default=whatsapp)_
   - `parts` — number
   - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+  - `campaignId` — string — The campaignId of a campaign send.
+  - `clientMessageId` — string — The clientMessageId of a campaign send.
+  - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
 
 **`WhatsAppStatusEvent`**
 
@@ -24363,22 +24616,28 @@ _Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Cla
   - `from` — string **(required)** _(minLen=3)_
   - `to` — string **(required)** _(minLen=3)_
   - `id` — string **(required)**
-  - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+  - `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
   - `reason` — string **(required)**
   - `channel` — string _(default=whatsapp)_
   - `parts` — number
   - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+  - `campaignId` — string — The campaignId of a campaign send.
+  - `clientMessageId` — string — The clientMessageId of a campaign send.
+  - `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
 
 **`WhatsAppStatusEventData`**
 
 - `from` — string **(required)** _(minLen=3)_
 - `to` — string **(required)** _(minLen=3)_
 - `id` — string **(required)**
-- `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event. Classound emits QUEUED, SENT, DELIVERED (a provider read report is sent as DELIVERED), DELETED, 24H_CHANNEL_CLOSED and FAILED. ERROR and READ are not emitted by Classound; do not remove them while consumers may still receive them. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
+- `status` — string **(required)** — Delivery status of an outbound WhatsApp message in a WHATSAPP.STATUS event; READ comes for campaign messages only and ERROR never comes. _(enum: `QUEUED`, `SENT`, `DELIVERED`, `FAILED`, `ERROR`, `READ`, `DELETED`, `24H_CHANNEL_CLOSED`)_
 - `reason` — string **(required)**
 - `channel` — string _(default=whatsapp)_
 - `parts` — number
 - `batchId` — string — Broadcast batch id from the a2s send response; correlates the status back to the originating API call. Absent for non-broadcast messages.
+- `campaignId` — string — The campaignId of a campaign send.
+- `clientMessageId` — string — The clientMessageId of a campaign send.
+- `supplierCode` — string — The supplier's result code, such as 112007; campaign messages only.
 
 **`WilmaChatArtifact`**
 

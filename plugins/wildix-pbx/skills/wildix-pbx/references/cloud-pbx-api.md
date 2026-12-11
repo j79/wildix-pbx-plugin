@@ -10,7 +10,7 @@ _OpenAPI: WMS Permissions service — version v1_
 
 ### AiDataBoost
 
-#### `POST` `/v1/permissions/ai_data_boost/check` 🆕
+#### `POST` `/v1/permissions/ai_data_boost/check`
 
 Checks whether a user can access AI and Data Boost settings for the target PBX.
 
@@ -244,7 +244,7 @@ Checks the `can use: Analytics` permissions for a specific user for the target.
 
 ### UseXCaracal
 
-#### `POST` `/v1/permissions/use_x_caracal/check` 🆕
+#### `POST` `/v1/permissions/use_x_caracal/check`
 
 Checks whether a specific user may use x-caracal: the `can use: x-caracal` permission of the user's ACL group and the x-caracal licence of the PBX.
 

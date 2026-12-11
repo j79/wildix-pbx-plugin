@@ -8,6 +8,50 @@ _OpenAPI: WMS server service — version —_
 
 ### Colleagues
 
+#### `GET` `/api/v1/Colleagues/` 🆕
+
+- operationId: `ListColleagues`
+- **Parameters**
+  - `search` (query) — string — A string to search for in `searchFields` (logical OR over the fields).
+  - `searchFields` (query) — string — Comma-separated field names to search in, e.g. `name,email`. Default: name, extension, officePhone, mobilePhone, faxNumber, email, department.
+  - `searchStrategy` (query) — string _(enum: `contain`, `startsWith`)_
+  - `start` (query) — number — The result offset (>= 0).
+  - `count` (query) — number — Maximum number of records (>= 0). 0, a missing value or anything above 16000 means 1500.
+  - `sort` (query) — string — The field to sort by. _(enum: `extension`, `officePhone`, `mobilePhone`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, `login`, … (+5))_
+  - `dir` (query) — string _(enum: `asc`, `desc`)_
+  - `fields` (query) — string — Comma-separated field names to return, e.g. `id,name,extension`. Default: all fields.
+  - `filter[id][]` (query) — array — Only colleagues with one of these ids (logical OR).
+  - `filter[extension][]` (query) — array — Only colleagues with one of these extensions (logical OR).
+  - `filter[email][]` (query) — array — Only colleagues with one of these emails (logical OR).
+- **Response 200** (`ListColleaguesResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — ListColleaguesResult **(required)**
+    - `total` — number **(required)** — Total number of matching colleagues (before start/count paging).
+    - `records` — array **(required)**
+      - _array of_ `PbxListedColleague`
+        - `id` — string
+        - `name` — any
+        - `login` — string
+        - `extension` — any
+        - `officePhone` — any
+        - `mobilePhone` — any
+        - `faxNumber` — any
+        - `email` — any
+        - `pbxDn` — string
+        - `pbx` — string
+        - `role` — string _(enum: `admin`, `user`, `fax`, `park_orbit`, `room`)_
+        - `groupName` — string
+        - `groupDn` — string
+        - `language` — string
+        - `dialplan` — string
+        - `faxDialplan` — string
+        - `department` — any
+        - `picture` — any
+        - `sourceId` — string
+        - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+        - `jid` — string
+- Errors: `400`, `401`, `403`
+
 #### `GET` `/api/v1/Colleagues/{id}/`
 
 - operationId: `GetColleagueById`
@@ -35,7 +79,7 @@ _OpenAPI: WMS server service — version —_
     - `department` — string
     - `picture` — string **(required)**
     - `sourceId` — string
-    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `jid` — string **(required)**
 - Errors: `401`, `403`
 
@@ -89,7 +133,7 @@ _OpenAPI: WMS server service — version —_
         - `department` — string
         - `picture` — string **(required)**
         - `sourceId` — string
-        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
         - `jid` — string **(required)**
     - `total` — number **(required)**
 - Errors: `401`, `403`
@@ -113,7 +157,7 @@ _OpenAPI: WMS server service — version —_
   - `login` — string
   - `password` — string
   - `sipPassword` — string
-  - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - **Response 200** (`CreatePbxColleagueResponseContent`)
   - `type` — string **(required)** _(enum: `result`, `error`)_
   - `result` — PbxColleague **(required)**
@@ -136,7 +180,7 @@ _OpenAPI: WMS server service — version —_
     - `department` — string
     - `picture` — string **(required)**
     - `sourceId` — string
-    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `jid` — string **(required)**
 - Errors: `401`, `403`
 
@@ -161,7 +205,7 @@ _OpenAPI: WMS server service — version —_
   - `login` — string
   - `password` — string
   - `sipPassword` — string
-  - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `picture` — string
 - **Response 200** (`UpdatePbxColleagueResponseContent`)
   - `type` — string **(required)** _(enum: `result`, `error`)_
@@ -185,7 +229,7 @@ _OpenAPI: WMS server service — version —_
     - `department` — string
     - `picture` — string **(required)**
     - `sourceId` — string
-    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `jid` — string **(required)**
 - Errors: `401`, `403`
 
@@ -306,7 +350,7 @@ Get the list of all available Call groups on the PBX.
     - `adminRules` — string **(required)**
 - Errors: `401`, `403`
 
-#### `GET` `/api/v1/pbx/aclgroups/` 🆕
+#### `GET` `/api/v1/pbx/aclgroups/`
 
 - operationId: `ListPbxAclGroups`
 - **Parameters**
@@ -384,6 +428,217 @@ Get the settings of a specific Call group on the PBX.
         - `paused` — string **(required)**
         - `actionID` — string **(required)**
 - Errors: `401`, `403`
+
+### PBX
+
+#### `GET` `/api/v1/PBX/candidates` 🆕
+
+- operationId: `GetPbxCandidates`
+- **Response 200** (`GetPbxCandidatesResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — PbxCandidatesResult **(required)**
+    - `networkAddresses` — array **(required)** — Addresses to try, best first; the last one is the PBX domain, e.g. `my-pbx.wildixin.com`.
+      - _array of_ `string`
+    - `ports` — array **(required)** — HTTPS ports, as strings; always starts with `443`.
+      - _array of_ `string`
+    - `failovers` — array **(required)** — Failover PBXes, in no guaranteed order: the PBX does not sort them by priority. Empty when there are none.
+      - _array of_ `PbxFailoverCandidates`
+        - `networkAddresses` — array **(required)**
+          - _array of_ `string`
+        - `ports` — array **(required)**
+          - _array of_ `string`
+- Errors: `401`, `403`
+
+#### `GET` `/api/v1/PBX/ping` 🆕
+
+- operationId: `PingPbx`
+- **Response 200** (`PingPbxResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — string **(required)** — Always `Pong`.
+- Errors: `401`, `403`
+
+#### `GET` `/api/v1/pbx/settings` 🆕
+
+- operationId: `GetPbxSettings`
+- **Response 200** (`GetPbxSettingsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — any **(required)** — PBX settings keyed by name, e.g. `host`, `customSecurePort`, `tlsVersion`, `wmsNetworkRole`.
+- Errors: `401`, `403`
+
+### Personal
+
+#### `PUT` `/api/v1/Personal/Presence/` 🆕
+
+- operationId: `SetPersonalPresence`
+- **Request body** (`application/json` — `SetPersonalPresenceRequestContent`) **(required)**
+  - `status` — string **(required)** _(enum: `available`, `away`, `dnd`, `mur`)_
+  - `message` — string — Free-text status message. Empty or absent clears it.
+  - `until` — string — When the status expires, as `dd/MM/yyyy HH:mm` in UTC, e.g. `19/09/2017 11:30`. Must be in the future. Empty or absent means no expiry.
+- **Response 200** (`SetPersonalPresenceResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — string **(required)** _(enum: `Success`)_
+- Errors: `400`, `401`, `403`, `404`
+
+#### `GET` `/api/v1/personal/settings` 🆕
+
+- operationId: `GetPersonalSettings`
+- **Parameters**
+  - `fields` (query) — string — Comma-separated groups to return: features, personal, ringtones, fkeys, sharedvm, cwtone, contactCenter, popupUrl, telephony. Default: all of these.
+- **Response 200** (`GetPersonalSettingsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — any **(required)** — Settings groups keyed by name.
+- Errors: `401`, `403`
+
+#### `PUT` `/api/v1/personal/settings` 🆕
+
+- operationId: `UpdatePersonalSettings`
+- **Request body** (`application/json` — `UpdatePersonalSettingsRequestContent`) **(required)**
+  - `settings` — any **(required)** — The groups to change, e.g. `{"personal": {"email": "a@b.c", "mobilePhone": "123"}, "features": {...}, "fkeys": {...}, "telephony": {"currentServiceId": "3"}, "contactCenter": {...}}`.
+- **Response 200** (`UpdatePersonalSettingsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — string **(required)** _(enum: `success`, `fail`)_
+- Errors: `401`, `403`
+
+#### `GET` `/api/v2/personal/features` 🆕
+
+- operationId: `GetPersonalFeatures`
+- **Parameters**
+  - `fields` (query) — string — Comma-separated feature groups to return: personal, callClasses, telephony, functionKeys, contactCenter, roster. Default: all.
+- **Response 200** (`GetPersonalFeaturesResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — any **(required)** — Feature groups keyed by name, e.g. `{"personal": {...}, "telephony": {...}}`.
+- Errors: `401`, `403`
+
+#### `POST` `/api/v2/personal/features` 🆕
+
+- operationId: `UpdatePersonalFeatures`
+- **Request body** (`application/json` — `UpdatePersonalFeaturesInputPayload`) **(required)**
+  - any
+- **Response 200** (`UpdatePersonalFeaturesResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — boolean **(required)** — Whether the features were saved. `false` arrives with HTTP 200.
+- Errors: `401`, `403`
+
+### Voicemail
+
+#### `GET` `/api/v1/VoiceMail/` 🆕
+
+- operationId: `ListVoicemails`
+- **Parameters**
+  - `filter[folder]` (query) — string — Comma-separated folders to list: `INBOX` (new), `Old` (read), or `INBOX,Old`. Default: both.
+- **Response 200** (`ListVoicemailsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — PbxVoicemailsResult **(required)**
+    - `total` — number **(required)**
+    - `records` — array **(required)** — Newest first (by origtime).
+      - _array of_ `PbxVoicemail`
+        - `msg_id` — string **(required)** — Message id; what `{ids}` takes. Always set.
+        - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+        - `file` — string **(required)** — Metadata file name, e.g. `msg0002.txt`.
+        - `path` — string **(required)** — Audio path under `/spoolview/voicemail/`, e.g. `379/INBOX/msg1452598652-1720752116.mp3`. Empty when there is no audio.
+        - `duration` — string — Duration in seconds, as a string.
+        - `origtime` — string — Recording time in Unix seconds, as a string.
+        - `origdate` — string — Human-readable recording time, e.g. `Tue Jan 12 11:37:29 AM UTC 2016`.
+        - `callerid` — string — Caller id, e.g. `Sergey Sinina <319>`.
+        - `origmailbox` — string — Mailbox the message was left in.
+        - `exten` — string
+        - `context` — string
+        - `macrocontext` — string
+        - `priority` — string
+        - `callerchan` — string
+        - `rdnis` — string
+        - `category` — string
+        - `flag` — string
+        - `missed` — string
+        - `callerlang` — string
+        - `cds_upload_status` — string — CDS upload state, e.g. `success` or `failed`, when CDS storage is used.
+        - `converted_format` — string — Format of the converted audio, e.g. `mp3` or `wav`, when converted.
+        - `url` — string
+- Errors: `401`, `403`
+
+#### `PUT` `/api/v1/VoiceMail/{ids}/` 🆕
+
+- operationId: `UpdateVoicemails`
+- **Parameters**
+  - `ids` (path) — string **(required)** — One message id, or several joined by commas.
+- **Request body** (`application/json` — `UpdateVoicemailsRequestContent`) **(required)**
+  - `data` — PbxVoicemailUpdateData **(required)**
+    - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+- **Response 200** (`UpdateVoicemailsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — any — See PbxVoicemailChangeResult.
+- Errors: `400`, `401`, `403`
+
+#### `DELETE` `/api/v1/VoiceMail/{ids}/` 🆕
+
+- operationId: `DeleteVoicemails`
+- **Parameters**
+  - `ids` (path) — string **(required)** — One message id, or several joined by commas.
+- **Response 200** (`DeleteVoicemailsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — any — See PbxVoicemailChangeResult.
+- Errors: `401`, `403`
+
+#### `GET` `/api/v1/user/{extension}/voicemail/` 🆕
+
+- operationId: `ListUserVoicemails`
+- **Parameters**
+  - `extension` (path) — string **(required)** — The mailbox owner's extension (not its user id).
+  - `filter[folder]` (query) — string — Comma-separated folders to list: `INBOX` (new), `Old` (read), or `INBOX,Old`. Default: both.
+- **Response 200** (`ListUserVoicemailsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — PbxVoicemailsResult **(required)**
+    - `total` — number **(required)**
+    - `records` — array **(required)** — Newest first (by origtime).
+      - _array of_ `PbxVoicemail`
+        - `msg_id` — string **(required)** — Message id; what `{ids}` takes. Always set.
+        - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+        - `file` — string **(required)** — Metadata file name, e.g. `msg0002.txt`.
+        - `path` — string **(required)** — Audio path under `/spoolview/voicemail/`, e.g. `379/INBOX/msg1452598652-1720752116.mp3`. Empty when there is no audio.
+        - `duration` — string — Duration in seconds, as a string.
+        - `origtime` — string — Recording time in Unix seconds, as a string.
+        - `origdate` — string — Human-readable recording time, e.g. `Tue Jan 12 11:37:29 AM UTC 2016`.
+        - `callerid` — string — Caller id, e.g. `Sergey Sinina <319>`.
+        - `origmailbox` — string — Mailbox the message was left in.
+        - `exten` — string
+        - `context` — string
+        - `macrocontext` — string
+        - `priority` — string
+        - `callerchan` — string
+        - `rdnis` — string
+        - `category` — string
+        - `flag` — string
+        - `missed` — string
+        - `callerlang` — string
+        - `cds_upload_status` — string — CDS upload state, e.g. `success` or `failed`, when CDS storage is used.
+        - `converted_format` — string — Format of the converted audio, e.g. `mp3` or `wav`, when converted.
+        - `url` — string
+- Errors: `401`, `403`, `404`
+
+#### `PUT` `/api/v1/user/{extension}/voicemail/{ids}/` 🆕
+
+- operationId: `UpdateUserVoicemails`
+- **Parameters**
+  - `extension` (path) — string **(required)** — The mailbox owner's extension (not its user id).
+  - `ids` (path) — string **(required)** — One message id, or several joined by commas.
+- **Request body** (`application/json` — `UpdateUserVoicemailsRequestContent`) **(required)**
+  - `data` — PbxVoicemailUpdateData **(required)**
+    - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+- **Response 200** (`UpdateUserVoicemailsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — any — See PbxVoicemailChangeResult.
+- Errors: `400`, `401`, `403`, `404`
+
+#### `DELETE` `/api/v1/user/{extension}/voicemail/{ids}/` 🆕
+
+- operationId: `DeleteUserVoicemails`
+- **Parameters**
+  - `extension` (path) — string **(required)** — The mailbox owner's extension (not its user id).
+  - `ids` (path) — string **(required)** — One message id, or several joined by commas.
+- **Response 200** (`DeleteUserVoicemailsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — any — See PbxVoicemailChangeResult.
+- Errors: `401`, `403`, `404`
 
 ### Broadcasts
 
@@ -620,9 +875,23 @@ Update OAuth2 client in the PBX.
     - `department` — string
     - `picture` — string **(required)**
     - `sourceId` — string
-    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `jid` — string **(required)**
 - Errors: `401`, `403`
+
+#### `PUT` `/api/v1/user/{extension}/presence/` 🆕
+
+- operationId: `SetUserPresence`
+- **Parameters**
+  - `extension` (path) — string **(required)** — The target user's extension (not its user id).
+- **Request body** (`application/json` — `SetUserPresenceRequestContent`) **(required)**
+  - `status` — string **(required)** _(enum: `available`, `away`, `dnd`, `mur`)_
+  - `message` — string — Free-text status message. Empty or absent clears it.
+  - `until` — string — When the status expires, as `dd/MM/yyyy HH:mm` in UTC, e.g. `19/09/2017 11:30`. Must be in the future. Empty or absent means no expiry.
+- **Response 200** (`SetUserPresenceResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — string **(required)** _(enum: `Success`)_
+- Errors: `400`, `401`, `403`, `404`
 
 ### Call Control
 
@@ -769,7 +1038,7 @@ Update OAuth2 client in the PBX.
 
 ### Schemas appendix — Cloud PBX Server API
 
-<details><summary>94 component schemas</summary>
+<details><summary>126 component schemas</summary>
 
 **`AclGroup`**
 
@@ -994,7 +1263,7 @@ Update OAuth2 client in the PBX.
 - `login` — string
 - `password` — string
 - `sipPassword` — string
-- `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`CreatePbxColleagueResponseContent`**
 
@@ -1019,7 +1288,7 @@ Update OAuth2 client in the PBX.
   - `department` — string
   - `picture` — string **(required)**
   - `sourceId` — string
-  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `jid` — string **(required)**
 
 **`CreatePbxOAuth2ClientRequestContent`**
@@ -1057,6 +1326,16 @@ Update OAuth2 client in the PBX.
 
 - `type` — object **(required)**
 - `result` — string **(required)**
+
+**`DeleteUserVoicemailsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — any — See PbxVoicemailChangeResult.
+
+**`DeleteVoicemailsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — any — See PbxVoicemailChangeResult.
 
 **`GetCallQueuesSettingsResponseContent`**
 
@@ -1117,7 +1396,7 @@ Update OAuth2 client in the PBX.
   - `department` — string
   - `picture` — string **(required)**
   - `sourceId` — string
-  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `jid` — string **(required)**
 
 **`GetDepartmentsResponseContent`**
@@ -1204,6 +1483,21 @@ Update OAuth2 client in the PBX.
       - `smsNumber` — string
 - `total` — number **(required)**
 
+**`GetPbxCandidatesResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — PbxCandidatesResult **(required)**
+  - `networkAddresses` — array **(required)** — Addresses to try, best first; the last one is the PBX domain, e.g. `my-pbx.wildixin.com`.
+    - _array of_ `string`
+  - `ports` — array **(required)** — HTTPS ports, as strings; always starts with `443`.
+    - _array of_ `string`
+  - `failovers` — array **(required)** — Failover PBXes, in no guaranteed order: the PBX does not sort them by priority. Empty when there are none.
+    - _array of_ `PbxFailoverCandidates`
+      - `networkAddresses` — array **(required)**
+        - _array of_ `string`
+      - `ports` — array **(required)**
+        - _array of_ `string`
+
 **`GetPbxColleaguesDir`**
 
 - string _(enum: `asc`, `desc`)_
@@ -1233,7 +1527,7 @@ Update OAuth2 client in the PBX.
       - `department` — string
       - `picture` — string **(required)**
       - `sourceId` — string
-      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
       - `jid` — string **(required)**
   - `total` — number **(required)**
 
@@ -1260,7 +1554,7 @@ Update OAuth2 client in the PBX.
     - `department` — string
     - `picture` — string **(required)**
     - `sourceId` — string
-    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `jid` — string **(required)**
 - `total` — number **(required)**
 
@@ -1289,6 +1583,11 @@ Update OAuth2 client in the PBX.
     - `secret` — string **(required)**
     - `created` — number **(required)**
     - `expireTime` — number **(required)**
+
+**`GetPbxSettingsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — any **(required)** — PBX settings keyed by name, e.g. `host`, `customSecurePort`, `tlsVersion`, `wmsNetworkRole`.
 
 **`GetPbxesResponseContent`**
 
@@ -1320,6 +1619,11 @@ Update OAuth2 client in the PBX.
     - `isUpdateNeeded` — boolean **(required)**
     - `dn` — string **(required)**
 
+**`GetPersonalFeaturesResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — any **(required)** — Feature groups keyed by name, e.g. `{"personal": {...}, "telephony": {...}}`.
+
 **`GetPersonalInfoResponseContent`**
 
 - `type` — string **(required)** _(enum: `result`, `error`)_
@@ -1343,8 +1647,69 @@ Update OAuth2 client in the PBX.
   - `department` — string
   - `picture` — string **(required)**
   - `sourceId` — string
-  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `jid` — string **(required)**
+
+**`GetPersonalSettingsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — any **(required)** — Settings groups keyed by name.
+
+**`ListColleaguesResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — ListColleaguesResult **(required)**
+  - `total` — number **(required)** — Total number of matching colleagues (before start/count paging).
+  - `records` — array **(required)**
+    - _array of_ `PbxListedColleague`
+      - `id` — string
+      - `name` — any
+      - `login` — string
+      - `extension` — any
+      - `officePhone` — any
+      - `mobilePhone` — any
+      - `faxNumber` — any
+      - `email` — any
+      - `pbxDn` — string
+      - `pbx` — string
+      - `role` — string _(enum: `admin`, `user`, `fax`, `park_orbit`, `room`)_
+      - `groupName` — string
+      - `groupDn` — string
+      - `language` — string
+      - `dialplan` — string
+      - `faxDialplan` — string
+      - `department` — any
+      - `picture` — any
+      - `sourceId` — string
+      - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+      - `jid` — string
+
+**`ListColleaguesResult`**
+
+- `total` — number **(required)** — Total number of matching colleagues (before start/count paging).
+- `records` — array **(required)**
+  - _array of_ `PbxListedColleague`
+    - `id` — string
+    - `name` — any
+    - `login` — string
+    - `extension` — any
+    - `officePhone` — any
+    - `mobilePhone` — any
+    - `faxNumber` — any
+    - `email` — any
+    - `pbxDn` — string
+    - `pbx` — string
+    - `role` — string _(enum: `admin`, `user`, `fax`, `park_orbit`, `room`)_
+    - `groupName` — string
+    - `groupDn` — string
+    - `language` — string
+    - `dialplan` — string
+    - `faxDialplan` — string
+    - `department` — any
+    - `picture` — any
+    - `sourceId` — string
+    - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+    - `jid` — string
 
 **`ListPbxAclGroupsResponseContent`**
 
@@ -1414,6 +1779,66 @@ Update OAuth2 client in the PBX.
   - `userAgent` — string **(required)**
   - `contact` — string **(required)**
   - `active` — boolean **(required)**
+
+**`ListUserVoicemailsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — PbxVoicemailsResult **(required)**
+  - `total` — number **(required)**
+  - `records` — array **(required)** — Newest first (by origtime).
+    - _array of_ `PbxVoicemail`
+      - `msg_id` — string **(required)** — Message id; what `{ids}` takes. Always set.
+      - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+      - `file` — string **(required)** — Metadata file name, e.g. `msg0002.txt`.
+      - `path` — string **(required)** — Audio path under `/spoolview/voicemail/`, e.g. `379/INBOX/msg1452598652-1720752116.mp3`. Empty when there is no audio.
+      - `duration` — string — Duration in seconds, as a string.
+      - `origtime` — string — Recording time in Unix seconds, as a string.
+      - `origdate` — string — Human-readable recording time, e.g. `Tue Jan 12 11:37:29 AM UTC 2016`.
+      - `callerid` — string — Caller id, e.g. `Sergey Sinina <319>`.
+      - `origmailbox` — string — Mailbox the message was left in.
+      - `exten` — string
+      - `context` — string
+      - `macrocontext` — string
+      - `priority` — string
+      - `callerchan` — string
+      - `rdnis` — string
+      - `category` — string
+      - `flag` — string
+      - `missed` — string
+      - `callerlang` — string
+      - `cds_upload_status` — string — CDS upload state, e.g. `success` or `failed`, when CDS storage is used.
+      - `converted_format` — string — Format of the converted audio, e.g. `mp3` or `wav`, when converted.
+      - `url` — string
+
+**`ListVoicemailsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — PbxVoicemailsResult **(required)**
+  - `total` — number **(required)**
+  - `records` — array **(required)** — Newest first (by origtime).
+    - _array of_ `PbxVoicemail`
+      - `msg_id` — string **(required)** — Message id; what `{ids}` takes. Always set.
+      - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+      - `file` — string **(required)** — Metadata file name, e.g. `msg0002.txt`.
+      - `path` — string **(required)** — Audio path under `/spoolview/voicemail/`, e.g. `379/INBOX/msg1452598652-1720752116.mp3`. Empty when there is no audio.
+      - `duration` — string — Duration in seconds, as a string.
+      - `origtime` — string — Recording time in Unix seconds, as a string.
+      - `origdate` — string — Human-readable recording time, e.g. `Tue Jan 12 11:37:29 AM UTC 2016`.
+      - `callerid` — string — Caller id, e.g. `Sergey Sinina <319>`.
+      - `origmailbox` — string — Mailbox the message was left in.
+      - `exten` — string
+      - `context` — string
+      - `macrocontext` — string
+      - `priority` — string
+      - `callerchan` — string
+      - `rdnis` — string
+      - `category` — string
+      - `flag` — string
+      - `missed` — string
+      - `callerlang` — string
+      - `cds_upload_status` — string — CDS upload state, e.g. `success` or `failed`, when CDS storage is used.
+      - `converted_format` — string — Format of the converted audio, e.g. `mp3` or `wav`, when converted.
+      - `url` — string
 
 **`NotificationsOutputResult`**
 
@@ -1559,6 +1984,19 @@ Update OAuth2 client in the PBX.
   - `ringing` — boolean
 - `smsNumber` — string
 
+**`PbxCandidatesResult`**
+
+- `networkAddresses` — array **(required)** — Addresses to try, best first; the last one is the PBX domain, e.g. `my-pbx.wildixin.com`.
+  - _array of_ `string`
+- `ports` — array **(required)** — HTTPS ports, as strings; always starts with `443`.
+  - _array of_ `string`
+- `failovers` — array **(required)** — Failover PBXes, in no guaranteed order: the PBX does not sort them by priority. Empty when there are none.
+  - _array of_ `PbxFailoverCandidates`
+    - `networkAddresses` — array **(required)**
+      - _array of_ `string`
+    - `ports` — array **(required)**
+      - _array of_ `string`
+
 **`PbxColleague`**
 
 - `id` — string **(required)**
@@ -1580,7 +2018,7 @@ Update OAuth2 client in the PBX.
 - `department` — string
 - `picture` — string **(required)**
 - `sourceId` — string
-- `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `jid` — string **(required)**
 
 **`PbxColleagueRole`**
@@ -1605,6 +2043,13 @@ Update OAuth2 client in the PBX.
   - _array of_ `PbxDepartment`
     - _(nesting depth limit — see `PbxDepartment` in the Schemas appendix)_
 
+**`PbxFailoverCandidates`**
+
+- `networkAddresses` — array **(required)**
+  - _array of_ `string`
+- `ports` — array **(required)**
+  - _array of_ `string`
+
 **`PbxGroup`**
 
 - `dn` — string **(required)** — Example: gid=14082460,o=com0,dc=wildix
@@ -1614,7 +2059,31 @@ Update OAuth2 client in the PBX.
 
 **`PbxLicenseType`**
 
-- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+
+**`PbxListedColleague`**
+
+- `id` — string
+- `name` — any
+- `login` — string
+- `extension` — any
+- `officePhone` — any
+- `mobilePhone` — any
+- `faxNumber` — any
+- `email` — any
+- `pbxDn` — string
+- `pbx` — string
+- `role` — string _(enum: `admin`, `user`, `fax`, `park_orbit`, `room`)_
+- `groupName` — string
+- `groupDn` — string
+- `language` — string
+- `dialplan` — string
+- `faxDialplan` — string
+- `department` — any
+- `picture` — any
+- `sourceId` — string
+- `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+- `jid` — string
 
 **`PbxOAuth2Client`**
 
@@ -1638,6 +2107,80 @@ Update OAuth2 client in the PBX.
 - `created` — number **(required)**
 - `expireTime` — number **(required)**
 
+**`PbxPresenceStatus`**
+
+- string _(enum: `available`, `away`, `dnd`, `mur`)_
+
+**`PbxUpdateStatus`**
+
+- string _(enum: `success`, `fail`)_
+
+**`PbxVoicemail`**
+
+- `msg_id` — string **(required)** — Message id; what `{ids}` takes. Always set.
+- `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+- `file` — string **(required)** — Metadata file name, e.g. `msg0002.txt`.
+- `path` — string **(required)** — Audio path under `/spoolview/voicemail/`, e.g. `379/INBOX/msg1452598652-1720752116.mp3`. Empty when there is no audio.
+- `duration` — string — Duration in seconds, as a string.
+- `origtime` — string — Recording time in Unix seconds, as a string.
+- `origdate` — string — Human-readable recording time, e.g. `Tue Jan 12 11:37:29 AM UTC 2016`.
+- `callerid` — string — Caller id, e.g. `Sergey Sinina <319>`.
+- `origmailbox` — string — Mailbox the message was left in.
+- `exten` — string
+- `context` — string
+- `macrocontext` — string
+- `priority` — string
+- `callerchan` — string
+- `rdnis` — string
+- `category` — string
+- `flag` — string
+- `missed` — string
+- `callerlang` — string
+- `cds_upload_status` — string — CDS upload state, e.g. `success` or `failed`, when CDS storage is used.
+- `converted_format` — string — Format of the converted audio, e.g. `mp3` or `wav`, when converted.
+- `url` — string
+
+**`PbxVoicemailFolder`**
+
+- string _(enum: `INBOX`, `Old`)_
+
+**`PbxVoicemailUpdateData`**
+
+- `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+
+**`PbxVoicemailsResult`**
+
+- `total` — number **(required)**
+- `records` — array **(required)** — Newest first (by origtime).
+  - _array of_ `PbxVoicemail`
+    - `msg_id` — string **(required)** — Message id; what `{ids}` takes. Always set.
+    - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+    - `file` — string **(required)** — Metadata file name, e.g. `msg0002.txt`.
+    - `path` — string **(required)** — Audio path under `/spoolview/voicemail/`, e.g. `379/INBOX/msg1452598652-1720752116.mp3`. Empty when there is no audio.
+    - `duration` — string — Duration in seconds, as a string.
+    - `origtime` — string — Recording time in Unix seconds, as a string.
+    - `origdate` — string — Human-readable recording time, e.g. `Tue Jan 12 11:37:29 AM UTC 2016`.
+    - `callerid` — string — Caller id, e.g. `Sergey Sinina <319>`.
+    - `origmailbox` — string — Mailbox the message was left in.
+    - `exten` — string
+    - `context` — string
+    - `macrocontext` — string
+    - `priority` — string
+    - `callerchan` — string
+    - `rdnis` — string
+    - `category` — string
+    - `flag` — string
+    - `missed` — string
+    - `callerlang` — string
+    - `cds_upload_status` — string — CDS upload state, e.g. `success` or `failed`, when CDS storage is used.
+    - `converted_format` — string — Format of the converted audio, e.g. `mp3` or `wav`, when converted.
+    - `url` — string
+
+**`PingPbxResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — string **(required)** — Always `Pong`.
+
 **`ReloadBroadcastsResponseContent`**
 
 - `type` — string **(required)** _(enum: `result`, `error`)_
@@ -1650,6 +2193,28 @@ Update OAuth2 client in the PBX.
 **`ResponseType`**
 
 - string _(enum: `result`, `error`)_
+
+**`SetPersonalPresenceRequestContent`**
+
+- `status` — string **(required)** _(enum: `available`, `away`, `dnd`, `mur`)_
+- `message` — string — Free-text status message. Empty or absent clears it.
+- `until` — string — When the status expires, as `dd/MM/yyyy HH:mm` in UTC, e.g. `19/09/2017 11:30`. Must be in the future. Empty or absent means no expiry.
+
+**`SetPersonalPresenceResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — string **(required)** _(enum: `Success`)_
+
+**`SetUserPresenceRequestContent`**
+
+- `status` — string **(required)** _(enum: `available`, `away`, `dnd`, `mur`)_
+- `message` — string — Free-text status message. Empty or absent clears it.
+- `until` — string — When the status expires, as `dd/MM/yyyy HH:mm` in UTC, e.g. `19/09/2017 11:30`. Must be in the future. Empty or absent means no expiry.
+
+**`SetUserPresenceResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — string **(required)** _(enum: `Success`)_
 
 **`UpdatePbxColleagueRequestContent`**
 
@@ -1668,7 +2233,7 @@ Update OAuth2 client in the PBX.
 - `login` — string
 - `password` — string
 - `sipPassword` — string
-- `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `picture` — string
 
 **`UpdatePbxColleagueResponseContent`**
@@ -1694,7 +2259,7 @@ Update OAuth2 client in the PBX.
   - `department` — string
   - `picture` — string **(required)**
   - `sourceId` — string
-  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `jid` — string **(required)**
 
 **`UpdatePbxOAuth2ClientRequestContent`**
@@ -1716,6 +2281,46 @@ Update OAuth2 client in the PBX.
   - `origins` — array **(required)**
     - _array of_ `string`
   - `accessTokenTtl` — number **(required)**
+
+**`UpdatePersonalFeaturesInputPayload`**
+
+_The features to change, as the request body._
+
+- any
+
+**`UpdatePersonalFeaturesResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — boolean **(required)** — Whether the features were saved. `false` arrives with HTTP 200.
+
+**`UpdatePersonalSettingsRequestContent`**
+
+- `settings` — any **(required)** — The groups to change, e.g. `{"personal": {"email": "a@b.c", "mobilePhone": "123"}, "features": {...}, "fkeys": {...}, "telephony": {"currentServiceId": "3"}, "contactCenter": {...}}`.
+
+**`UpdatePersonalSettingsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — string **(required)** _(enum: `success`, `fail`)_
+
+**`UpdateUserVoicemailsRequestContent`**
+
+- `data` — PbxVoicemailUpdateData **(required)**
+  - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+
+**`UpdateUserVoicemailsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — any — See PbxVoicemailChangeResult.
+
+**`UpdateVoicemailsRequestContent`**
+
+- `data` — PbxVoicemailUpdateData **(required)**
+  - `folder` — string **(required)** _(enum: `INBOX`, `Old`)_
+
+**`UpdateVoicemailsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — any — See PbxVoicemailChangeResult.
 
 **`UserDevice`**
 

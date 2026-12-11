@@ -23,6 +23,8 @@ Lists all channels associated with a user. Allows pagination using limit and off
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ListChannels`
 - **Scopes**: `messaging:ListChannels`, `messaging:read`
@@ -117,6 +119,8 @@ Retrieves details of a specific channel by its unique identifier.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetChannel`
 - **Scopes**: `messaging:GetChannel`, `messaging:read`
@@ -208,6 +212,8 @@ Updates the details of an existing channel. This operation can modify channel pr
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UpdateChannel`
 - **Scopes**: `messaging:UpdateChannel`
@@ -356,6 +362,8 @@ Partially updates the details of an existing channel. This operation allows for 
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `PartialUpdateChannel`
 - **Scopes**: `messaging:PartialUpdateChannel`
@@ -505,6 +513,8 @@ Deletes an existing channel. This operation is idempotent, meaning that if the c
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `DeleteChannel`
 - **Scopes**: `messaging:DeleteChannel`
@@ -515,6 +525,18 @@ Deletes an existing channel. This operation is idempotent, meaning that if the c
 #### `POST` `/v2/conversations/channels/{channelId}/assign`
 
 Assigns a channel to a user and/or service, optionally managing members according to a variant.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `AssignChannel`
 - **Scopes**: `messaging:AssignChannel`
@@ -580,6 +602,8 @@ Allows a user to hide an existing channel. This operation requires the channel t
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `HideChannel`
 - **Scopes**: `messaging:HideChannel`
@@ -603,6 +627,8 @@ Allows a user to join an existing channel. This operation requires the channel t
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `JoinChannel`
 - **Scopes**: `messaging:JoinChannel`
@@ -697,6 +723,8 @@ Allows a user to leave an existing channel. This operation requires the channel 
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `LeaveChannel`
 - **Scopes**: `messaging:LeaveChannel`
@@ -714,6 +742,19 @@ Marks the channel with a pin flag.
   The system will automatically remove the channel from pinned list if the user leaves the channel or if the channel is removed.
   This operation is idempotent, meaning that if the channel is already pinned, no error will be thrown.
 
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `PinChannel`
 - **Scopes**: `messaging:PinChannel`
 - **Parameters**
@@ -725,6 +766,18 @@ Marks the channel with a pin flag.
 #### `DELETE` `/v2/conversations/channels/{channelId}/pin`
 
 Removes pin flag from the the channel.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UnpinChannel`
 - **Scopes**: `messaging:UnpinChannel`
@@ -748,6 +801,8 @@ Marks all messages in the specified channel as read by the user. This operation 
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `MarkRead`
 - **Scopes**: `messaging:MarkRead`
@@ -769,6 +824,8 @@ Allows a user to show an existing hidden channel. This operation requires the ch
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ShowChannel`
 - **Scopes**: `messaging:ShowChannel`
@@ -783,6 +840,19 @@ Marks the channel with specified tag.
   A user can have up to 100 channels tagged for a single tag. If a user tries to tag more than 100 channels, the system will remove the oldest channel tagged if the force flag is specified; otherwise, a TaggedChannelsLimitReachedException will be thrown.
   The system will automatically remove the channel from the specified tag if the user leaves the channel or if the channel is removed.
   This operation is idempotent, meaning that if the channel is already tagged, no error will be thrown.
+
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `TagChannel`
 - **Scopes**: `messaging:TagChannel`
@@ -812,6 +882,8 @@ Marks the channel with unread indicator.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `MarkUnread`
 - **Scopes**: `messaging:MarkUnread`
@@ -826,6 +898,18 @@ Marks the channel with unread indicator.
 #### `POST` `/v2/conversations/channels/{channelId}/untag`
 
 Removes specified tag from the the channel.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UntagChannel`
 - **Scopes**: `messaging:UntagChannel`
@@ -849,6 +933,8 @@ Gets the channel ID of an existing or non-existing direct channel between the sp
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetDirectChannelId`
 - **Scopes**: `messaging:GetDirectChannelId`, `messaging:read`
@@ -878,6 +964,8 @@ Gets or creates a direct channel between the specified user and another member.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetOrCreateDirectChannel`
 - **Scopes**: `messaging:GetOrCreateDirectChannel`, `messaging:read`
@@ -976,6 +1064,8 @@ Creates a new group channel with specified members and members to invite.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `CreateGroupChannel`
 - **Scopes**: `messaging:CreateGroupChannel`
@@ -1134,6 +1224,8 @@ Creates a new kite channel with specified widget or email.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `CreateKiteChannel`
 - **Scopes**: `messaging:CreateKiteChannel`
@@ -1472,6 +1564,8 @@ Gets the channel ID of an existing or non-existing channel on a customer messagi
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetMessagingChannelId`
 - **Scopes**: `messaging:GetMessagingChannelId`, `messaging:read`
@@ -1490,6 +1584,18 @@ Gets the channel ID of an existing or non-existing channel on a customer messagi
 #### `POST` `/v2/conversations/messaging/get_or_create_channel`
 
 Gets or creates a channel on a customer messaging channel (see MessagingChannel). The person is named by recipientId, the x-bees user invited for them; recipientNumber names the same person directly. Either value resolves to the channel's own customer id: the Page Scoped ID on Messenger, an opaque supplier identifier and not a phone number, and the phone number on RCS. The channel id carries the channel, so the same person on two channels, or a number that also has an SMS or WhatsApp chat, gets two conversations.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetOrCreateMessagingChannel`
 - **Scopes**: `messaging:GetOrCreateMessagingChannel`, `messaging:read`
@@ -1588,6 +1694,8 @@ Query channels matched specified query. Allows pagination using limit and offset
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `QueryChannels`
 - **Scopes**: `messaging:QueryChannels`, `messaging:read`
@@ -1686,6 +1794,8 @@ Gets the channel ID of an existing or non-existing SMS channel
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetSmsChannelId`
 - **Scopes**: `messaging:GetSmsChannelId`, `messaging:read`
@@ -1702,6 +1812,18 @@ Gets the channel ID of an existing or non-existing SMS channel
 #### `POST` `/v2/conversations/sms/get_or_create_channel`
 
 Gets or creates a SMS channel
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetOrCreateSmsChannel`
 - **Scopes**: `messaging:GetOrCreateSmsChannel`, `messaging:read`
@@ -1798,6 +1920,8 @@ Gets the channel ID of an existing or non-existing telephony channel
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetTelephonyChannelId`
 - **Scopes**: `messaging:GetTelephonyChannelId`, `messaging:read`
@@ -1814,6 +1938,18 @@ Gets the channel ID of an existing or non-existing telephony channel
 #### `POST` `/v2/conversations/telephony/get_or_create_channel`
 
 Gets or creates a telephony channel
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetOrCreateTelephonyChannel`
 - **Scopes**: `messaging:GetOrCreateTelephonyChannel`, `messaging:read`
@@ -1909,6 +2045,8 @@ Gets the channel ID of an existing or non-existing WhatsApp
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetWhatsAppChannelId`
 - **Scopes**: `messaging:GetWhatsAppChannelId`, `messaging:read`
@@ -1925,6 +2063,18 @@ Gets the channel ID of an existing or non-existing WhatsApp
 #### `POST` `/v2/conversations/whatsapp/get_or_create_channel`
 
 Gets or creates a WhatsApp channel
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetOrCreateWhatsAppChannel`
 - **Scopes**: `messaging:GetOrCreateWhatsAppChannel`, `messaging:read`
@@ -2025,6 +2175,8 @@ Create a presigned URL for file upload in the channel.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UploadFile`
 - **Scopes**: `messaging:UploadFile`
@@ -2056,6 +2208,8 @@ Retrieves information about an uploaded file in a specified channel.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 300 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetUploadedFileInfo`
 - **Scopes**: `messaging:GetUploadedFileInfo`
@@ -2090,6 +2244,8 @@ Retrieves a presigned URL for downloading a specific file from a message in a sp
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetFilePresignedDownloadUrl`
 - **Scopes**: `messaging:GetFilePresignedDownloadUrl`, `messaging:read`
@@ -2118,6 +2274,8 @@ Retrieves a list of members for a specific channel. Supports pagination through 
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 300 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ListChannelMembers`
 - **Scopes**: `messaging:ListChannelMembers`, `messaging:read`
@@ -2169,6 +2327,8 @@ If the specified member cannot be added because the account is deactivated in Ge
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `AddChannelMember`
 - **Scopes**: `messaging:AddChannelMember`
@@ -2225,6 +2385,8 @@ If some members cannot be added because their accounts are deactivated in GetStr
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `AddChannelMembers`
 - **Scopes**: `messaging:AddChannelMembers`
@@ -2288,6 +2450,8 @@ Retrieves details of a specific member in a channel. This includes the member's 
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 300 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetChannelMember`
 - **Scopes**: `messaging:GetChannelMember`, `messaging:read`
@@ -2332,6 +2496,8 @@ Deletes a specific member from a channel. This operation is idempotent, meaning 
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `DeleteChannelMember`
 - **Scopes**: `messaging:DeleteChannelMember`
@@ -2355,6 +2521,8 @@ Retrieves a list of members read status for a specific channel. Read status does
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 300 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ListChannelMembersReadStatus`
 - **Scopes**: `messaging:ListChannelMembersReadStatus`, `messaging:read`
@@ -2402,6 +2570,8 @@ If an invitee resolves to an account that is currently deactivated in GetStream,
 | XBS_BOT | 3600 | 600 |
 | PBX | 60 | 150 |
 | PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `Invite`
 - **Scopes**: `messaging:Invite`
@@ -2447,6 +2617,8 @@ Retrieves a list of messages from a specified channel. Supports pagination throu
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ListMessages`
 - **Scopes**: `messaging:ListMessages`, `messaging:read`
@@ -2651,6 +2823,8 @@ Sends a message to a specified channel. This operation requires the channel to b
 | PBX | 3600 | 1800 |
 | XBS_BOT | 10 | 30 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 10 | 30 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `SendMessage`
 - **Scopes**: `messaging:SendMessage`
@@ -2988,6 +3162,8 @@ Retrieves a specific message from a specified channel.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetMessage`
 - **Scopes**: `messaging:GetMessage`, `messaging:read`
@@ -3200,6 +3376,8 @@ Updates an existing message in a specified channel. This operation is idempotent
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UpdateMessage`
 - **Scopes**: `messaging:UpdateMessage`
@@ -3538,6 +3716,8 @@ Partially updates an existing message in a specified channel. This operation req
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `PartialUpdateMessage`
 - **Scopes**: `messaging:PartialUpdateMessage`
@@ -3871,6 +4051,8 @@ Deletes an existing message in a specified channel. This operation is idempotent
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `DeleteMessage`
 - **Scopes**: `messaging:DeleteMessage`
@@ -3893,6 +4075,8 @@ Pins specified message in the message. This operation is idempotent, meaning tha
 | PBX | 3600 | 1800 |
 | XBS_BOT | 10 | 30 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 10 | 30 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `PinMessage`
 - **Scopes**: `messaging:PinMessage`
@@ -3919,6 +4103,8 @@ Unpins the message that was previously pinned. This operation is idempotent, mea
 | PBX | 3600 | 1800 |
 | XBS_BOT | 10 | 30 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 10 | 30 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UnpinMessage`
 - **Scopes**: `messaging:UnpinMessage`
@@ -3942,6 +4128,8 @@ Retrieves a list of reactions for a specific message in a specified channel. Sup
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ListMessageReactions`
 - **Scopes**: `messaging:ListMessageReactions`, `messaging:read`
@@ -3989,6 +4177,8 @@ Sends a reaction to a specific message in a specified channel. This operation re
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `SendMessageReaction`
 - **Scopes**: `messaging:SendMessageReaction`
@@ -3997,7 +4187,7 @@ Sends a reaction to a specific message in a specified channel. This operation re
   - `messageId` (path) — string **(required)** — The unique identifier of the message to which the reaction is sent. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `user` (query) — string — The unique identifier of the user when a service token is used. _(minLen=12; maxLen=12)_
 - **Request body** (`application/json` — `SendMessageReactionRequestContent`) **(required)**
-  - `reactionType` — string **(required)** _(enum: `thumbsup`, `clap`, `slightly_smiling_face`, `smiley`, `heart`, `eyes`, `white_check_mark`, `confused`, `thumbsdown`)_
+  - `reactionType` — string **(required)** — The type of the reaction. A user can have only one reaction of each type per message. _(pattern=^[a-z0-9_]+$; minLen=1; maxLen=30)_
 - Errors: `400`, `403`, `404`, `429`
 
 #### `DELETE` `/v2/conversations/channels/{channelId}/messages/{messageId}/reactions/{reactionType}`
@@ -4013,13 +4203,15 @@ Deletes a reaction from a specific message in a specified channel. This operatio
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `DeleteMessageReaction`
 - **Scopes**: `messaging:DeleteMessageReaction`
 - **Parameters**
   - `channelId` (path) — string **(required)** — The unique identifier of the channel containing the message. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `messageId` (path) — string **(required)** — The unique identifier of the message to delete the reaction from. _(minLen=32; maxLen=32)_
-  - `reactionType` (path) — string **(required)** — The type of the reaction to delete. _(enum: `thumbsup`, `clap`, `slightly_smiling_face`, `smiley`, `heart`, `eyes`, `white_check_mark`, `confused`, `thumbsdown`)_
+  - `reactionType` (path) — string **(required)** — The type of the reaction to delete. _(pattern=^[a-z0-9_]+$; minLen=1; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service token is used. _(minLen=12; maxLen=12)_
 - Errors: `400`, `403`, `404`, `429`
 
@@ -4036,6 +4228,8 @@ Retrieves a list of pinned messages from a specified channel. Supports paginatio
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ListPinnedMessages`
 - **Scopes**: `messaging:ListPinnedMessages`, `messaging:read`
@@ -4240,6 +4434,8 @@ Sends a Giphy message to a specified channel. This operation requires the channe
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `SendGiphy`
 - **Scopes**: `messaging:SendGiphy`
@@ -4460,6 +4656,8 @@ Sends a typing start event to a specified channel. This operation requires the c
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `SendTypingStart`
 - **Scopes**: `messaging:SendTypingStart`
@@ -4481,6 +4679,8 @@ Sends a typing stop event to a specified channel. This operation requires the ch
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 150 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `SendTypingStop`
 - **Scopes**: `messaging:SendTypingStop`
@@ -4498,6 +4698,8 @@ Sends a system message to a specified channel. This operation available with S2S
 | --- | :---: | :---: |
 | S2S | 10 | 30 |
 | S2S | 3600 | 1800 |
+| API_KEY | 10 | 30 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `SendSystemMessage`
 - **Scopes**: `messaging:SendSystemMessage`
@@ -4730,6 +4932,18 @@ Sends a system message to a specified channel. This operation available with S2S
 
 Updates an existing tag. This operation is idempotent.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `UpdateInboxTag`
 - **Scopes**: `messaging:UpdateInboxTag`
 - **Parameters**
@@ -4746,6 +4960,18 @@ Updates an existing tag. This operation is idempotent.
 #### `DELETE` `/v2/conversations/inbox/tags/{tagId}`
 
 Deletes an existing tag. This operation is idempotent.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `DeleteInboxTag`
 - **Scopes**: `messaging:DeleteInboxTag`
@@ -4769,6 +4995,8 @@ Sends a trigger for specific action for specified message. This operation requir
 | XBS_ANONYMOUS | 3600 | 600 |
 | PBX | 10 | 30 |
 | PBX | 3600 | 1800 |
+| API_KEY | 10 | 30 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `TriggerMessageAction`
 - **Scopes**: `messaging:TriggerMessageAction`
@@ -4794,6 +5022,8 @@ Get result of the triggered action.
 | XBS_ANONYMOUS | 3600 | 600 |
 | PBX | 10 | 30 |
 | PBX | 3600 | 1800 |
+| API_KEY | 10 | 30 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `GetActionTriggerResult`
 - **Scopes**: `messaging:GetActionTriggerResult`
@@ -4817,6 +5047,8 @@ Send result of the triggered action.
 | PBX | 3600 | 1800 |
 | XBS_BOT | 10 | 30 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 10 | 30 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `SendActionTriggerResult`
 - **Scopes**: `messaging:SendActionTriggerResult`
@@ -4831,6 +5063,18 @@ Send result of the triggered action.
 ### Other
 
 #### `POST` `/v2/conversations/describe`
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `DescribeEvent`
 - **Scopes**: `messaging:DescribeEvent`
@@ -6561,6 +6805,20 @@ Send result of the triggered action.
 
 Retrieves the user's inbox state to track pinned, tagged, and unread markers.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 240 |
+| XBS | 3600 | 3600 |
+| XBS_ANONYMOUS | 60 | 240 |
+| XBS_ANONYMOUS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `GetInboxState`
 - **Scopes**: `messaging:GetInboxState`, `messaging:read`
 - **Parameters**
@@ -6590,6 +6848,18 @@ Retrieves the user's inbox state to track pinned, tagged, and unread markers.
 
 Returns a list of tags associated with the user.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `ListInboxTags`
 - **Scopes**: `messaging:ListInboxTags`, `messaging:read`
 - **Parameters**
@@ -6604,6 +6874,18 @@ Returns a list of tags associated with the user.
 #### `POST` `/v2/conversations/inbox/tags`
 
 Creates a new tag that can be used to group channels. Each user can have up to 15 tags. If the limit is reached, a TagsLimitReachedException will be thrown.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `CreateInboxTag`
 - **Scopes**: `messaging:CreateInboxTag`
@@ -6621,6 +6903,18 @@ Creates a new tag that can be used to group channels. Each user can have up to 1
 #### `GET` `/v2/conversations/inbox/tags/{tagId}`
 
 Returns a list of channels associated with the specified tag.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `ListInboxTaggedChannels`
 - **Scopes**: `messaging:ListInboxTaggedChannels`, `messaging:read`
@@ -6649,6 +6943,8 @@ Schedules a job to fix the "external" flag for channels in which the user partic
 | PBX | 3600 | 1800 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ScheduleExternalFlagAdjustmentJob`
 - **Scopes**: `messaging:ScheduleExternalFlagAdjustmentJob`
@@ -6669,6 +6965,8 @@ Retrieve an authorization token for chat.wildix-chat.com
 | XBS | 3600 | 60 |
 | XBS_ANONYMOUS | 60 | 10 |
 | XBS_ANONYMOUS | 3600 | 60 |
+| API_KEY | 60 | 10 |
+| API_KEY | 3600 | 60 |
 
 - operationId: `GetToken`
 - **Scopes**: `messaging:GetToken`, `messaging:read`
@@ -6681,7 +6979,7 @@ Retrieve an authorization token for chat.wildix-chat.com
 
 ### Schemas appendix — Conversations API
 
-<details><summary>191 component schemas</summary>
+<details><summary>190 component schemas</summary>
 
 **`ActionElement`**
 
@@ -10596,10 +10894,6 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 
 - _map of_ `number`
 
-**`ReactionType`**
-
-- string _(enum: `thumbsup`, `clap`, `slightly_smiling_face`, `smiley`, `heart`, `eyes`, `white_check_mark`, `confused`, `thumbsdown`)_
-
 **`ScheduleExternalFlagAdjustmentJobRequestContent`**
 
 - `userId` — string **(required)** — The unique identifier of the user. _(minLen=12; maxLen=12)_
@@ -10763,7 +11057,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 
 **`SendMessageReactionRequestContent`**
 
-- `reactionType` — string **(required)** _(enum: `thumbsup`, `clap`, `slightly_smiling_face`, `smiley`, `heart`, `eyes`, `white_check_mark`, `confused`, `thumbsdown`)_
+- `reactionType` — string **(required)** — The type of the reaction. A user can have only one reaction of each type per message. _(pattern=^[a-z0-9_]+$; minLen=1; maxLen=30)_
 
 **`SendMessageRequestContent`**
 

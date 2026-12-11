@@ -1357,6 +1357,7 @@ Insights API are currently in active development. All interfaces are subject to 
               - `mergeWith` — string
               - `splitReason` — string
               - `splitTransferType` — string
+              - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
               - `remotePhone` — string
               - `remotePhoneCountryCode` — number
               - `remotePhoneCountryCodeStr` — string
@@ -1412,8 +1413,8 @@ Insights API are currently in active development. All interfaces are subject to 
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
           - **`chat`**
             - `chat` — ChatRecord **(required)**
-              - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-              - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+              - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+              - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
               - `time` — number **(required)**
               - `company` — string **(required)** _(minLen=3; maxLen=30)_
               - `pbx` — string
@@ -5960,6 +5961,7 @@ Deletes a filter by its ID.
               - `mergeWith` — string
               - `splitReason` — string
               - `splitTransferType` — string
+              - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
               - `remotePhone` — string
               - `remotePhoneCountryCode` — number
               - `remotePhoneCountryCodeStr` — string
@@ -6015,8 +6017,8 @@ Deletes a filter by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
           - **`chat`**
             - `chat` — ChatRecord **(required)**
-              - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-              - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+              - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+              - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
               - `time` — number **(required)**
               - `company` — string **(required)** _(minLen=3; maxLen=30)_
               - `pbx` — string
@@ -8894,9 +8896,122 @@ Pauses a projection by its ID.
       - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
 - Errors: `400`, `403`
 
+#### `GET` `/v2/insights/service-targets` 🆕
+
+The service targets of one PBX: its defaults and one entry per queue, each with canEdit for the requester. Queues are those with stored targets plus the PBX's live services. With nothing stored the defaults are the built-in values. Any user of the company may read any of its PBXs, an x-bees user only the queues Live and the reports show them (the ACL groups of their "View calls of users" right; a queue without a group, or no longer live, only when that right covers every queue) and the queues they may edit; 403 when that right, or for a user limited to groups the live services, cannot be read. canEdit is true only for the user's own PBX, and false wherever the permission cannot be verified (the user's role unreadable: everywhere; wda-stream unreachable: the queues whose ACL group is needed; the ACL unreadable: queues as on a PBX without it, admins only). A PBX token reads its own PBX only.
+
+- operationId: `GetServiceTargets`
+- **Scopes**: `insights:GetServiceTargets`, `insights:read`
+- **Parameters**
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+  - `pbx` (query) — string — The PBX serial. Absent: the PBX of a user or PBX token; a service or API-key token must send it. _(pattern=^[A-Za-z0-9_-]+$; minLen=1; maxLen=64)_
+- **Response 200** (`GetServiceTargetsResponseContent`)
+  - `pbx` — string **(required)** — The serial of the PBX the targets belong to. _(pattern=^[A-Za-z0-9_-]+$; minLen=1; maxLen=64)_
+  - `defaults` — ServiceTargetDefaults **(required)** — The PBX defaults every queue uses unless its own item sets a member.
+    - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+      - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+      - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+      - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+      - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+      - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+      - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+      - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+    - `version` — number — The stored item's version, sent back as version to PutServiceTargetDefaults. Absent while nothing is stored: targets are then the built-in values.
+    - `canEdit` — boolean **(required)** — Whether the requester may change the defaults: a PBX admin (see PutServiceTargetDefaults).
+    - `updatedAt` — string — When the item was last written, ISO 8601.
+    - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+  - `queues` — array **(required)** — One entry per queue, by serviceId.
+    - _array of_ `QueueServiceTargets`
+      - `serviceId` — string **(required)** — The id of a service (call group) as wda-stream and wda-history name it. _(minLen=1; maxLen=256)_
+      - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+        - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+        - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+        - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+        - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+        - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+        - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+        - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+      - `version` — number — The stored item's version, sent back as version to PutQueueServiceTargets. Absent while nothing is stored for this queue.
+      - `canEdit` — boolean **(required)** — Whether the requester may change this queue's targets (see PutQueueServiceTargets).
+      - `updatedAt` — string — When the item was last written, ISO 8601.
+      - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+- Errors: `400`, `403`
+
+#### `PUT` `/v2/insights/service-targets/defaults` 🆕
+
+Replaces the PBX defaults. Allowed to a PBX admin of the user's own PBX (role from the PBX colleagues), to the PBX's own token and to API-key and service tokens; anyone else gets 403, as does a user of another PBX or a request whose permission cannot be verified. version must be the stored item's (absent for the first write); a stale or missing version is rejected with 409.
+
+- operationId: `PutServiceTargetDefaults`
+- **Scopes**: `insights:PutServiceTargetDefaults`
+- **Parameters**
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+  - `pbx` (query) — string — The PBX serial. Absent: the PBX of a user or PBX token; a service or API-key token must send it. _(pattern=^[A-Za-z0-9_-]+$; minLen=1; maxLen=64)_
+- **Request body** (`application/json` — `PutServiceTargetDefaultsRequestContent`) **(required)**
+  - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+    - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+    - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+    - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+    - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+    - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+    - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+    - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+  - `version` — number — The version GetServiceTargets returned. Absent: only when nothing is stored yet. _(min=1)_
+- **Response 200** (`PutServiceTargetDefaultsResponseContent`)
+  - `defaults` — ServiceTargetDefaults **(required)** — The PBX defaults every queue uses unless its own item sets a member.
+    - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+      - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+      - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+      - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+      - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+      - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+      - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+      - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+    - `version` — number — The stored item's version, sent back as version to PutServiceTargetDefaults. Absent while nothing is stored: targets are then the built-in values.
+    - `canEdit` — boolean **(required)** — Whether the requester may change the defaults: a PBX admin (see PutServiceTargetDefaults).
+    - `updatedAt` — string — When the item was last written, ISO 8601.
+    - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+- Errors: `400`, `403`, `409`
+
+#### `PUT` `/v2/insights/service-targets/queues/{serviceId}` 🆕
+
+Replaces one queue's own targets. Empty targets make the queue use the defaults again: its item is deleted (on the version sent, as a write) and the queue is returned without a version. A user may when they may manage the queue in Live: the MANAGE_CALLGROUP ACL of their group on the queue's ACL group, read on the server from wda-stream; a PBX admin when the PBX has no MANAGE_CALLGROUP ACL. Where the MANAGE_CALLGROUP rule is known, a queue without an ACL group, or unknown to wda-stream, is editable by no user, PBX admins included, as in x-bees; where it is not (a PBX without that ACL, the ACL unreadable, or a user whose PBX colleague record has no ACL group), a PBX admin may edit every queue, those included. One point differs from the x-bees rule (checkManageCallGroupPermission): a PBX without that ACL is told by the PBX's answer having no MANAGE_CALLGROUP entry (or the ACL being unreadable), not by its version. Also the PBX's own token and API-key and service tokens. Anyone else gets 403, as does a user of another PBX or a request whose permission cannot be verified (the user's role unreadable, or wda-stream unreachable when the queue's ACL group is needed). version must be the stored item's (absent for the first write); a stale or missing version is rejected with 409. At most 1000 queues per PBX have their own targets; the limit is soft, as first writes of different queues at the same moment can pass it together.
+
+- operationId: `PutQueueServiceTargets`
+- **Scopes**: `insights:PutQueueServiceTargets`
+- **Parameters**
+  - `serviceId` (path) — string **(required)** — The id of a service (call group) as wda-stream and wda-history name it. _(minLen=1; maxLen=256)_
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+  - `pbx` (query) — string — The PBX serial. Absent: the PBX of a user or PBX token; a service or API-key token must send it. _(pattern=^[A-Za-z0-9_-]+$; minLen=1; maxLen=64)_
+- **Request body** (`application/json` — `PutQueueServiceTargetsRequestContent`) **(required)**
+  - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+    - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+    - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+    - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+    - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+    - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+    - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+    - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+  - `version` — number — The version GetServiceTargets returned for this queue. Absent: only when nothing is stored for it yet. _(min=1)_
+- **Response 200** (`PutQueueServiceTargetsResponseContent`)
+  - `queue` — QueueServiceTargets **(required)** — One queue's own targets.
+    - `serviceId` — string **(required)** — The id of a service (call group) as wda-stream and wda-history name it. _(minLen=1; maxLen=256)_
+    - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+      - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+      - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+      - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+      - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+      - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+      - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+      - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+    - `version` — number — The stored item's version, sent back as version to PutQueueServiceTargets. Absent while nothing is stored for this queue.
+    - `canEdit` — boolean **(required)** — Whether the requester may change this queue's targets (see PutQueueServiceTargets).
+    - `updatedAt` — string — When the item was last written, ISO 8601.
+    - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+- Errors: `400`, `403`, `409`
+
 ### Schemas appendix — Insights API
 
-<details><summary>245 component schemas</summary>
+<details><summary>254 component schemas</summary>
 
 **`AggregationBucket`**
 
@@ -9985,6 +10100,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `mergeWith` — string
 - `splitReason` — string
 - `splitTransferType` — string
+- `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
 - `remotePhone` — string
 - `remotePhoneCountryCode` — number
 - `remotePhoneCountryCodeStr` — string
@@ -10275,8 +10391,8 @@ _Set when classound refused a reply because the person's messaging window is clo
 
 **`ChatRecord`**
 
-- `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-- `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+- `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+- `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
 - `time` — number **(required)**
 - `company` — string **(required)** _(minLen=3; maxLen=30)_
 - `pbx` — string
@@ -10425,7 +10541,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `pbxExtension` — string
   - `pbxGroupId` — string
   - `xbsId` — string
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `totalDuration` — number **(required)**
 - `totalSpeakDuration` — number **(required)**
 - `joinTime` — number **(required)**
@@ -10452,7 +10568,7 @@ _Set when classound refused a reply because the person's messaging window is clo
 - `pbxExtension` — string
 - `pbxGroupId` — string
 - `xbsId` — string
-- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`ConferenceParticipantRole`**
 
@@ -10492,7 +10608,7 @@ _Set when classound refused a reply because the person's messaging window is clo
       - `pbxExtension` — string
       - `pbxGroupId` — string
       - `xbsId` — string
-      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `totalDuration` — number **(required)**
     - `totalSpeakDuration` — number **(required)**
     - `joinTime` — number **(required)**
@@ -10550,6 +10666,12 @@ _Set when classound refused a reply because the person's messaging window is clo
 **`ConferenceTranscriptionStatus`**
 
 - string _(enum: `AVAILABLE`, `POST_TRANSCRIPTION`, `UNAVAILABLE`)_
+
+**`ConflictExceptionResponseContent`**
+
+_The request conflicts with the current state of the resource, e.g. a duplicate name, a resource still in use, or an unmet precondition._
+
+- `message` — string **(required)**
 
 **`ConversationFileCategory`**
 
@@ -13509,6 +13631,38 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
     - `predefined` — boolean
     - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
 
+**`GetServiceTargetsResponseContent`**
+
+- `pbx` — string **(required)** — The serial of the PBX the targets belong to. _(pattern=^[A-Za-z0-9_-]+$; minLen=1; maxLen=64)_
+- `defaults` — ServiceTargetDefaults **(required)** — The PBX defaults every queue uses unless its own item sets a member.
+  - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+    - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+    - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+    - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+    - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+    - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+    - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+    - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+  - `version` — number — The stored item's version, sent back as version to PutServiceTargetDefaults. Absent while nothing is stored: targets are then the built-in values.
+  - `canEdit` — boolean **(required)** — Whether the requester may change the defaults: a PBX admin (see PutServiceTargetDefaults).
+  - `updatedAt` — string — When the item was last written, ISO 8601.
+  - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+- `queues` — array **(required)** — One entry per queue, by serviceId.
+  - _array of_ `QueueServiceTargets`
+    - `serviceId` — string **(required)** — The id of a service (call group) as wda-stream and wda-history name it. _(minLen=1; maxLen=256)_
+    - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+      - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+      - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+      - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+      - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+      - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+      - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+      - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+    - `version` — number — The stored item's version, sent back as version to PutQueueServiceTargets. Absent while nothing is stored for this queue.
+    - `canEdit` — boolean **(required)** — Whether the requester may change this queue's targets (see PutQueueServiceTargets).
+    - `updatedAt` — string — When the item was last written, ISO 8601.
+    - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+
 **`InsightResult`**
 
 _This shape is deprecated._
@@ -15397,6 +15551,7 @@ _This shape is deprecated._
         - `mergeWith` — string
         - `splitReason` — string
         - `splitTransferType` — string
+        - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
         - `remotePhone` — string
         - `remotePhoneCountryCode` — number
         - `remotePhoneCountryCodeStr` — string
@@ -15452,8 +15607,8 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - **`chat`**
       - `chat` — ChatRecord **(required)**
-        - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+        - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+        - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
         - `time` — number **(required)**
         - `company` — string **(required)** _(minLen=3; maxLen=30)_
         - `pbx` — string
@@ -15581,6 +15736,7 @@ _This shape is deprecated._
       - `mergeWith` — string
       - `splitReason` — string
       - `splitTransferType` — string
+      - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
       - `remotePhone` — string
       - `remotePhoneCountryCode` — number
       - `remotePhoneCountryCodeStr` — string
@@ -15643,8 +15799,8 @@ _This shape is deprecated._
       - `type` — object **(required)**
   - **`chat`**
     - `chat` — ChatRecord **(required)**
-      - `id` — string — A unique chat channel identifier, distinguish each chat channel across different types.
-      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel.
+      - `id` — string — A unique identifier of the chat session (a WDA chat-session id, not an x-bees Stream channel id). For chats started by a message it is a UUID derived from the channel and the session start time; for a session started by CHAT.NEW it is the source event id, `<type>:<channelId>`.
+      - `chatId` — string — A unique identifier that distinguishes each chat session within a channel. Equal to `id` for sessions started by a message.
       - `time` — number **(required)**
       - `company` — string **(required)** _(minLen=3; maxLen=30)_
       - `pbx` — string
@@ -16759,7 +16915,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 
 **`PbxLicenseType`**
 
-- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`Playlist`**
 
@@ -17586,6 +17742,63 @@ _A customer messaging channel that reaches x-bees through classound and is not S
         - `chatId` — string **(required)**
 - `note` — string
 
+**`PutQueueServiceTargetsRequestContent`**
+
+- `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+  - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+  - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+  - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+  - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+  - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+  - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+  - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+- `version` — number — The version GetServiceTargets returned for this queue. Absent: only when nothing is stored for it yet. _(min=1)_
+
+**`PutQueueServiceTargetsResponseContent`**
+
+- `queue` — QueueServiceTargets **(required)** — One queue's own targets.
+  - `serviceId` — string **(required)** — The id of a service (call group) as wda-stream and wda-history name it. _(minLen=1; maxLen=256)_
+  - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+    - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+    - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+    - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+    - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+    - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+    - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+    - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+  - `version` — number — The stored item's version, sent back as version to PutQueueServiceTargets. Absent while nothing is stored for this queue.
+  - `canEdit` — boolean **(required)** — Whether the requester may change this queue's targets (see PutQueueServiceTargets).
+  - `updatedAt` — string — When the item was last written, ISO 8601.
+  - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+
+**`PutServiceTargetDefaultsRequestContent`**
+
+- `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+  - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+  - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+  - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+  - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+  - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+  - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+  - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+- `version` — number — The version GetServiceTargets returned. Absent: only when nothing is stored yet. _(min=1)_
+
+**`PutServiceTargetDefaultsResponseContent`**
+
+- `defaults` — ServiceTargetDefaults **(required)** — The PBX defaults every queue uses unless its own item sets a member.
+  - `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+    - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+    - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+    - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+    - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+    - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+    - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+    - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+  - `version` — number — The stored item's version, sent back as version to PutServiceTargetDefaults. Absent while nothing is stored: targets are then the built-in values.
+  - `canEdit` — boolean **(required)** — Whether the requester may change the defaults: a PBX admin (see PutServiceTargetDefaults).
+  - `updatedAt` — string — When the item was last written, ISO 8601.
+  - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+
 **`QueryConversationsCountRequestContent`**
 
 - `filter` — ListConversationsFilter
@@ -17790,9 +18003,56 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 
 - `count` — number **(required)** — Total number of conversations matching the filter.
 
+**`QueueServiceTargets`**
+
+_One queue's own targets._
+
+- `serviceId` — string **(required)** — The id of a service (call group) as wda-stream and wda-history name it. _(minLen=1; maxLen=256)_
+- `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+  - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+  - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+  - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+  - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+  - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+  - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+  - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+- `version` — number — The stored item's version, sent back as version to PutQueueServiceTargets. Absent while nothing is stored for this queue.
+- `canEdit` — boolean **(required)** — Whether the requester may change this queue's targets (see PutQueueServiceTargets).
+- `updatedAt` — string — When the item was last written, ISO 8601.
+- `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+
 **`RecordType`**
 
 - string _(enum: `call`, `call_transcription`, `call_annotations`, `conference`, `conference_transcription`, `conference_annotations`, `chat`, `chat_transcription`, `chat_annotations`)_
+
+**`ServiceTargetDefaults`**
+
+_The PBX defaults every queue uses unless its own item sets a member._
+
+- `targets` — ServiceTargets **(required)** — The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30.
+  - `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+  - `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+  - `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+  - `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+  - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+  - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+  - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+- `version` — number — The stored item's version, sent back as version to PutServiceTargetDefaults. Absent while nothing is stored: targets are then the built-in values.
+- `canEdit` — boolean **(required)** — Whether the requester may change the defaults: a PBX admin (see PutServiceTargetDefaults).
+- `updatedAt` — string — When the item was last written, ISO 8601.
+- `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
+
+**`ServiceTargets`**
+
+_The targets and limits of the x-caracal service reports and live views. Every member is optional: on a queue's item an absent member uses the PBX defaults, on the defaults the built-in value. Built-in values: serviceLevelPercent 80, answerWithinSeconds 20, maxWaitSeconds 60, overflowLimit 2, lostPercentOfReceived 10, abandonedPercent 5, avgWaitSeconds 30._
+
+- `serviceLevelPercent` — number — Service level goal, at least: a whole percentage, 80 means 80 %; held against 100 times answeredWithinRate of the queue report counted with answerWithinSeconds. _(min=0; max=100)_
+- `answerWithinSeconds` — number — The service level threshold in seconds: a multiple of 5 from 5 to 120, as wda-history's slaSeconds requires; else 400. _(min=5; max=120)_
+- `maxWaitSeconds` — number — Maximum waiting time in seconds. _(min=1; max=86400)_
+- `overflowLimit` — number — Queue overflow: the most callers waiting at once. _(min=0; max=10000)_
+- `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
+- `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
+- `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
 
 **`TranscriptionSummary`**
 

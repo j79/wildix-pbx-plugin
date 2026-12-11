@@ -12,7 +12,7 @@
       "name": "wildix-pbx",
       "source": "./plugins/wildix-pbx",
       "description": "Interroger et administrer n'importe quel PBX Wildix et les services cloud Wildix (WMS, x-bees, WDA, WIM, Wilma, Auth) via leurs API REST.",
-      "version": "0.3.3",
+      "version": "0.3.4",
       "category": "productivity",
       "keywords": [
         "wildix",

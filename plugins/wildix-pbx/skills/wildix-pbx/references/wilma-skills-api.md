@@ -90,6 +90,7 @@ Creates a new skill draft owned by the caller, complete with its bundled files: 
             - `startMessages` — array — Per-language start messages. When present and non-empty, the entry for the call's current language is spoken and `startMessage` is not consulted; a language with no entry is silent. When absent or empty, `startMessage` is spoken as before. On a call with no effective speech configuration — no configured languages, or a PBX below protocol 2 — `startMessage` is spoken regardless, because there is no current language to choose by.
               - _array of_ `AgentSpokenPhrase`
                 - _(nesting depth limit — see `AgentSpokenPhrase` in the Schemas appendix)_
+            - `startInstructions` — string — Instructions for a model to write the message spoken when the tool call starts, in the language of the call. When set, `startMessages` is spoken only when no message can be written. Honoured on the voice channel. _(maxLen=2000)_
             - `pipeline` — AgentToolPipeline
               - `type` — string — How the model waits for a tool and whether it synthesizes a reply from the result. _(enum: `blocking_request`, `blocking_request_guided`, `async_request`, `async_request_guided`)_
               - `instructions` — string — Reply instructions for the *_GUIDED pipeline types. Use {{response}} to reference the tool result.
@@ -230,6 +231,7 @@ Creates a new skill draft owned by the caller, complete with its bundled files: 
               - `startMessage` — string — Message spoken when the tool call starts. Honoured on the voice channel. Spoken in every language of the call while `startMessages` is absent or empty; not consulted once `startMessages` carries any entry.
               - `startMessages` — array — Per-language start messages. When present and non-empty, the entry for the call's current language is spoken and `startMessage` is not consulted; a language with no entry is silent. When absent or empty, `startMessage` is spoken as before. On a call with no effective speech configuration — no configured languages, or a PBX below protocol 2 — `startMessage` is spoken regardless, because there is no current language to choose by.
                 - _(nesting depth limit — see `AgentSpokenPhrase` in the Schemas appendix)_
+              - `startInstructions` — string — Instructions for a model to write the message spoken when the tool call starts, in the language of the call. When set, `startMessages` is spoken only when no message can be written. Honoured on the voice channel. _(maxLen=2000)_
               - `pipeline` — AgentToolPipeline
                 - _(nesting depth limit — see `AgentToolPipeline` in the Schemas appendix)_
               - `approval` — AgentToolApproval — Human-in-the-loop confirmation for a tool. Presence requires approval: the agent pauses before running the tool and the session user (whoever controls the session) approves or denies inline.
@@ -381,6 +383,7 @@ Gets a skill draft: metadata, SKILL.md content, tools, bundled file references a
               - `startMessage` — string — Message spoken when the tool call starts. Honoured on the voice channel. Spoken in every language of the call while `startMessages` is absent or empty; not consulted once `startMessages` carries any entry.
               - `startMessages` — array — Per-language start messages. When present and non-empty, the entry for the call's current language is spoken and `startMessage` is not consulted; a language with no entry is silent. When absent or empty, `startMessage` is spoken as before. On a call with no effective speech configuration — no configured languages, or a PBX below protocol 2 — `startMessage` is spoken regardless, because there is no current language to choose by.
                 - _(nesting depth limit — see `AgentSpokenPhrase` in the Schemas appendix)_
+              - `startInstructions` — string — Instructions for a model to write the message spoken when the tool call starts, in the language of the call. When set, `startMessages` is spoken only when no message can be written. Honoured on the voice channel. _(maxLen=2000)_
               - `pipeline` — AgentToolPipeline
                 - _(nesting depth limit — see `AgentToolPipeline` in the Schemas appendix)_
               - `approval` — AgentToolApproval — Human-in-the-loop confirmation for a tool. Presence requires approval: the agent pauses before running the tool and the session user (whoever controls the session) approves or denies inline.
@@ -536,6 +539,7 @@ Updates the draft definition or access policy. Does not affect served traffic un
             - `startMessages` — array — Per-language start messages. When present and non-empty, the entry for the call's current language is spoken and `startMessage` is not consulted; a language with no entry is silent. When absent or empty, `startMessage` is spoken as before. On a call with no effective speech configuration — no configured languages, or a PBX below protocol 2 — `startMessage` is spoken regardless, because there is no current language to choose by.
               - _array of_ `AgentSpokenPhrase`
                 - _(nesting depth limit — see `AgentSpokenPhrase` in the Schemas appendix)_
+            - `startInstructions` — string — Instructions for a model to write the message spoken when the tool call starts, in the language of the call. When set, `startMessages` is spoken only when no message can be written. Honoured on the voice channel. _(maxLen=2000)_
             - `pipeline` — AgentToolPipeline
               - `type` — string — How the model waits for a tool and whether it synthesizes a reply from the result. _(enum: `blocking_request`, `blocking_request_guided`, `async_request`, `async_request_guided`)_
               - `instructions` — string — Reply instructions for the *_GUIDED pipeline types. Use {{response}} to reference the tool result.
@@ -677,6 +681,7 @@ Updates the draft definition or access policy. Does not affect served traffic un
               - `startMessage` — string — Message spoken when the tool call starts. Honoured on the voice channel. Spoken in every language of the call while `startMessages` is absent or empty; not consulted once `startMessages` carries any entry.
               - `startMessages` — array — Per-language start messages. When present and non-empty, the entry for the call's current language is spoken and `startMessage` is not consulted; a language with no entry is silent. When absent or empty, `startMessage` is spoken as before. On a call with no effective speech configuration — no configured languages, or a PBX below protocol 2 — `startMessage` is spoken regardless, because there is no current language to choose by.
                 - _(nesting depth limit — see `AgentSpokenPhrase` in the Schemas appendix)_
+              - `startInstructions` — string — Instructions for a model to write the message spoken when the tool call starts, in the language of the call. When set, `startMessages` is spoken only when no message can be written. Honoured on the voice channel. _(maxLen=2000)_
               - `pipeline` — AgentToolPipeline
                 - _(nesting depth limit — see `AgentToolPipeline` in the Schemas appendix)_
               - `approval` — AgentToolApproval — Human-in-the-loop confirmation for a tool. Presence requires approval: the agent pauses before running the tool and the session user (whoever controls the session) approves or denies inline.
@@ -1056,6 +1061,7 @@ Replaces the mutable draft with a published version's definition. The draft revi
               - `startMessage` — string — Message spoken when the tool call starts. Honoured on the voice channel. Spoken in every language of the call while `startMessages` is absent or empty; not consulted once `startMessages` carries any entry.
               - `startMessages` — array — Per-language start messages. When present and non-empty, the entry for the call's current language is spoken and `startMessage` is not consulted; a language with no entry is silent. When absent or empty, `startMessage` is spoken as before. On a call with no effective speech configuration — no configured languages, or a PBX below protocol 2 — `startMessage` is spoken regardless, because there is no current language to choose by.
                 - _(nesting depth limit — see `AgentSpokenPhrase` in the Schemas appendix)_
+              - `startInstructions` — string — Instructions for a model to write the message spoken when the tool call starts, in the language of the call. When set, `startMessages` is spoken only when no message can be written. Honoured on the voice channel. _(maxLen=2000)_
               - `pipeline` — AgentToolPipeline
                 - _(nesting depth limit — see `AgentToolPipeline` in the Schemas appendix)_
               - `approval` — AgentToolApproval — Human-in-the-loop confirmation for a tool. Presence requires approval: the agent pauses before running the tool and the session user (whoever controls the session) approves or denies inline.
@@ -1310,6 +1316,7 @@ _One phrase in one language, for a capability that speaks a fixed line on the vo
   - _array of_ `AgentSpokenPhrase`
     - `language` — string **(required)** — BCP-47 language tag, optionally with a region subtag: 'en', 'en-US', 'pt-BR'. Deliberately a constrained string rather than an enum: the offerable set is a property of the selected recogniser and changes with it, so an enumeration here would cap the set at whatever was known when the model was released. _(pattern=^[a-z]{2,3}(-[A-Z]{2})?$; minLen=2; maxLen=8)_
     - `text` — string **(required)**
+- `startInstructions` — string — Instructions for a model to write the message spoken when the tool call starts, in the language of the call. When set, `startMessages` is spoken only when no message can be written. Honoured on the voice channel. _(maxLen=2000)_
 - `pipeline` — AgentToolPipeline
   - `type` — string — How the model waits for a tool and whether it synthesizes a reply from the result. _(enum: `blocking_request`, `blocking_request_guided`, `async_request`, `async_request_guided`)_
   - `instructions` — string — Reply instructions for the *_GUIDED pipeline types. Use {{response}} to reference the tool result.
@@ -2120,6 +2127,7 @@ _A tool a skill depends on. Uses the same references an agent uses in `engine.ai
       - `startMessages` — array — Per-language start messages. When present and non-empty, the entry for the call's current language is spoken and `startMessage` is not consulted; a language with no entry is silent. When absent or empty, `startMessage` is spoken as before. On a call with no effective speech configuration — no configured languages, or a PBX below protocol 2 — `startMessage` is spoken regardless, because there is no current language to choose by.
         - _array of_ `AgentSpokenPhrase`
           - _(nesting depth limit — see `AgentSpokenPhrase` in the Schemas appendix)_
+      - `startInstructions` — string — Instructions for a model to write the message spoken when the tool call starts, in the language of the call. When set, `startMessages` is spoken only when no message can be written. Honoured on the voice channel. _(maxLen=2000)_
       - `pipeline` — AgentToolPipeline
         - `type` — string — How the model waits for a tool and whether it synthesizes a reply from the result. _(enum: `blocking_request`, `blocking_request_guided`, `async_request`, `async_request_guided`)_
         - `instructions` — string — Reply instructions for the *_GUIDED pipeline types. Use {{response}} to reference the tool result.

@@ -14,6 +14,18 @@ _OpenAPI: x-bees users service — version 2018-05-10_
 
 Retrieves PBX link data for multiple users in a single batch operation. This is a deprecated operation - use BatchGetUsersPbxLinkData instead.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `BatchGetUsersPbxLinkDataV1`
 - **Request body** (`application/json` — `BatchGetUsersPbxLinkDataV1RequestContent`) **(required)**
   - `id` — array **(required)** _(minItems=1; maxItems=500)_
@@ -44,7 +56,7 @@ Retrieves PBX link data for multiple users in a single batch operation. This is 
         - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
         - `groupName` — string **(required)** — Name of the user's group.
         - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
         - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
         - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
         - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -75,6 +87,18 @@ Retrieves PBX link data for multiple users in a single batch operation. This is 
 
 Retrieves PBX link suggestion information for a user based on their email address. This is a deprecated operation - use GetUserPbxLinkSuggestion instead.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `GetUserPbxLinkSuggestionV1`
 - **Parameters**
   - `email` (query) — string — An email address of the user when a service token is used. If not provided, the email will be taken from the token. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
@@ -90,6 +114,18 @@ Retrieves PBX link suggestion information for a user based on their email addres
 
 Uploads a user profile picture in base64 format and returns the URL where it can be accessed. This is a deprecated operation - use UploadPicture instead.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `UploadPictureV1`
 - **Request body** (`application/json` — `UploadPictureV1RequestContent`) **(required)**
   - `picture` — string **(required)** — A base64 encoded image file in PNG or JPG format, with dimensions of 140 x 140 pixels.
@@ -100,6 +136,18 @@ Uploads a user profile picture in base64 format and returns the URL where it can
 #### `POST` `/v2/users/auth/VerifyBotSecretKey`
 
 Verifies a bot secret key and returns bot information if valid. This is a deprecated operation - use VerifyBotSecretKey instead.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `VerifyBotSecretKeyV1`
 - **Request body** (`application/json` — `VerifyBotSecretKeyV1RequestContent`) **(required)**
@@ -116,6 +164,12 @@ Verifies a bot secret key and returns bot information if valid. This is a deprec
 
 Retrieves the account. Available via s2s (service-to-service) or the x-bees token of the account owner; API keys are refused.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+
 - operationId: `GetAccount`
 - **Parameters**
   - `accountId` (path) — string **(required)** — The unique identifier of the account. _(minLen=16; maxLen=16)_
@@ -129,6 +183,12 @@ Retrieves the account. Available via s2s (service-to-service) or the x-bees toke
 #### `PUT` `/v2/users/accounts/{accountId}`
 
 Updates the account. Allows changing default workspace and primary identity. Available via s2s (service-to-service) or the x-bees token of the account owner; API keys are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
 
 - operationId: `UpdateAccount`
 - **Parameters**
@@ -147,6 +207,12 @@ Updates the account. Allows changing default workspace and primary identity. Ava
 
 Lists all identities (login methods) for the current account. Available via s2s (service-to-service) or the x-bees token of the account owner; API keys are refused.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+
 - operationId: `ListIdentities`
 - **Parameters**
   - `accountId` (path) — string **(required)** — The unique identifier of the account. _(minLen=16; maxLen=16)_
@@ -161,6 +227,12 @@ Lists all identities (login methods) for the current account. Available via s2s 
 #### `POST` `/v2/users/accounts/{accountId}/identities`
 
 Adds a new identity (email or phone) to the account. Requires OTP verification for the new identity. Available via s2s (service-to-service) or the x-bees token of the account owner; API keys are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
 
 - operationId: `LinkIdentity`
 - **Parameters**
@@ -177,6 +249,12 @@ Adds a new identity (email or phone) to the account. Requires OTP verification f
 #### `POST` `/v2/users/accounts/{accountId}/identities/verify`
 
 Completes adding an identity by verifying the OTP sent to the new identity. Call after LinkIdentity. Available via s2s (service-to-service) or the x-bees token of the account owner; API keys are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
 
 - operationId: `VerifyIdentity`
 - **Parameters**
@@ -195,6 +273,12 @@ Completes adding an identity by verifying the OTP sent to the new identity. Call
 
 Removes a non-primary identity from the account. Requires step-up verification for the primary identity. Available via s2s (service-to-service) or the x-bees token of the account owner; API keys are refused.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+
 - operationId: `UnlinkIdentity`
 - **Parameters**
   - `accountId` (path) — string **(required)** — The unique identifier of the account. _(minLen=16; maxLen=16)_
@@ -206,6 +290,12 @@ Removes a non-primary identity from the account. Requires step-up verification f
 #### `GET` `/v2/users/accounts/{accountId}/workspaces`
 
 Lists workspaces available to the account. Without limit, returns every workspace. With limit, returns one page of active work workspaces: query narrows that set by PBX domain before the page is sliced, offset skips into the filtered set, and each workspace includes pbxUser when a PBX record exists. Available via s2s (service-to-service) or the x-bees token of the account owner; API keys are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
 
 - operationId: `ListWorkspaces`
 - **Parameters**
@@ -241,7 +331,7 @@ Lists workspaces available to the account. Without limit, returns every workspac
           - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
           - `groupName` — string **(required)** — Name of the user's group.
           - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-          - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+          - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
           - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
           - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
           - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -329,7 +419,7 @@ Updates the workspace. Available only via s2s (service-to-service) authenticatio
         - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
         - `groupName` — string **(required)** — Name of the user's group.
         - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
         - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
         - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
         - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -382,6 +472,12 @@ Updates the workspace. Available only via s2s (service-to-service) authenticatio
 
 Removes the connection between the account and a workspace. Available via s2s (service-to-service) or the x-bees token of the account owner; API keys are refused.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+
 - operationId: `UnlinkWorkspace`
 - **Parameters**
   - `workspaceId` (path) — string **(required)** — The unique identifier of the workspace (Stream user ID). _(minLen=12; maxLen=12)_
@@ -393,6 +489,18 @@ Removes the connection between the account and a workspace. Available via s2s (s
 #### `GET` `/v2/users/app-version`
 
 Returns the current Google Play Store version of the Android app for the specified appType (X-Bees, X-Hoppers, Collaboration).
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `GetAppVersion`
 - **Scopes**: `users:GetAppVersion`, `users:read`
@@ -413,6 +521,8 @@ Retrieves details of multiple users in a single batch operation.
 | XBS | 3600 | 600 |
 | XBS_BOT | 60 | 60 |
 | XBS_BOT | 3600 | 600 |
+| API_KEY | 60 | 60 |
+| API_KEY | 3600 | 600 |
 
 - operationId: `BatchGetUsers`
 - **Scopes**: `users:BatchGetUsers`, `users:read`
@@ -445,6 +555,18 @@ Retrieves details of multiple users in a single batch operation.
 
 Retrieves PBX link data for multiple users in a single batch operation.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `BatchGetUsersPbxLinkData`
 - **Scopes**: `users:BatchGetUsersPbxLinkData`, `users:read`
 - **Request body** (`application/json` — `BatchGetUsersPbxLinkDataRequestContent`) **(required)**
@@ -476,7 +598,7 @@ Retrieves PBX link data for multiple users in a single batch operation.
         - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
         - `groupName` — string **(required)** — Name of the user's group.
         - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
         - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
         - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
         - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -507,6 +629,18 @@ Retrieves PBX link data for multiple users in a single batch operation.
 
 Retrieves details of a specific user by their unique identifier.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `GetUser`
 - **Scopes**: `users:GetUser`, `users:read`
 - **Parameters**
@@ -535,6 +669,18 @@ Retrieves details of a specific user by their unique identifier.
 #### `GET` `/v2/users/cloud/{userId}/pbx-link-data`
 
 Retrieves PBX link data for a specific user.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `GetUserPbxLinkData`
 - **Scopes**: `users:GetUserPbxLinkData`, `users:read`
@@ -565,7 +711,7 @@ Retrieves PBX link data for a specific user.
       - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
       - `groupName` — string **(required)** — Name of the user's group.
       - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
       - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
       - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
       - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -596,6 +742,18 @@ Retrieves PBX link data for a specific user.
 
 Retrieves PBX link suggestion information for a user based on their email address.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `GetUserPbxLinkSuggestion`
 - **Scopes**: `users:GetUserPbxLinkSuggestion`, `users:read`
 - **Parameters**
@@ -609,6 +767,18 @@ Retrieves PBX link suggestion information for a user based on their email addres
 #### `POST` `/v2/users/query-colleagues`
 
 Searches for colleagues using various filters and search criteria, with optional auto-invitation for new users.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `QueryColleagues`
 - **Scopes**: `users:QueryColleagues`, `users:read`
@@ -682,7 +852,7 @@ Searches for colleagues using various filters and search criteria, with optional
         - `department` — string
         - `picture` — string **(required)**
         - `sourceId` — string
-        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+        - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
         - `jid` — string **(required)**
 - Errors: `400`, `403`, `429`
 
@@ -697,6 +867,8 @@ Searches for a single user using a query with optional predicate validation. A u
 | XBS | 3600 | 200 |
 | XBS_BOT | 60 | 30 |
 | XBS_BOT | 3600 | 200 |
+| API_KEY | 60 | 30 |
+| API_KEY | 3600 | 200 |
 
 - operationId: `QueryUser`
 - **Scopes**: `users:QueryUser`, `users:read`
@@ -712,7 +884,7 @@ Searches for a single user using a query with optional predicate validation. A u
       - **`phone`**
         - `phone` — string **(required)** — The phone number of an SMS/WhatsApp contact: an external customer reached in SMS, WhatsApp or Messenger channels, who never signs in. It never finds the user who signs in via SMS with that number; query that user by the phone-user address in `email`.
   - `predicate` — UserQueryPredicate
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - **Response 200** (`QueryUserResponseContent`)
   - `user` — User **(required)**
     - `id` — string **(required)** _(minLen=12; maxLen=12)_
@@ -745,6 +917,8 @@ Searches for multiple users using queries with optional predicate validation. A 
 | XBS | 3600 | 8 |
 | XBS_BOT | 60 | 2 |
 | XBS_BOT | 3600 | 8 |
+| API_KEY | 60 | 2 |
+| API_KEY | 3600 | 8 |
 
 - operationId: `QueryUsers`
 - **Scopes**: `users:QueryUsers`, `users:read`
@@ -761,7 +935,7 @@ Searches for multiple users using queries with optional predicate validation. A 
         - **`phone`**
           - `phone` — string **(required)** — The phone number of an SMS/WhatsApp contact: an external customer reached in SMS, WhatsApp or Messenger channels, who never signs in. It never finds the user who signs in via SMS with that number; query that user by the phone-user address in `email`.
   - `predicate` — UserQueryPredicate
-    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - **Response 200** (`QueryUsersResponseContent`)
   - `users` — array **(required)** — A list of users that exist in the platform and matches predicate if specified.
     - _array of_ `User`
@@ -790,6 +964,18 @@ Searches for multiple users using queries with optional predicate validation. A 
 
 Get multiple user settings by their IDs
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `BatchGetUsersEmailNotificationsSettings`
 - **Scopes**: `users:BatchGetUsersEmailNotificationsSettings`, `users:read`
 - **Request body** (`application/json` — `BatchGetUsersEmailNotificationsSettingsRequestContent`) **(required)**
@@ -805,6 +991,18 @@ Get multiple user settings by their IDs
 #### `GET` `/v2/users/bots/{botId}`
 
 Retrieves details of a specific bot by its unique identifier.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `GetBot`
 - **Scopes**: `users:GetBot`, `users:read`
@@ -830,6 +1028,18 @@ Retrieves details of a specific bot by its unique identifier.
 #### `GET` `/v2/users/bots/{botId}/callback`
 
 Retrieves the callback configuration for a specific bot.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `GetBotCallback`
 - **Scopes**: `users:GetBotCallback`, `users:read`
@@ -879,6 +1089,18 @@ Retrieves the callback configuration for a specific bot.
 #### `PUT` `/v2/users/bots/{botId}/callback`
 
 Updates the callback configuration for a specific bot.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UpdateBotCallback`
 - **Scopes**: `users:UpdateBotCallback`
@@ -967,6 +1189,18 @@ Updates the callback configuration for a specific bot.
 
 Schedules user's email changing.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `ChangeUserEmail`
 - **Scopes**: `users:ChangeUserEmail`
 - **Request body** (`application/json` — `ChangeUserEmailRequestContent`) **(required)**
@@ -985,6 +1219,18 @@ Schedules user's email changing.
 
 Getting user email notifications settings
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `GetUserEmailNotificationsSettings`
 - **Scopes**: `users:GetUserEmailNotificationsSettings`, `users:read`
 - **Parameters**
@@ -998,6 +1244,18 @@ Getting user email notifications settings
 #### `POST` `/v2/users/cloud/{userId}/notifications/email`
 
 Update user email notifications settings
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UpdateUserEmailNotificationsSettings`
 - **Scopes**: `users:UpdateUserEmailNotificationsSettings`
@@ -1016,6 +1274,18 @@ Update user email notifications settings
 
 Partially update user email notifications settings
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `PartialUpdateUserEmailNotificationsSettings`
 - **Scopes**: `users:PartialUpdateUserEmailNotificationsSettings`
 - **Parameters**
@@ -1030,6 +1300,12 @@ Partially update user email notifications settings
 - Errors: `400`, `403`, `429`
 
 #### `POST` `/v2/users/create-anonymous-session`
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
 
 - operationId: `CreateAnonymousSession`
 - **Request body** (`application/json` — `CreateAnonymousSessionRequestContent`) **(required)**
@@ -1054,6 +1330,8 @@ Search user in the directory using AI. Result is sorted by relevance.
 | --- | :---: | :---: |
 | PBX | 10 | 30 |
 | PBX | 3600 | 600 |
+| API_KEY | 10 | 30 |
+| API_KEY | 3600 | 600 |
 
 - operationId: `IntelligenceSearch`
 - **Scopes**: `users:IntelligenceSearch`, `users:read`
@@ -1070,9 +1348,15 @@ Search user in the directory using AI. Result is sorted by relevance.
       - `group` — string
 - Errors: `400`, `403`, `429`
 
-#### `POST` `/v2/users/reset-chat-history` 🆕
+#### `POST` `/v2/users/reset-chat-history`
 
 Starts a PBX user's x-bees history over when a PBX admin removes the user with their chat history. Every workspace of the caller's company linked to this PBX user, or reached by the given email or mobile phone, is marked deleted. When the user stays on the PBX, a new work workspace is created for each affected account first and becomes its default. Available only with PBX authorization: the company comes from the token. A request repeated with the same requestId within 24 hours returns the first result.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
 
 - operationId: `ResetUserChatHistory`
 - **Scopes**: `users:ResetUserChatHistory`
@@ -1093,6 +1377,18 @@ Starts a PBX user's x-bees history over when a PBX admin removes the user with t
 
 Using unsubscribeToken from email you can Toggle transcription email notifications subscription
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `ToggleTranscriptionEmailNotificationsSubscription`
 - **Scopes**: `users:ToggleTranscriptionEmailNotificationsSubscription`
 - **Request body** (`application/json` — `ToggleTranscriptionEmailNotificationsSubscriptionRequestContent`) **(required)**
@@ -1103,6 +1399,18 @@ Using unsubscribeToken from email you can Toggle transcription email notificatio
 #### `POST` `/v2/users/toggle-unread-email-notifications-subscription`
 
 Using unsubscribeToken from email you can Toggle unread messages email notifications subscription
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `ToggleUnreadEmailNotificationsSubscription`
 - **Scopes**: `users:ToggleUnreadEmailNotificationsSubscription`
@@ -1116,6 +1424,18 @@ Using unsubscribeToken from email you can Toggle unread messages email notificat
 #### `GET` `/v2/users/bots`
 
 Retrieves a list of all bots for the specified company.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `ListBots`
 - **Scopes**: `users:ListBots`, `users:read`
@@ -1141,6 +1461,18 @@ Retrieves a list of all bots for the specified company.
 #### `POST` `/v2/users/bots`
 
 Creates a new bot with the specified configuration and callback settings.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `CreateBot`
 - **Scopes**: `users:CreateBot`
@@ -1212,6 +1544,18 @@ Creates a new bot with the specified configuration and callback settings.
 
 Updates the configuration of an existing bot.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `UpdateBot`
 - **Scopes**: `users:UpdateBot`
 - **Parameters**
@@ -1245,6 +1589,18 @@ Updates the configuration of an existing bot.
 
 Deletes an existing bot and all its associated data.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `DeleteBot`
 - **Scopes**: `users:DeleteBot`
 - **Parameters**
@@ -1255,6 +1611,18 @@ Deletes an existing bot and all its associated data.
 #### `GET` `/v2/users/bots/{botId}/keys`
 
 Retrieves a list of API keys associated with a specific bot.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `ListBotApiKeys`
 - **Scopes**: `users:ListBotApiKeys`, `users:read`
@@ -1272,6 +1640,18 @@ Retrieves a list of API keys associated with a specific bot.
 #### `POST` `/v2/users/bots/{botId}/keys`
 
 Creates a new API key for a specific bot.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `CreateBotApiKey`
 - **Scopes**: `users:CreateBotApiKey`
@@ -1304,6 +1684,18 @@ Creates a new API key for a specific bot.
 
 Deletes an existing API key for a specific bot.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `DeleteBotApiKey`
 - **Scopes**: `users:DeleteBotApiKey`
 - **Parameters**
@@ -1315,6 +1707,18 @@ Deletes an existing API key for a specific bot.
 #### `POST` `/v2/users/system-bots`
 
 Creates a new system bot with basic configuration for internal use.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `CreateSystemBot`
 - **Scopes**: `users:CreateSystemBot`
@@ -1345,6 +1749,8 @@ If an invitee resolves to an account that is currently deactivated in GetStream,
 | XBS_BOT | 3600 | 600 |
 | PBX | 60 | 150 |
 | PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `Invite`
 - **Scopes**: `users:Invite`
@@ -1381,6 +1787,18 @@ If an invitee resolves to an account that is currently deactivated in GetStream,
 
 Uploads a user profile picture in base64 format and returns the URL where it can be accessed.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `UploadPicture`
 - **Scopes**: `messaging:UploadPicture`, `users:UploadPicture`
 - **Request body** (`application/json` — `UploadPictureRequestContent`) **(required)**
@@ -1392,6 +1810,18 @@ Uploads a user profile picture in base64 format and returns the URL where it can
 #### `POST` `/v2/users/verify-bot-secret-key`
 
 Verifies a bot secret key and returns bot information if valid.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `VerifyBotSecretKey`
 - **Scopes**: `users:VerifyBotSecretKey`
@@ -1473,7 +1903,7 @@ Verifies a bot secret key and returns bot information if valid.
       - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
       - `groupName` — string **(required)** — Name of the user's group.
       - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
       - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
       - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
       - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -1531,7 +1961,7 @@ Verifies a bot secret key and returns bot information if valid.
       - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
       - `groupName` — string **(required)** — Name of the user's group.
       - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
       - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
       - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
       - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -2300,7 +2730,7 @@ _Variables annotation emitted after a tool completes._
     - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
     - `groupName` — string **(required)** — Name of the user's group.
     - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
     - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
     - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -2550,7 +2980,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
 - `department` — string
 - `picture` — string **(required)**
 - `sourceId` — string
-- `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `jid` — string **(required)**
 
 **`PbxColleagueRole`**
@@ -2567,7 +2997,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
 
 **`PbxLicenseType`**
 
-- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`QueryColleaguesOutputItem`**
 
@@ -2609,7 +3039,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
   - `department` — string
   - `picture` — string **(required)**
   - `sourceId` — string
-  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `jid` — string **(required)**
 
 **`QueryColleaguesParameters`**
@@ -2710,7 +3140,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
       - `department` — string
       - `picture` — string **(required)**
       - `sourceId` — string
-      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
       - `jid` — string **(required)**
 
 **`QueryUserRequestContent`**
@@ -2724,7 +3154,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
     - **`phone`**
       - `phone` — string **(required)** — The phone number of an SMS/WhatsApp contact: an external customer reached in SMS, WhatsApp or Messenger channels, who never signs in. It never finds the user who signs in via SMS with that number; query that user by the phone-user address in `email`.
 - `predicate` — UserQueryPredicate
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`QueryUserResponseContent`**
 
@@ -2759,7 +3189,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
       - **`phone`**
         - `phone` — string **(required)** — The phone number of an SMS/WhatsApp contact: an external customer reached in SMS, WhatsApp or Messenger channels, who never signs in. It never finds the user who signs in via SMS with that number; query that user by the phone-user address in `email`.
 - `predicate` — UserQueryPredicate
-  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`QueryUsersResponseContent`**
 
@@ -2950,7 +3380,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
       - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
       - `groupName` — string **(required)** — Name of the user's group.
       - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+      - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
       - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
       - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
       - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -3082,7 +3512,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
   - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
   - `groupName` — string **(required)** — Name of the user's group.
   - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+  - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
   - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
   - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
   - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -3141,7 +3571,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
 - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
 - `groupName` — string **(required)** — Name of the user's group.
 - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-- `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
 - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
 - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.
@@ -3160,7 +3590,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
 
 **`UserQueryPredicate`**
 
-- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+- `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`UserToInvite`**
 
@@ -3242,7 +3672,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
     - `groupDn` — string **(required)** — Distinguished Name (DN) of the user's group in the directory. Example: 'gid=5194383,o=com0,dc=wildix'.
     - `groupName` — string **(required)** — Name of the user's group.
     - `jid` — string **(required)** — Jabber ID (JID) of the user. Example: '100@example.wildixin.com'.
-    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
+    - `licenseType` — string **(required)** _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `login` — string — Login name of the user. This field can be an empty string or undefined if not provided.
     - `pbx` — string — PBX associated with the user. This field can be an empty string or undefined if not provided.
     - `pbxDn` — string **(required)** — Distinguished Name (DN) of the PBX associated with the user. Example: 'pbxid=0800276a7b26,dc=wildix'.

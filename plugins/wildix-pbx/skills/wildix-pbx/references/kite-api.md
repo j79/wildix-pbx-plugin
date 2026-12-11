@@ -14,6 +14,18 @@ _OpenAPI: x-bees kite service — version v2_
 
 Retrieves a list of agents available for Kite-based conversations, filtered by service, extensions, or emails.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `ListAgents`
 - **Scopes**: `kite:ListAgents`, `kite:read`
 - **Parameters**
@@ -60,6 +72,12 @@ Reschedules an existing calendar event, updating its time, duration, attendees, 
 | --- | :---: | :---: |
 | XBS | 60 | 5 |
 | XBS | 3600 | 10 |
+| XBS_BOT | 60 | 5 |
+| XBS_BOT | 3600 | 10 |
+| PBX | 60 | 5 |
+| PBX | 3600 | 10 |
+| API_KEY | 60 | 5 |
+| API_KEY | 3600 | 10 |
 
 - operationId: `RescheduleCalendarEvent`
 - **Scopes**: `kite:RescheduleCalendarEvent`
@@ -169,6 +187,12 @@ Cancels an existing calendar event, optionally providing a reason for cancellati
 | --- | :---: | :---: |
 | XBS | 60 | 5 |
 | XBS | 3600 | 10 |
+| XBS_BOT | 60 | 5 |
+| XBS_BOT | 3600 | 10 |
+| PBX | 60 | 5 |
+| PBX | 3600 | 10 |
+| API_KEY | 60 | 5 |
+| API_KEY | 3600 | 10 |
 
 - operationId: `CancelCalendarEvent`
 - **Scopes**: `kite:CancelCalendarEvent`
@@ -270,6 +294,12 @@ Schedules a new calendar event for a specific Kite widget or agent, creating a c
 | --- | :---: | :---: |
 | XBS | 60 | 5 |
 | XBS | 3600 | 10 |
+| XBS_BOT | 60 | 5 |
+| XBS_BOT | 3600 | 10 |
+| PBX | 60 | 5 |
+| PBX | 3600 | 10 |
+| API_KEY | 60 | 5 |
+| API_KEY | 3600 | 10 |
 
 - operationId: `ScheduleCalendarEvent`
 - **Scopes**: `kite:ScheduleCalendarEvent`
@@ -372,6 +402,18 @@ Schedules a new calendar event for a specific Kite widget or agent, creating a c
 
 Retrieves available calendar time slots for a specific Kite widget or agent within the specified date range.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `GetCalendarSlots`
 - **Scopes**: `kite:GetCalendarSlots`, `kite:read`
 - **Parameters**
@@ -399,6 +441,18 @@ Retrieves available calendar time slots for a specific Kite widget or agent with
 #### `GET` `/v2/kite/config/{targetId}`
 
 Retrieves the configuration settings for a specific Kite widget or agent, optionally filtered by route.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `GetConfig`
 - **Scopes**: `kite:GetConfig`, `kite:read`
@@ -479,6 +533,18 @@ Retrieves the configuration settings for a specific Kite widget or agent, option
 
 Retrieves the senders the specified company can send from on one customer messaging channel (the Facebook pages on Messenger, the brands on RCS). kite holds no sender inventory of its own: it proxies classound's list for that channel, an s2s operation the console cannot call with a user token, exactly as ListWhatsAppNumbers proxies classound's number list. The answer is the senders bound to the company, configured or not, so a sender that has never been routed still appears here and can be picked on the configuration screen; a sender that is already routed carries its linked service, and one that is not carries no service at all. A channel whose classound list does not exist yet is refused with a validation error. On RCS only, like ListWhatsAppNumbers, it accepts an x-bees user token as well as a service, PBX or API key token, with the company taken from the user token, because x-bees picks the brand when a user starts an RCS conversation by number; on Messenger it stays privileged. The configuration operations beside it stay privileged.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `ListMessagingSenders`
 - **Scopes**: `kite:ListMessagingSenders`, `kite:read`
 - **Parameters**
@@ -507,6 +573,18 @@ Retrieves the senders the specified company can send from on one customer messag
 #### `GET` `/v2/kite/messaging/{channel}/senders/{senderId}/configuration`
 
 Retrieves the routing configuration of a single sender on a customer messaging channel. The sender id is checked against the grammar of the channel named in the path.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `GetMessagingSenderConfiguration`
 - **Scopes**: `kite:GetMessagingSenderConfiguration`, `kite:read`
@@ -598,6 +676,18 @@ Retrieves the routing configuration of a single sender on a customer messaging c
 #### `PUT` `/v2/kite/messaging/{channel}/senders/{senderId}/configuration`
 
 Creates or updates the routing configuration of a single sender on a customer messaging channel. The sender id is checked against the grammar of the channel named in the path. The stored row is what the inbound handler of that channel reads to decide where a message goes, so a sender with no configuration is not routable.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `PutMessagingSenderConfiguration`
 - **Scopes**: `kite:PutMessagingSenderConfiguration`
@@ -790,6 +880,18 @@ Creates or updates the routing configuration of a single sender on a customer me
 
 Retrieves a list of available services for Kite-based conversations within the specified organization.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `ListServices`
 - **Scopes**: `kite:ListServices`, `kite:read`
 - **Parameters**
@@ -813,6 +915,18 @@ Retrieves a list of available services for Kite-based conversations within the s
 #### `GET` `/v2/kite/sms/configurations`
 
 Retrieves a list of SMS configurations for all service numbers in the specified company.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `ListSmsConfigurations`
 - **Scopes**: `kite:ListSmsConfigurations`, `kite:read`
@@ -879,6 +993,18 @@ Retrieves a list of SMS configurations for all service numbers in the specified 
 #### `GET` `/v2/kite/sms/configurations/{serviceNumber}`
 
 Retrieves the SMS configuration settings for a specific service number.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `GetSmsNumberConfiguration`
 - **Scopes**: `kite:GetSmsNumberConfiguration`, `kite:read`
@@ -968,6 +1094,18 @@ Retrieves the SMS configuration settings for a specific service number.
 #### `PUT` `/v2/kite/sms/configurations/{serviceNumber}`
 
 Creates or updates the SMS configuration settings for a specific service number.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `PutSmsNumberConfiguration`
 - **Scopes**: `kite:PutSmsNumberConfiguration`
@@ -1158,6 +1296,18 @@ Creates or updates the SMS configuration settings for a specific service number.
 
 Retrieves a list of available SMS service numbers for the specified company.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `ListSmsNumbers`
 - **Scopes**: `kite:ListSmsNumbers`, `kite:read`
 - **Parameters**
@@ -1183,6 +1333,18 @@ Retrieves a list of available SMS service numbers for the specified company.
 #### `GET` `/v2/kite/whatsapp/configurations`
 
 Retrieves a list of WhatsApp configurations for all service numbers in the specified company.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `ListWhatsAppConfigurations`
 - **Scopes**: `kite:ListWhatsAppConfigurations`, `kite:read`
@@ -1249,6 +1411,18 @@ Retrieves a list of WhatsApp configurations for all service numbers in the speci
 #### `GET` `/v2/kite/whatsapp/configurations/{serviceNumber}`
 
 Retrieves the WhatsApp configuration settings for a specific service number.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `GetWhatsAppNumberConfiguration`
 - **Scopes**: `kite:GetWhatsAppNumberConfiguration`, `kite:read`
@@ -1338,6 +1512,18 @@ Retrieves the WhatsApp configuration settings for a specific service number.
 #### `PUT` `/v2/kite/whatsapp/configurations/{serviceNumber}`
 
 Creates or updates the WhatsApp configuration settings for a specific service number.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `PutWhatsAppNumberConfiguration`
 - **Scopes**: `kite:PutWhatsAppNumberConfiguration`
@@ -1528,6 +1714,18 @@ Creates or updates the WhatsApp configuration settings for a specific service nu
 
 Retrieves a list of available WhatsApp service numbers for the specified company.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `ListWhatsAppNumbers`
 - **Scopes**: `kite:ListWhatsAppNumbers`, `kite:read`
 - **Parameters**
@@ -1554,6 +1752,18 @@ Retrieves a list of available WhatsApp service numbers for the specified company
 
 Retrieves a list of available WhatsApp message templates for a specific service number.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `ListWhatsAppTemplates`
 - **Scopes**: `kite:ListWhatsAppTemplates`, `kite:read`
 - **Parameters**
@@ -1563,11 +1773,11 @@ Retrieves a list of available WhatsApp message templates for a specific service 
   - `templates` — array **(required)**
     - _array of_ `Template`
       - `name` — string **(required)**
-      - `parameterFormat` — string **(required)** _(enum: `NAMED`)_
+      - `parameterFormat` — string _(enum: `NAMED`, `POSITIONAL`)_
       - `components` — array **(required)**
         - _array of_ `Component`
           - `type` — string **(required)** _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
-          - `format` — string **(required)** _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
+          - `format` — string _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
           - `text` — string
           - `example` — ComponentExample
             - `headerHandle` — array
@@ -1578,15 +1788,33 @@ Retrieves a list of available WhatsApp message templates for a specific service 
             - _array of_ `Button`
               - _(nesting depth limit — see `Button` in the Schemas appendix)_
       - `language` — string **(required)**
-      - `status` — string **(required)** _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+      - `status` — string **(required)** — Meta's template statuses, as the supplier passes them on. _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
       - `category` — string **(required)** _(enum: `MARKETING`, `UTILITY`, `AUTHENTICATION`)_
       - `subCategory` — string
       - `id` — string **(required)**
+      - `statusReason` — string — Why Meta rejected or limited the template. Only for WDA Campaigns.
+      - `parameters` — TemplateParameterNames
+        - `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+          - _array of_ `string`
+        - `body` — array **(required)**
+          - _array of_ `string`
 - Errors: `400`, `403`, `404`, `429`
 
 #### `GET` `/v2/kite/widgets`
 
 Retrieves a list of Kite widgets for the specified company.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
 
 - operationId: `ListWidgets`
 - **Scopes**: `kite:ListWidgets`, `kite:read`
@@ -1692,6 +1920,18 @@ Retrieves a list of Kite widgets for the specified company.
 #### `POST` `/v2/kite/widgets`
 
 Creates a new widget.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `CreateWidget`
 - **Scopes**: `kite:CreateWidget`
@@ -1980,6 +2220,18 @@ Creates a new widget.
 #### `POST` `/v2/kite/widgets/preview`
 
 Creates or updates a temporary widget to assist with configuration testing. Preview widgets mimic the behavior and appearance of regular widgets but are automatically deleted after two hours. They are primarily designed for use in the Kite configuration interface, enabling users to experiment with settings and instantly visualize how changes affect the widget's design and functionality. A ForbiddenException is thrown when the temporary widget belongs to another company.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `CreateOrUpdateWidgetPreview`
 - **Scopes**: `kite:CreateOrUpdateWidgetPreview`
@@ -2270,6 +2522,18 @@ Creates or updates a temporary widget to assist with configuration testing. Prev
 
 Retrieves details of a specific widget by its unique identifier.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
 - operationId: `GetWidget`
 - **Scopes**: `kite:GetWidget`, `kite:read`
 - **Parameters**
@@ -2405,6 +2669,18 @@ Retrieves details of a specific widget by its unique identifier.
 #### `PUT` `/v2/kite/widgets/{widgetId}`
 
 Updates the configuration of an existing widget.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
 
 - operationId: `UpdateWidget`
 - **Scopes**: `kite:UpdateWidget`
@@ -2695,6 +2971,18 @@ Updates the configuration of an existing widget.
 
 Deletes an existing widget. This operation is idempotent, meaning that if the widget does not exist, the operation will still return a successful response.
 
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 60 |
+| XBS | 3600 | 1800 |
+| XBS_BOT | 60 | 150 |
+| XBS_BOT | 3600 | 1800 |
+| PBX | 60 | 150 |
+| PBX | 3600 | 1800 |
+| API_KEY | 60 | 150 |
+| API_KEY | 3600 | 1800 |
+
 - operationId: `DeleteWidget`
 - **Scopes**: `kite:DeleteWidget`
 - **Parameters**
@@ -2703,7 +2991,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 
 ### Schemas appendix — Kite API
 
-<details><summary>136 component schemas</summary>
+<details><summary>137 component schemas</summary>
 
 **`ActionElement`**
 
@@ -3051,7 +3339,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 **`Component`**
 
 - `type` — string **(required)** _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
-- `format` — string **(required)** _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
+- `format` — string _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
 - `text` — string
 - `example` — ComponentExample
   - `headerHandle` — array
@@ -3977,15 +4265,21 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `templates` — array **(required)**
   - _array of_ `Template`
     - `name` — string **(required)**
-    - `parameterFormat` — string **(required)** _(enum: `NAMED`)_
+    - `parameterFormat` — string _(enum: `NAMED`, `POSITIONAL`)_
     - `components` — array **(required)**
       - _array of_ `Component`
         - _(nesting depth limit — see `Component` in the Schemas appendix)_
     - `language` — string **(required)**
-    - `status` — string **(required)** _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+    - `status` — string **(required)** — Meta's template statuses, as the supplier passes them on. _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
     - `category` — string **(required)** _(enum: `MARKETING`, `UTILITY`, `AUTHENTICATION`)_
     - `subCategory` — string
     - `id` — string **(required)**
+    - `statusReason` — string — Why Meta rejected or limited the template. Only for WDA Campaigns.
+    - `parameters` — TemplateParameterNames
+      - `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+        - _array of_ `string`
+      - `body` — array **(required)**
+        - _array of_ `string`
 
 **`ListWidgetsResponseContent`**
 
@@ -4170,7 +4464,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
 
 **`ParameterFormat`**
 
-- string _(enum: `NAMED`)_
+- string _(enum: `NAMED`, `POSITIONAL`)_
 
 **`PutMessagingSenderConfigurationRequestContent`**
 
@@ -4953,11 +5247,11 @@ _The routing configuration of one sender on a customer messaging channel. It mir
 **`Template`**
 
 - `name` — string **(required)**
-- `parameterFormat` — string **(required)** _(enum: `NAMED`)_
+- `parameterFormat` — string _(enum: `NAMED`, `POSITIONAL`)_
 - `components` — array **(required)**
   - _array of_ `Component`
     - `type` — string **(required)** _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
-    - `format` — string **(required)** _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
+    - `format` — string _(enum: `TEXT`, `IMAGE`, `DOCUMENT`, `VIDEO`)_
     - `text` — string
     - `example` — ComponentExample
       - `headerHandle` — array
@@ -4968,10 +5262,16 @@ _The routing configuration of one sender on a customer messaging channel. It mir
       - _array of_ `Button`
         - _(nesting depth limit — see `Button` in the Schemas appendix)_
 - `language` — string **(required)**
-- `status` — string **(required)** _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+- `status` — string **(required)** — Meta's template statuses, as the supplier passes them on. _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
 - `category` — string **(required)** _(enum: `MARKETING`, `UTILITY`, `AUTHENTICATION`)_
 - `subCategory` — string
 - `id` — string **(required)**
+- `statusReason` — string — Why Meta rejected or limited the template. Only for WDA Campaigns.
+- `parameters` — TemplateParameterNames
+  - `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+    - _array of_ `string`
+  - `body` — array **(required)**
+    - _array of_ `string`
 
 **`TemplateCategory`**
 
@@ -4982,9 +5282,18 @@ _The routing configuration of one sender on a customer messaging channel. It mir
 - `name` — string **(required)**
 - `value` — string **(required)**
 
+**`TemplateParameterNames`**
+
+- `header` — array **(required)** — The placeholder names of the TEXT header; empty when the header holds none or is not text.
+  - _array of_ `string`
+- `body` — array **(required)**
+  - _array of_ `string`
+
 **`TemplateStatus`**
 
-- string _(enum: `APPROVED`, `PAUSED`, `REJECTED`)_
+_Meta's template statuses, as the supplier passes them on._
+
+- string _(enum: `APPROVED`, `PENDING`, `PAUSED`, `REJECTED`, `IN_APPEAL`, `DISABLED`, `PENDING_DELETION`, `DELETED`, `LIMIT_EXCEEDED`, `ARCHIVED`)_
 
 **`TemplateWithParameters`**
 
