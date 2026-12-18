@@ -38,7 +38,6 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /PBX/Ports/Status/` — Get status of PBX open ports
 - `GET /PBX/version/` — Get PBX version
 - `GET /PBX/settings/` — Get PBX settings
-- `PUT /PBX/settings/` — Update PBX Feature settings
 - `GET /PBX/recordings/` — Get list of all call recordings
 - `GET /PBX/recordings/download/{id}` — Get status of download recordings task
 - `POST /PBX/recordings/download/` — Create task to download batch of recordings
@@ -60,9 +59,6 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /PBX/settings/CallQueues/{id}/` — Get call Queue
 - `POST /PBX/settings/CallQueues/{id}/members/dynamic/` — Add a dynamic member to call Queue
 - `DELETE /PBX/settings/CallQueues/{id}/members/dynamic/{member}` — Delete a dynamic member from call Queue
-- `POST /api/v2/call-groups/{id}/members/dynamic/` — Add a dynamic member to a Call Group
-- `POST /api/v2/call-groups/{id}/forward/` — Forward a call in a Call Group queue
-- `DELETE /api/v2/call-groups/{id}/members/dynamic/{member}` — Delete a dynamic member from a Call Group
 - `POST /Device/ResetToken/` — Reset a device token
 - `GET /Devices/` — Get devices
 - `POST /Devices/` — Add devices
@@ -184,8 +180,6 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /personal/roster/` — Update a personal roster
 - `POST /personal/login/` — User authentication
 - `GET /personal/logout/` — User logout
-- `GET /api/v2/personal/features/` — Get personal features
-- `POST /api/v2/personal/features/` — Update personal features
 - `GET /personal/locations/` — Get list of locations
 - `DELETE /personal/locations/{ip}` — Remove location
 - `GET /Trunks/Groups/` — Get trunk groups
@@ -207,23 +201,29 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `DELETE /Trunks/Prices/{ID}/` — Delete trunk price list by ID
 - `GET /Departments/` — Get departments
 - `GET /PBX/settings/license/` — Get licenses info
-- `POST /broadcasts/reload/` — Reload broadcasts
-- `POST /call-control/make-call/` — Initiate a new call
-- `POST /call-control/answer/` — Answer an incoming call
-- `POST /call-control/hold/` — Put a call on hold
-- `POST /call-control/unhold/` — Resume a call from hold
-- `POST /call-control/blind-transfer/` — Perform a blind transfer
-- `POST /call-control/attendant-transfer/` — Perform an attendant transfer
-- `POST /call-control/dtmf/` — Send DTMF to a call
-- `POST /call-control/hangup/` — End a call
-- `GET /call-control/list-devices/` — List registered devices
-- `PUT /call-control/set-active-device/` — Set active device for calling
-- `GET /call-control/list-calls/` — List active calls
-- `POST /call-control/update-contact-info/` — Update contact information for an active call
-- `GET /api/v2/personal/features` — Get user personal features
-- `POST /api/v2/personal/features` — Update user personal features
+- ⚠️ `DELETE /api/v2/call-groups/{id}/members/dynamic/{member}` — Delete a dynamic member from a Call Group
+- ⚠️ `GET /api/v2/personal/features` — Get user personal features
+- ⚠️ `GET /api/v2/personal/features/` — Get personal features
+- ⚠️ `GET /call-control/list-calls/` — List active calls
+- ⚠️ `GET /call-control/list-devices/` — List registered devices
+- ⚠️ `POST /api/v2/call-groups/{id}/forward/` — Forward a call in a Call Group queue
+- ⚠️ `POST /api/v2/call-groups/{id}/members/dynamic/` — Add a dynamic member to a Call Group
+- ⚠️ `POST /api/v2/personal/features` — Update user personal features
+- ⚠️ `POST /api/v2/personal/features/` — Update personal features
+- ⚠️ `POST /broadcasts/reload/` — Reload broadcasts
+- ⚠️ `POST /call-control/answer/` — Answer an incoming call
+- ⚠️ `POST /call-control/attendant-transfer/` — Perform an attendant transfer
+- ⚠️ `POST /call-control/blind-transfer/` — Perform a blind transfer
+- ⚠️ `POST /call-control/dtmf/` — Send DTMF to a call
+- ⚠️ `POST /call-control/hangup/` — End a call
+- ⚠️ `POST /call-control/hold/` — Put a call on hold
+- ⚠️ `POST /call-control/make-call/` — Initiate a new call
+- ⚠️ `POST /call-control/unhold/` — Resume a call from hold
+- ⚠️ `POST /call-control/update-contact-info/` — Update contact information for an active call
+- ⚠️ `PUT /PBX/settings/` — Update PBX Feature settings
+- ⚠️ `PUT /call-control/set-active-device/` — Set active device for calling
 
-## Cloud PBX API (Permissions) — alias `cloud-pbx-api` — https://wms-api.wildix.com (15 routes)
+## Cloud PBX API (Permissions) — alias `cloud-pbx-api` — https://wms-api.wildix.com (16 routes)
 - `POST /v1/permissions/ai_data_boost/check` — Checks whether a user can access AI and Data Boost settings for the target PBX.
 - `POST /v1/permissions/delete_call_recordings_of_users/check` — Checks the `can: Delete call recordings` permission of a specific user for the participants of a call or confe
 - `POST /v1/permissions/see_call_recordings/check` — Checks the `can: See Call Recordings` permissions for a specific user.
@@ -236,17 +236,19 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v1/permissions/see_full_number/check` — Checks the `can see: Full number` permissions for a specific user.
 - `POST /v1/permissions/see_transcription_summary/check` — Checks the `can: See transcription summary` permissions for a specific user.
 - `POST /v1/permissions/use_analytics/check` — Checks the `can use: Analytics` permissions for a specific user for the target.
+- 🆕 `POST /v1/permissions/use_campaigns/check` — Checks whether a specific user may use Campaigns: the Campaigns permission of the user's ACL group, granted to
 - `POST /v1/permissions/use_x_caracal/check` — Checks whether a specific user may use x-caracal: the `can use: x-caracal` permission of the user's ACL group 
 - `POST /v1/permissions/view_calls_of_users/check` — Checks the `can: View calls of users` permissions for a specific user for the list of targets.
 - `POST /v1/permissions/view_calls_of_users/groups` — Gets a list of groups that are allowed to view calls of users.
 
-## Cloud PBX Server API — alias `cloud-pbx-server-api` — https://{domain}.wildixin.com (50 routes)
-- 🆕 `GET /api/v1/Colleagues/` — 
+## Cloud PBX Server API — alias `cloud-pbx-server-api` — https://{domain}.wildixin.com (53 routes)
+- `GET /api/v1/Colleagues/` — 
 - `GET /api/v1/Colleagues/{id}/` — 
 - `GET /api/v1/PBX/Colleagues` — 
 - `POST /api/v1/PBX/Colleagues` — 
 - `PUT /api/v1/PBX/Colleagues/{id}` — 
 - `DELETE /api/v1/PBX/Colleagues/{id}` — 
+- 🆕 `GET /api/v1/Contacts/` — 
 - `GET /api/v1/Departments/` — 
 - `GET /api/v1/Dialplan/CallGroups/` — Get the list of all available Call groups on the PBX.
 - `GET /api/v1/Groups` — 
@@ -255,20 +257,22 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /api/v1/pbx/aclgroups/permissions` — 
 - `DELETE /api/v1/pbx/aclgroups/{id}` — 
 - `GET /api/v1/pbx/settings/callqueues/{groupId}` — Get the settings of a specific Call group on the PBX.
-- 🆕 `GET /api/v1/PBX/candidates` — 
-- 🆕 `GET /api/v1/PBX/ping` — 
-- 🆕 `GET /api/v1/pbx/settings` — 
-- 🆕 `PUT /api/v1/Personal/Presence/` — 
-- 🆕 `GET /api/v1/personal/settings` — 
-- 🆕 `PUT /api/v1/personal/settings` — 
-- 🆕 `GET /api/v2/personal/features` — 
-- 🆕 `POST /api/v2/personal/features` — 
-- 🆕 `GET /api/v1/VoiceMail/` — 
-- 🆕 `PUT /api/v1/VoiceMail/{ids}/` — 
-- 🆕 `DELETE /api/v1/VoiceMail/{ids}/` — 
-- 🆕 `GET /api/v1/user/{extension}/voicemail/` — 
-- 🆕 `PUT /api/v1/user/{extension}/voicemail/{ids}/` — 
-- 🆕 `DELETE /api/v1/user/{extension}/voicemail/{ids}/` — 
+- `GET /api/v1/PBX/candidates` — 
+- `GET /api/v1/PBX/ping` — 
+- `GET /api/v1/pbx/settings` — 
+- 🆕 `GET /api/v1/pbx/zohocrm/` — Get the state of the Zoho PhoneBridge integration on the PBX.
+- `PUT /api/v1/Personal/Presence/` — 
+- `GET /api/v1/personal/settings` — 
+- `PUT /api/v1/personal/settings` — 
+- `GET /api/v2/personal/features` — 
+- `POST /api/v2/personal/features` — 
+- 🆕 `GET /api/v1/Phonebooks/` — 
+- `GET /api/v1/VoiceMail/` — 
+- `PUT /api/v1/VoiceMail/{ids}/` — 
+- `DELETE /api/v1/VoiceMail/{ids}/` — 
+- `GET /api/v1/user/{extension}/voicemail/` — 
+- `PUT /api/v1/user/{extension}/voicemail/{ids}/` — 
+- `DELETE /api/v1/user/{extension}/voicemail/{ids}/` — 
 - `POST /api/v1/broadcasts/reload/` — Clear cache for broadcasts
 - `GET /api/v1/network/pbxes/` — Get list of PBXes.
 - `POST /api/v1/notifications/` — Notifications
@@ -279,7 +283,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /api/v1/pbx/applications/oauth2/{id}/` — Update OAuth2 client in the PBX.
 - `DELETE /api/v1/pbx/applications/oauth2/{id}/` — Update OAuth2 client in the PBX.
 - `GET /api/v1/personal/info/` — 
-- 🆕 `PUT /api/v1/user/{extension}/presence/` — 
+- `PUT /api/v1/user/{extension}/presence/` — 
 - `POST /api/v2/call-control/answer/` — 
 - `POST /api/v2/call-control/attendant-transfer/` — 
 - `POST /api/v2/call-control/blind-transfer/` — 
@@ -300,7 +304,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `DELETE /v2/conversations/channels/{channelId}` — Deletes an existing channel. This operation is idempotent, meaning that if the channel does not exist, the ope
 - `POST /v2/conversations/channels/{channelId}/assign` — Assigns a channel to a user and/or service, optionally managing members according to a variant.
 - `POST /v2/conversations/channels/{channelId}/hide` — Allows a user to hide an existing channel. This operation requires the channel to be accessible to the user.
-- `POST /v2/conversations/channels/{channelId}/join` — Allows a user to join an existing channel. This operation requires the channel to be accessible to the user. T
+- `POST /v2/conversations/channels/{channelId}/join` — Allows a user to join an existing channel. This operation requires the channel to be accessible to the user. J
 - `POST /v2/conversations/channels/{channelId}/leave` — Allows a user to leave an existing channel. This operation requires the channel to be accessible to the user.
 - `POST /v2/conversations/channels/{channelId}/pin` — Marks the channel with a pin flag.
 - `DELETE /v2/conversations/channels/{channelId}/pin` — Removes pin flag from the the channel.
@@ -686,9 +690,10 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /api/v2/url/` — Generate Preview from url and return item
 - ⚠️ `POST /api/v2/Url/` — Generate Preview from url and return item
 
-## Classound API — alias `classound-api` — https://classound-p2p.wildix.com (35 routes)
+## Classound API — alias `classound-api` — https://classound-p2p.wildix.com (40 routes)
+- 🆕 `POST /v1/a2s/media` — Prepares the upload of a file for `media` of the company's sends, such as the media header of a WhatsApp templ
 - `POST /v1/a2s/sms` — Sends one SMS from a number of the caller's company. Authorization: a Company API Key with the scope `classoun
-- 🆕 `GET /v1/a2s/whatsapp/numbers` — Lists the WhatsApp sender numbers the caller's company owns, each with Meta's limits on it. Authorization: a C
+- `GET /v1/a2s/whatsapp/numbers` — Lists the WhatsApp sender numbers the caller's company owns, each with Meta's limits on it. Authorization: a C
 - `POST /v1/a2s/whatsapp/template` — Sends one approved WhatsApp template to up to 5000 recipients, each with its own parameters. Authorization: a 
 - `GET /v1/a2s/whatsapp/templates` — Lists the approved WhatsApp templates of a company number. Authorization: a Company API Key with the scope `cl
 - `GET /v1/esim/bundles` — 
@@ -708,6 +713,10 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v1/esim/subscribers` — 
 - `POST /v1/esim/transforms/sync` — 
 - `POST /v1/numbers/ordering/order` — 
+- 🆕 `GET /v1/s2s/instagram/accounts` — Returns the Instagram professional accounts a company can send Instagram direct messages from.
+- 🆕 `POST /v1/s2s/instagram/send` — Sends an Instagram direct message from one of the company's Instagram accounts to a person who wrote to it. On
+- 🆕 `POST /v1/s2s/media` — Prepares the upload of a file for the sends of the company named in the body, for WDA Campaigns only; any othe
+- 🆕 `GET /v1/s2s/media/{mediaId}` — Returns a file a company uploaded, with a link to view it for one hour; for WDA Campaigns only, any other clie
 - `GET /v1/s2s/messenger/pages` — Returns the Facebook pages a company can send Messenger messages from.
 - `POST /v1/s2s/messenger/send` — Sends a Facebook Messenger message from one of the company's pages to a person who wrote to it. Only a reply i
 - `GET /v1/s2s/rcs/brands` — Returns the RCS brands a company can send from.
@@ -719,11 +728,11 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v1/s2s/whatsapp/history` — 
 - `POST /v1/s2s/whatsapp/interactive` — 
 - `GET /v1/s2s/whatsapp/numbers` — 
-- 🆕 `GET /v1/s2s/whatsapp/senders` — Lists the company's WhatsApp senders with Meta's limits on each, for WDA Campaigns. `limits` is null when the 
+- `GET /v1/s2s/whatsapp/senders` — Lists the company's WhatsApp senders with Meta's limits on each, for WDA Campaigns. `limits` is null when the 
 - `GET /v1/s2s/whatsapp/templates` — Lists the WhatsApp templates of a number in every status. For WDA Campaigns, which must give companyId, each t
 - `POST /v1/s2s/whatsapp/templates` — Sends one approved WhatsApp template to one recipient. With campaignId and clientMessageId, a clientMessageId 
 
-## History API — alias `history-api` — https://wda.wildix.com (23 routes)
+## History API — alias `history-api` — https://wda.wildix.com (24 routes)
 - `GET /v2/history/calls/{callId}/flows/{flowIndex}` — Gets a call by callId and flowIndex.
 - `PUT /v2/history/calls/{callId}/flows/{flowIndex}` — Updates a call by callId and flowIndex. Allows modifying call metadata such as tags.
 - `GET /v2/history/calls/{callId}/flows/{flowIndex}/annotations` — Gets annotations for a call by callId and flowIndex.
@@ -741,12 +750,13 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v2/history/services/conversations` — The service conversations themselves: one row per stay of a conversation in one service, newest first, keyset-
 - `POST /v2/history/services/conversations/aggregations` — Figures over the service conversations of one PBX: one metrics block for the whole filter, or one bucket per v
 - `POST /v2/history/services/conversations/get` — One service conversation, looked up by key: its row, and with includeEvents also the steps of its life (INIT, 
-- 🆕 `POST /v2/history/services/users/aggregations` — Figures per user over the period: sessions, pauses, partial pauses, wrap-ups, talk and hold, idle time, answer
-- 🆕 `POST /v2/history/services/users/events` — The users' timeline over the period: session starts and ends, pause, partial pause and wrap-up starts and ends
-- 🆕 `POST /v2/history/services/users/pauses` — The users' pauses per pause reason over the period: how many and how long. The same pauses as the pauses and p
-- 🆕 `POST /v2/history/services/users/rings` — The users' rings one at a time: one row per ring, newest first by the time the ring ended, keyset-paginated. O
-- 🆕 `POST /v2/history/services/users/sessions` — The users' sessions with time inside the period, each with how it started and ended, oldest first, keyset-pagi
+- `POST /v2/history/services/users/aggregations` — Figures per user over the period: sessions, pauses, partial pauses, wrap-ups, talk and hold, idle time, answer
+- `POST /v2/history/services/users/events` — The users' timeline over the period: session starts and ends, pause, partial pause and wrap-up starts and ends
+- `POST /v2/history/services/users/pauses` — The users' pauses per pause reason over the period: how many and how long. The same pauses as the pauses and p
+- `POST /v2/history/services/users/rings` — The users' rings one at a time: one row per ring, newest first by the time the ring ended, keyset-paginated. O
+- `POST /v2/history/services/users/sessions` — The users' sessions with time inside the period, each with how it started and ended, oldest first, keyset-pagi
 - `POST /v2/history/user/calls` — Retrieves list of user calls using filters.
+- 🆕 `POST /v2/history/user/calls/archive` — Archives or unarchives whole calls in the requesting user's own call history. Archive hides a call only for th
 
 ## Insights API — alias `insights-api` — https://wda.wildix.com (62 routes)
 - `GET /v2/insights/analysis/settings` — Gets default analysis settings used for projections.
@@ -775,13 +785,13 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - ⚠️ `POST /v2/insights/conversations/insights/aggregations` — Lists nested drill-down data showing relationships between dimensions.
 - `GET /v2/insights/conversations/tags` — Lists raw tag values matching a case-sensitive prefix for conversations autocomplete.
 - `GET /v2/insights/dashboards` — Lists all dashboard and pinned configurations available to the user. The built-in dashboards (metadata.predefi
-- `POST /v2/insights/dashboards` — Creates a new dashboard with specified configuration.
-- `GET /v2/insights/dashboards-pinned` — Lists all pinned dashboards configurations available to the user.
-- `PUT /v2/insights/dashboards-pinned` — Updates pinned dashboard's configuration.
-- `GET /v2/insights/dashboards/{id}` — Gets a dashboard by its ID.
-- `PUT /v2/insights/dashboards/{id}` — Updates an existing dashboard's configuration.
-- `DELETE /v2/insights/dashboards/{id}` — Deletes a dashboard by its ID.
-- `PATCH /v2/insights/dashboards/{id}/access` — Enables a dashboard by its ID.
+- `POST /v2/insights/dashboards` — Creates a new dashboard with specified configuration. For a Services dashboard (target SERVICES) of a requesti
+- `GET /v2/insights/dashboards-pinned` — Lists all pinned dashboards configurations available to the user. For a Services dashboard (target SERVICES) o
+- `PUT /v2/insights/dashboards-pinned` — Updates pinned dashboard's configuration. For a Services dashboard (target SERVICES) of a requesting user: 403
+- `GET /v2/insights/dashboards/{id}` — Gets a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user
+- `PUT /v2/insights/dashboards/{id}` — Updates an existing dashboard's configuration. For a Services dashboard (target SERVICES) of a requesting user
+- `DELETE /v2/insights/dashboards/{id}` — Deletes a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the u
+- `PATCH /v2/insights/dashboards/{id}/access` — Enables a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the u
 - `GET /v2/insights/filters` — Lists all filters available for the user.
 - `POST /v2/insights/filters` — Creates a new filter with specified name and configuration.
 - `PUT /v2/insights/filters/{id}` — Updates an existing filter's name and configuration.
@@ -808,9 +818,9 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PATCH /v2/insights/projections/{id}/disable` — Disables a projection by its ID.
 - `PATCH /v2/insights/projections/{id}/enable` — Enables a projection by its ID.
 - `PATCH /v2/insights/projections/{id}/pause` — Pauses a projection by its ID.
-- 🆕 `GET /v2/insights/service-targets` — The service targets of one PBX: its defaults and one entry per queue, each with canEdit for the requester. Que
-- 🆕 `PUT /v2/insights/service-targets/defaults` — Replaces the PBX defaults. Allowed to a PBX admin of the user's own PBX (role from the PBX colleagues), to the
-- 🆕 `PUT /v2/insights/service-targets/queues/{serviceId}` — Replaces one queue's own targets. Empty targets make the queue use the defaults again: its item is deleted (on
+- `GET /v2/insights/service-targets` — The service targets of one PBX: its defaults and one entry per queue, each with canEdit for the requester. Que
+- `PUT /v2/insights/service-targets/defaults` — Replaces the PBX defaults. Allowed to a PBX admin of the user's own PBX (role from the PBX colleagues), to the
+- `PUT /v2/insights/service-targets/queues/{serviceId}` — Replaces one queue's own targets. Empty targets make the queue use the defaults again: its item is deleted (on
 
 ## Stream API — alias `stream-api` — https://wda.wildix.com (16 routes)
 - `GET /v2/stream/calls/{callId}` — Retrieves information for ongoing call.
@@ -822,7 +832,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v2/stream/conferences/{conferenceId}/annotations` — Retrieves information and annotations for ongoing conference.
 - `GET /v2/stream/conferences/{conferenceId}/transcription` — Retrieves information and transcription for ongoing conference.
 - `POST /v2/stream/conversations` — Retrieves ongoing conversations. Once the conversation ends the item would be dissapeared from the list.
-- `POST /v2/stream/events/consume` — Consumes and processes stream events for calls, conferences, chats, SMS, WhatsApp, Messenger, RCS, and presenc
+- `POST /v2/stream/events/consume` — Consumes and processes stream events for calls, conferences, chats, SMS, WhatsApp, Messenger, Instagram, RCS, 
 - `POST /v2/stream/events/describe` — 
 - `POST /v2/stream/presence/query` — Retrieves the presence of a single user using specified query. If no presence information found for the query 
 - `POST /v2/stream/presence/query_multiple` — Retrieves users presences
@@ -846,13 +856,14 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v2/xcaracal/unanswered/service-level/query` — Cheap: closed days come from pre-computed daily rows. It reads the individual calls only for today and for yes
 - `POST /v2/xcaracal/unanswered/summary/query` — Cheap: closed days come from pre-computed daily rows. It reads the individual calls only for today and for yes
 
-## Wilma Agents API — alias `wilma-agents-api` — https://api.wilma.wildix.com (17 routes)
+## Wilma Agents API — alias `wilma-agents-api` — https://api.wilma.wildix.com (18 routes)
 - `GET /v2/agents/agents` — Retrieves a paginated list of agents for the specified company.
 - `POST /v2/agents/agents` — Creates a new mutable agent draft. The agent serves no traffic until the draft is published and PutAgentDeploy
 - `GET /v2/agents/agents-names` — Retrieves a lightweight list of agent names and basic information for the specified company.
 - `GET /v2/agents/agents/{agentId}` — Retrieves an agent, including its draft definition and version/rollout state.
 - `PUT /v2/agents/agents/{agentId}` — Updates the draft definition of an agent. Does not affect served traffic until the draft is published.
 - `DELETE /v2/agents/agents/{agentId}` — Deletes an agent, its draft, versions and API keys. Fails with ConflictException while the agent has active se
+- 🆕 `GET /v2/agents/agents/{agentId}/references` — Reports every tool, skill and connector an agent uses: its own capabilities, the capabilities
 - `GET /v2/agents/agents/{agentId}/compare-versions` — Returns the field-level differences between two versions, or between a version and the current draft.
 - `GET /v2/agents/agents/{agentId}/versions` — Lists the published versions of an agent, newest first.
 - `POST /v2/agents/agents/{agentId}/versions` — Publishes the current draft as a new immutable version. Publishing never changes what is served; call PutAgent
@@ -1015,7 +1026,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 
 ## Wilma Tools API — alias `wilma-tools-api` — https://api.wilma.wildix.com (27 routes)
 - `GET /v2/tools` — List all tools for the current company.
-- `POST /v2/tools` — Create a new tool draft. The tool is offered to no model until PublishToolVersion snapshots the draft into its
+- `POST /v2/tools` — Create a new tool draft. Until PublishToolVersion snapshots the draft into its first version, only a session t
 - `POST /v2/tools/capabilities/describe` — Describes an agent's wilma-tools-backed capabilities — standalone Tools and configured
 - `GET /v2/tools/connector-definitions` — Lists immutable connector definitions available from the server catalog.
 - `GET /v2/tools/connector-definitions/{key}/versions/{version}` — Gets one immutable connector definition.
@@ -1027,19 +1038,19 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /v2/tools/connectors/items/{connectorId}` — Replaces the editable configuration of a connector.
 - `DELETE /v2/tools/connectors/items/{connectorId}` — Deletes a configured connector. Fails with ConflictException while the connector is referenced
 - `POST /v2/tools/connectors/items/{connectorId}/execute` — Executes a connector with the invocation payload supplied by the model or agent.
-- `POST /v2/tools/describe` — Describe multiple tools for agent load. Each reference either pins a published version or resolves the tool's 
+- `POST /v2/tools/describe` — Describe multiple tools for agent load. Each reference pins a published version, resolves the tool's latestVer
 - `POST /v2/tools/discover` — Discover tools from an MCP server.
 - `POST /v2/tools/execute` — Execute a tool with the provided input.
 - `GET /v2/tools/items/{toolId}` — Get a tool's draft by its ID, including its version state. Use GetToolVersion to read a published version's de
-- `PUT /v2/tools/items/{toolId}` — Update the draft definition of a tool. Published versions are never affected, so nothing the model sees change
+- `PUT /v2/tools/items/{toolId}` — Update the draft definition of a tool. Published versions are never affected, so only a session that runs draf
 - `DELETE /v2/tools/items/{toolId}` — Delete a tool, its draft and its version history. Fails with ConflictException while the tool is referenced by
 - `GET /v2/tools/items/{toolId}/compare-versions` — Returns the field-level differences between two versions, or between a version and the current draft.
 - `GET /v2/tools/items/{toolId}/versions` — Lists the published versions of a tool, newest first.
 - `POST /v2/tools/items/{toolId}/versions` — Publishes the current draft as a new immutable version and updates latestVersion. Agent and skill capabilities
 - `GET /v2/tools/items/{toolId}/versions/{version}` — Retrieves a published tool version, including its full immutable definition snapshot.
 - `POST /v2/tools/items/{toolId}/versions/{version}/draft` — Replaces the mutable draft with a published version's definition. The draft revision is incremented; published
-- 🆕 `POST /v2/tools/legacy-migrations/apply` — Applies a migration plan. When a write fails, the operation deletes the resources it created and restores the 
-- 🆕 `POST /v2/tools/legacy-migrations/preview` — Computes the plan that migrates a legacy bot into Wilma agent resources, and changes nothing. `items` lists ev
+- `POST /v2/tools/legacy-migrations/apply` — Applies a migration plan. When a write fails, the operation deletes the resources it created and restores the 
+- `POST /v2/tools/legacy-migrations/preview` — Computes the plan that migrates a legacy bot into Wilma agent resources, and changes nothing. `items` lists ev
 - `GET /v2/tools/mentions/resolve` — Reads the current content of one referenced resource for an agent. Service-only. With `user`, the source is re
 
 ## Wilma Traces API — alias `wilma-traces-api` — https://api.wilma.wildix.com (7 routes)

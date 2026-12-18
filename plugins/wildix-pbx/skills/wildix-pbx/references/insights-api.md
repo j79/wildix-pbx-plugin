@@ -1385,6 +1385,7 @@ Insights API are currently in active development. All interfaces are subject to 
                 - _(nesting depth limit — see `License` in the Schemas appendix)_
               - `type` — object **(required)**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
           - **`conference`**
             - `conference` — ConferenceRecord **(required)**
               - `id` — string **(required)**
@@ -3595,7 +3596,7 @@ Lists raw tag values matching a case-sensitive prefix for conversations autocomp
 
 #### `GET` `/v2/insights/dashboards`
 
-Lists all dashboard and pinned configurations available to the user. The built-in dashboards (metadata.predefined) are listed here and in ListPinnedDashboards only; GetDashboard does not return them.
+Lists all dashboard and pinned configurations available to the user. The built-in dashboards (metadata.predefined) are listed here and in ListPinnedDashboards only; GetDashboard does not return them. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `ListDashboards`
 - **Scopes**: `insights:ListDashboards`, `insights:read`
@@ -3739,11 +3740,11 @@ Lists all dashboard and pinned configurations available to the user. The built-i
           - `absent` — array
             - _array of_ `ListConversationsFilterField`
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `403`, `503`
 
 #### `POST` `/v2/insights/dashboards`
 
-Creates a new dashboard with specified configuration.
+Creates a new dashboard with specified configuration. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `CreateDashboard`
 - **Scopes**: `insights:CreateDashboard`
@@ -4387,11 +4388,11 @@ Creates a new dashboard with specified configuration.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`projection`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `403`, `503`
 
 #### `GET` `/v2/insights/dashboards-pinned`
 
-Lists all pinned dashboards configurations available to the user.
+Lists all pinned dashboards configurations available to the user. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `ListPinnedDashboards`
 - **Scopes**: `insights:ListPinnedDashboards`, `insights:read`
@@ -4537,11 +4538,11 @@ Lists all pinned dashboards configurations available to the user.
           - `absent` — array
             - _array of_ `ListConversationsFilterField`
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `403`, `503`
 
 #### `PUT` `/v2/insights/dashboards-pinned`
 
-Updates pinned dashboard's configuration.
+Updates pinned dashboard's configuration. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `UpdatePinnedDashboards`
 - **Scopes**: `insights:UpdatePinnedDashboards`
@@ -4552,11 +4553,11 @@ Updates pinned dashboard's configuration.
 - **Request body** (`application/json` — `UpdatePinnedDashboardsRequestContent`) **(required)**
   - `pinned` — array **(required)**
     - _array of_ `string`
-- Errors: `400`, `403`
+- Errors: `400`, `403`, `503`
 
 #### `GET` `/v2/insights/dashboards/{id}`
 
-Gets a dashboard by its ID.
+Gets a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `GetDashboard`
 - **Scopes**: `insights:GetDashboard`, `insights:read`
@@ -4863,11 +4864,11 @@ Gets a dashboard by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`projection`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `403`, `404`, `503`
 
 #### `PUT` `/v2/insights/dashboards/{id}`
 
-Updates an existing dashboard's configuration.
+Updates an existing dashboard's configuration. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `UpdateDashboard`
 - **Scopes**: `insights:UpdateDashboard`
@@ -5500,11 +5501,11 @@ Updates an existing dashboard's configuration.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`projection`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `403`, `404`, `503`
 
 #### `DELETE` `/v2/insights/dashboards/{id}`
 
-Deletes a dashboard by its ID.
+Deletes a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `DeleteDashboard`
 - **Scopes**: `insights:DeleteDashboard`
@@ -5512,11 +5513,11 @@ Deletes a dashboard by its ID.
   - `id` (path) — string **(required)** _(minLen=1; maxLen=32)_
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
-- Errors: `400`, `403`
+- Errors: `400`, `403`, `503`
 
 #### `PATCH` `/v2/insights/dashboards/{id}/access`
 
-Enables a dashboard by its ID.
+Enables a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `UpdateDashboardAccess`
 - **Scopes**: `insights:UpdateDashboardAccess`
@@ -5839,7 +5840,7 @@ Enables a dashboard by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`projection`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `403`, `404`, `503`
 
 #### `GET` `/v2/insights/filters`
 
@@ -5989,6 +5990,7 @@ Deletes a filter by its ID.
                 - _(nesting depth limit — see `License` in the Schemas appendix)_
               - `type` — object **(required)**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
           - **`conference`**
             - `conference` — ConferenceRecord **(required)**
               - `id` — string **(required)**
@@ -8896,7 +8898,7 @@ Pauses a projection by its ID.
       - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
 - Errors: `400`, `403`
 
-#### `GET` `/v2/insights/service-targets` 🆕
+#### `GET` `/v2/insights/service-targets`
 
 The service targets of one PBX: its defaults and one entry per queue, each with canEdit for the requester. Queues are those with stored targets plus the PBX's live services. With nothing stored the defaults are the built-in values. Any user of the company may read any of its PBXs, an x-bees user only the queues Live and the reports show them (the ACL groups of their "View calls of users" right; a queue without a group, or no longer live, only when that right covers every queue) and the queues they may edit; 403 when that right, or for a user limited to groups the live services, cannot be read. canEdit is true only for the user's own PBX, and false wherever the permission cannot be verified (the user's role unreadable: everywhere; wda-stream unreachable: the queues whose ACL group is needed; the ACL unreadable: queues as on a PBX without it, admins only). A PBX token reads its own PBX only.
 
@@ -8937,7 +8939,7 @@ The service targets of one PBX: its defaults and one entry per queue, each with 
       - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
 - Errors: `400`, `403`
 
-#### `PUT` `/v2/insights/service-targets/defaults` 🆕
+#### `PUT` `/v2/insights/service-targets/defaults`
 
 Replaces the PBX defaults. Allowed to a PBX admin of the user's own PBX (role from the PBX colleagues), to the PBX's own token and to API-key and service tokens; anyone else gets 403, as does a user of another PBX or a request whose permission cannot be verified. version must be the stored item's (absent for the first write); a stale or missing version is rejected with 409.
 
@@ -8972,7 +8974,7 @@ Replaces the PBX defaults. Allowed to a PBX admin of the user's own PBX (role fr
     - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
 - Errors: `400`, `403`, `409`
 
-#### `PUT` `/v2/insights/service-targets/queues/{serviceId}` 🆕
+#### `PUT` `/v2/insights/service-targets/queues/{serviceId}`
 
 Replaces one queue's own targets. Empty targets make the queue use the defaults again: its item is deleted (on the version sent, as a write) and the queue is returned without a version. A user may when they may manage the queue in Live: the MANAGE_CALLGROUP ACL of their group on the queue's ACL group, read on the server from wda-stream; a PBX admin when the PBX has no MANAGE_CALLGROUP ACL. Where the MANAGE_CALLGROUP rule is known, a queue without an ACL group, or unknown to wda-stream, is editable by no user, PBX admins included, as in x-bees; where it is not (a PBX without that ACL, the ACL unreadable, or a user whose PBX colleague record has no ACL group), a PBX admin may edit every queue, those included. One point differs from the x-bees rule (checkManageCallGroupPermission): a PBX without that ACL is told by the PBX's answer having no MANAGE_CALLGROUP entry (or the ACL being unreadable), not by its version. Also the PBX's own token and API-key and service tokens. Anyone else gets 403, as does a user of another PBX or a request whose permission cannot be verified (the user's role unreadable, or wda-stream unreachable when the queue's ACL group is needed). version must be the stored item's (absent for the first write); a stale or missing version is rejected with 409. At most 1000 queues per PBX have their own targets; the limit is soft, as first writes of different queues at the same moment can pass it together.
 
@@ -9011,7 +9013,7 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
 
 ### Schemas appendix — Insights API
 
-<details><summary>254 component schemas</summary>
+<details><summary>256 component schemas</summary>
 
 **`AggregationBucket`**
 
@@ -9927,6 +9929,10 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 - string _(enum: `VOICEMAIL`, `FAX`)_
 
+**`CallFlowCalleeStatus`**
+
+- string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+
 **`CallFlowFax`**
 
 - `url` — string **(required)**
@@ -10175,6 +10181,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `licenses` — array **(required)**
   - _array of_ `License`
 - `type` — object **(required)**
+- `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 
 **`CallRecordOwner`**
 
@@ -10196,7 +10203,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `description` — string
 - `picture` — string — Picture URL
 - `pictureColor` — string — Picture dominant color represented by a hex value.
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `company` — string
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -10244,7 +10251,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `mms` — boolean
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string
 - `messagingReplyUntil` — number
@@ -10263,7 +10270,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 **`ChannelAccess`**
 
-- string _(enum: `private`, `public`)_
+- string _(enum: `private`, `company`, `public`)_
 
 **`ChannelContext`**
 
@@ -10411,7 +10418,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -10453,7 +10460,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -15579,6 +15586,7 @@ _This shape is deprecated._
           - _(nesting depth limit — see `License` in the Schemas appendix)_
         - `type` — object **(required)**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
     - **`conference`**
       - `conference` — ConferenceRecord **(required)**
         - `id` — string **(required)**
@@ -15769,6 +15777,7 @@ _This shape is deprecated._
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `type` — object **(required)**
+      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
   - **`conference`**
     - `conference` — ConferenceRecord **(required)**
       - `id` — string **(required)**
@@ -15819,7 +15828,7 @@ _This shape is deprecated._
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -15839,7 +15848,7 @@ _This shape is deprecated._
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -16762,7 +16771,7 @@ _This shape is deprecated._
 
 **`MessagingChannel`**
 
-_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
+_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
 
 - string _(enum: `messenger`, `instagram`, `rcs`)_
 
@@ -18053,6 +18062,12 @@ _The targets and limits of the x-caracal service reports and live views. Every m
 - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
 - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
 - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+
+**`ServiceUnavailableExceptionResponseContent`**
+
+_The service is temporarily unable to handle the request; retry later._
+
+- `message` — string **(required)**
 
 **`TranscriptionSummary`**
 
