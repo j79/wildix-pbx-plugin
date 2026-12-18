@@ -521,6 +521,7 @@ Creates a simulated chat session for an agent on a chosen transport. Send user m
   - `transport` — string **(required)** — Transport a chat session is delivered over. `stream` is the in-app conversations channel; `sms` and `whatsapp` are append-only external transports. _(enum: `stream`, `sms`, `whatsapp`)_
   - `agentVersion` — number — Published agent version to run. Mutually exclusive with agentDraft. When neither is set, the agent's deployment configuration selects the version. _(min=1)_
   - `agentDraft` — boolean — Run the agent's current draft (for testing). Mutually exclusive with agentVersion.
+  - `useDrafts` — boolean — Run tools and skills the agent references without a pin from their latest drafts, for testing them before they are published. Pinned references keep their pin. Default false. Refused for an end-user token.
   - `user` — string — The user the simulated conversation member impersonates. Optional: identifies the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
 - **Response 200** (`StartSimulationResponseContent`)
   - `session` — ChatSessionMeta **(required)**
@@ -557,6 +558,8 @@ Sends a user message into a simulated chat session and blocks until the agent tu
   - `attachments` — array — Ids of input attachments sent with this message, as returned by the assistant's UploadAttachment. The stand-in for the files a person attaches in a real conversation; their stored metadata is reported back on the turn's MessageReceivedEvent.
     - _array of_ `string`
   - `waitSeconds` — number — Maximum seconds to block waiting for the turn to finish. Defaults to 60. _(min=1; max=120)_
+  - `context` — array — Test context for this message: `{id, type, data}` documents the agent is told about, such as the customer it is talking to. The stand-in for what a host passes as session context. A `type: "user"` document also plays the sender: its `name`, `email` and `pbxUserRole` fill `{{user.*}}` in place of the simulation owner's. Omit to keep the documents of the previous message; an empty list clears them.
+    - _array of_ `any`
 - **Response 200** (`SendSimulationMessageResponseContent`)
   - `sessionId` — string **(required)** _(minLen=1; maxLen=128)_
   - `status` — string **(required)** _(enum: `running`, `idle`, `waiting`, `stopped`, `failed`, `terminated`)_
@@ -1473,6 +1476,8 @@ _Emitted when the turn is attached to its sandbox, the first time a sandbox-back
 - `attachments` — array — Ids of input attachments sent with this message, as returned by the assistant's UploadAttachment. The stand-in for the files a person attaches in a real conversation; their stored metadata is reported back on the turn's MessageReceivedEvent.
   - _array of_ `string`
 - `waitSeconds` — number — Maximum seconds to block waiting for the turn to finish. Defaults to 60. _(min=1; max=120)_
+- `context` — array — Test context for this message: `{id, type, data}` documents the agent is told about, such as the customer it is talking to. The stand-in for what a host passes as session context. A `type: "user"` document also plays the sender: its `name`, `email` and `pbxUserRole` fill `{{user.*}}` in place of the simulation owner's. Omit to keep the documents of the previous message; an empty list clears them.
+  - _array of_ `any`
 
 **`SendSimulationMessageResponseContent`**
 
@@ -1599,6 +1604,7 @@ _Terminal event emitted when the platform ended the session rather than let it c
 - `transport` — string **(required)** — Transport a chat session is delivered over. `stream` is the in-app conversations channel; `sms` and `whatsapp` are append-only external transports. _(enum: `stream`, `sms`, `whatsapp`)_
 - `agentVersion` — number — Published agent version to run. Mutually exclusive with agentDraft. When neither is set, the agent's deployment configuration selects the version. _(min=1)_
 - `agentDraft` — boolean — Run the agent's current draft (for testing). Mutually exclusive with agentVersion.
+- `useDrafts` — boolean — Run tools and skills the agent references without a pin from their latest drafts, for testing them before they are published. Pinned references keep their pin. Default false. Refused for an end-user token.
 - `user` — string — The user the simulated conversation member impersonates. Optional: identifies the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
 
 **`StartSimulationResponseContent`**

@@ -1271,7 +1271,7 @@ Retrieves ongoing conversations. Once the conversation ends the item would be di
 
 #### `POST` `/v2/stream/events/consume`
 
-Consumes and processes stream events for calls, conferences, chats, SMS, WhatsApp, Messenger, RCS, and presence updates.
+Consumes and processes stream events for calls, conferences, chats, SMS, WhatsApp, Messenger, Instagram, RCS, and presence updates.
 
 - operationId: `ConsumeEvent`
 - **Scopes**: `stream:ConsumeEvent`
@@ -1756,7 +1756,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
               - `description` — string
               - `picture` — string — Picture URL
               - `pictureColor` — string — Picture dominant color represented by a hex value.
-              - `access` — string _(enum: `private`, `public`)_
+              - `access` — string _(enum: `private`, `company`, `public`)_
               - `company` — string
               - `context` — ChannelContext
                 - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -1776,7 +1776,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
               - `mms` — boolean
               - `whatsapp` — boolean
               - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-              - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+              - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
               - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
               - `messagingSenderId` — string
               - `messagingReplyUntil` — number
@@ -1804,8 +1804,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
                 - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
               - `whatsapp` — boolean
               - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-              - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-              - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+              - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+              - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
               - `sms` — boolean
               - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
               - `markdown` — boolean
@@ -1954,8 +1954,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `media` — array
               - _array of_ `string`
             - `quoteMessageId` — string
-            - `campaignId` — string — The campaignId of a campaign send.
-            - `clientMessageId` — string — The clientMessageId of a campaign send.
+            - `campaignId` — string — The campaignId of the campaign message this reply answers: the one it quotes, else the newest campaign message from this business number to this person within the 72 hours before the reply, failed sends skipped.
+            - `clientMessageId` — string — The clientMessageId of the same campaign message as campaignId.
       - **`whatsappStatus`**
         - `whatsappStatus` — WhatsAppStatusConsumeEvent **(required)**
           - `pbx` — string **(required)**
@@ -2014,6 +2014,39 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `status` — string **(required)** — The final states CM.com reports for a Messenger message, exactly as the producer maps the supplier codes: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0, accepted by the operator, is intermediate and is dropped before the stream, so there is no member for it. The failure is named FAILED and not ERROR, which is what the sibling WhatsApp channel enum calls the same thing: these are the supplier's reports and not a message state, and CM.com's own word for a report of this kind is failed. The consumers translate, kite to MessageMessengerStatus.ERROR and rnc to the red indicator, and the translation is one line in each _(enum: `DELIVERED`, `READ`, `FAILED`)_
             - `reason` — string — CM.com's errorDescription, verbatim. Present on a failure; CM.com also sends one on a success ('Delivered')
             - `channel` — string **(required)** — Always "messenger": the channel stated outright rather than inferred from type
+      - **`instagramInbound`**
+        - `instagramInbound` — InstagramInboundConsumeEvent **(required)** — An inbound Instagram direct message, put on the stream by classound
+          - `pbx` — string **(required)**
+          - `company` — string **(required)** _(minLen=3; maxLen=30)_
+          - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+          - `type` — object **(required)**
+          - `data` — InstagramInboundConsumeEventData **(required)**
+            - `id` — string **(required)** — The supplier's message id, never empty: the producer drops a delivery that carries none before the stream
+            - `from` — string **(required)** — The sender's Instagram Scoped ID. Not a phone number and never normalised _(minLen=4)_
+            - `to` — string **(required)** — The Instagram account id the message arrived on. Not a phone number and never normalised _(minLen=4)_
+            - `message` — string **(required)** — The text, or the pressed button's own label on a quick reply. Empty on a media only message
+            - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+            - `account` — InstagramInboundAccount **(required)**
+              - `id` — string **(required)** — The Instagram account id the message arrived on, 4 to 32 decimal digits, the same value as data.to _(minLen=4)_
+              - `name` — string — The account's name as it was bound, so the agent knows who they are answering as
+            - `contact` — InstagramContact
+              - `name` — string — The sender's Instagram username as the supplier reports it. Best effort: the whole object is omitted when it is unknown
+            - `postback` — string — Our own payload behind a quick reply, absent on a typed message
+            - `media` — array — Https links to the message's media, held by the supplier: not stored file ids, the producer never downloads them. A reply to a story carries the attachment first, when there is one, then the link of the story replied to, which Meta keeps for 24 hours. The links can expire. Absent when the message carries neither
+              - _array of_ `string`
+      - **`instagramStatus`**
+        - `instagramStatus` — InstagramStatusConsumeEvent **(required)** — A delivery report for an Instagram message an x-bees user sent, put on the stream by classound from the supplier status callback
+          - `pbx` — string **(required)**
+          - `company` — string **(required)** _(minLen=3; maxLen=30)_
+          - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+          - `type` — object **(required)**
+          - `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+            - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+            - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+            - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+            - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+            - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+            - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
       - **`rcsInbound`**
         - `rcsInbound` — RcsInboundConsumeEvent **(required)** — An inbound RCS message, put on the stream by classound
           - `pbx` — string **(required)**
@@ -2065,6 +2098,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
               - _array of_ `string`
             - `message` — string
             - `until` — string
+            - `source` — string — What set the presence: the source a client gave, any string of at most 255 bytes (e.g. "wp" for the phone XML browser), or "pbx" for the PBX's own changes (the expiration at `until`, a call queue agent paused or unpaused). Absent when not set.
       - **`presenceTelephony`**
         - `presenceTelephony` — PresenceTelephonyConsumeEvent **(required)**
           - `time` — number **(required)**
@@ -2344,8 +2378,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `media` — array
         - _array of_ `string`
       - `quoteMessageId` — string
-      - `campaignId` — string — The campaignId of a campaign send.
-      - `clientMessageId` — string — The clientMessageId of a campaign send.
+      - `campaignId` — string — The campaignId of the campaign message this reply answers: the one it quotes, else the newest campaign message from this business number to this person within the 72 hours before the reply, failed sends skipped.
+      - `clientMessageId` — string — The clientMessageId of the same campaign message as campaignId.
   - `WhatsAppStatusEvent` — WhatsAppStatusEvent
     - `pbx` — string **(required)**
     - `company` — string **(required)**
@@ -2401,6 +2435,37 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `status` — string **(required)** — The final states CM.com reports for a Messenger message, exactly as the producer maps the supplier codes: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0, accepted by the operator, is intermediate and is dropped before the stream, so there is no member for it. The failure is named FAILED and not ERROR, which is what the sibling WhatsApp channel enum calls the same thing: these are the supplier's reports and not a message state, and CM.com's own word for a report of this kind is failed. The consumers translate, kite to MessageMessengerStatus.ERROR and rnc to the red indicator, and the translation is one line in each _(enum: `DELIVERED`, `READ`, `FAILED`)_
       - `reason` — string — CM.com's errorDescription, verbatim. Present on a failure; CM.com also sends one on a success ('Delivered')
       - `channel` — string **(required)** — Always "messenger": the channel stated outright rather than inferred from type
+  - `InstagramInboundEvent` — InstagramInboundEvent
+    - `pbx` — string **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+    - `type` — object **(required)**
+    - `data` — InstagramInboundConsumeEventData **(required)**
+      - `id` — string **(required)** — The supplier's message id, never empty: the producer drops a delivery that carries none before the stream
+      - `from` — string **(required)** — The sender's Instagram Scoped ID. Not a phone number and never normalised _(minLen=4)_
+      - `to` — string **(required)** — The Instagram account id the message arrived on. Not a phone number and never normalised _(minLen=4)_
+      - `message` — string **(required)** — The text, or the pressed button's own label on a quick reply. Empty on a media only message
+      - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+      - `account` — InstagramInboundAccount **(required)**
+        - `id` — string **(required)** — The Instagram account id the message arrived on, 4 to 32 decimal digits, the same value as data.to _(minLen=4)_
+        - `name` — string — The account's name as it was bound, so the agent knows who they are answering as
+      - `contact` — InstagramContact
+        - `name` — string — The sender's Instagram username as the supplier reports it. Best effort: the whole object is omitted when it is unknown
+      - `postback` — string — Our own payload behind a quick reply, absent on a typed message
+      - `media` — array — Https links to the message's media, held by the supplier: not stored file ids, the producer never downloads them. A reply to a story carries the attachment first, when there is one, then the link of the story replied to, which Meta keeps for 24 hours. The links can expire. Absent when the message carries neither
+        - _array of_ `string`
+  - `InstagramStatusEvent` — InstagramStatusEvent
+    - `pbx` — string **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+    - `type` — object **(required)**
+    - `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+      - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+      - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+      - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+      - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+      - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+      - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
   - `RcsInboundEvent` — RcsInboundEvent
     - `pbx` — string **(required)**
     - `company` — string **(required)** _(minLen=3; maxLen=30)_
@@ -2822,6 +2887,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
               - _(nesting depth limit — see `CallFlowAttachmentDestination` in the Schemas appendix)_
           - `type` — array
             - _array of_ `string`
+        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
     - `endCause` — string
     - `endCauseStr` — string
     - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -3171,8 +3237,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -3281,7 +3347,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - `source` — string _(enum: `kite`)_
@@ -3329,7 +3395,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -3467,8 +3533,8 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
           - `whatsapp` — boolean
           - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-          - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-          - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+          - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+          - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
           - `sms` — boolean
           - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
           - `markdown` — boolean
@@ -3824,6 +3890,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
     - `locationLng` — string
     - `message` — string
     - `until` — string
+    - `source` — string — What set the presence, from `PresenceConsumeEventData.source`: e.g. "wp" or "pbx". Absent when not set.
   - `PresenceAnalyticsConferenceEvent` — PresenceAnalyticsConferenceEvent
     - `id` — string
     - `ext` — string
@@ -3872,6 +3939,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `conference` — string
       - `message` — string
       - `until` — string
+      - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none. Not in the short variant.
       - `address` — string
       - `lng` — string
       - `lat` — string
@@ -3886,6 +3954,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `conference` — string
         - `message` — string
         - `until` — string
+        - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none. Not in the short variant.
         - `address` — string
         - `lng` — string
         - `lat` — string
@@ -3973,6 +4042,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `status` — string **(required)**
       - `until` — string **(required)**
       - `message` — string **(required)**
+      - `source` — string **(required)** — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
       - `location` — WebhookPresenceUserEventLocationData **(required)**
         - `address` — string **(required)**
         - `lat` — string **(required)**
@@ -4848,6 +4918,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
               - _(nesting depth limit — see `CallFlowAttachmentDestination` in the Schemas appendix)_
             - `type` — array
               - _array of_ `string`
+          - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
       - `endCause` — string
       - `endCauseStr` — string
       - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -4997,6 +5068,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
+        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
       - `chunks` — array **(required)**
         - _array of_ `TranscriptionTextChunk`
           - `id` — string **(required)**
@@ -5143,6 +5215,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
+        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
       - `transcription` — string **(required)**
   - `WebhookCallAnnotationsCompletedEvent` — WebhookCallAnnotationsCompletedEvent
     - `id` — string **(required)**
@@ -5283,6 +5356,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
+        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
       - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
         - _array of_ `Annotation`
           - `id` — string **(required)** — Identity of this emission. Annotations are applied once per id: re-sending one already recorded on the conversation is ignored.
@@ -5443,6 +5517,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
+        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
       - `insights` — array **(required)**
         - _array of_ `ProjectionInsights`
           - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
@@ -5592,6 +5667,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
+        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
       - `summary` — TranscriptionSummary **(required)**
         - `title` — string
         - `brief` — string
@@ -6508,7 +6584,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -6550,7 +6626,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -6642,7 +6718,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `description` — string
           - `picture` — string — Picture URL
           - `pictureColor` — string — Picture dominant color represented by a hex value.
-          - `access` — string _(enum: `private`, `public`)_
+          - `access` — string _(enum: `private`, `company`, `public`)_
           - `company` — string
           - `context` — ChannelContext
             - `source` — string _(enum: `kite`)_
@@ -6683,7 +6759,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mms` — boolean
           - `whatsapp` — boolean
           - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-          - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+          - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
           - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
           - `messagingSenderId` — string
           - `messagingReplyUntil` — number
@@ -6766,7 +6842,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `description` — string
           - `picture` — string — Picture URL
           - `pictureColor` — string — Picture dominant color represented by a hex value.
-          - `access` — string _(enum: `private`, `public`)_
+          - `access` — string _(enum: `private`, `company`, `public`)_
           - `company` — string
           - `context` — ChannelContext
             - `source` — string _(enum: `kite`)_
@@ -6807,7 +6883,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mms` — boolean
           - `whatsapp` — boolean
           - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-          - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+          - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
           - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
           - `messagingSenderId` — string
           - `messagingReplyUntil` — number
@@ -6879,7 +6955,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `description` — string
           - `picture` — string — Picture URL
           - `pictureColor` — string — Picture dominant color represented by a hex value.
-          - `access` — string _(enum: `private`, `public`)_
+          - `access` — string _(enum: `private`, `company`, `public`)_
           - `company` — string
           - `context` — ChannelContext
             - `source` — string _(enum: `kite`)_
@@ -6920,7 +6996,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
           - `mms` — boolean
           - `whatsapp` — boolean
           - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-          - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+          - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
           - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
           - `messagingSenderId` — string
           - `messagingReplyUntil` — number
@@ -7193,6 +7269,20 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
       - `status` — string **(required)** — The final states CM.com reports for a Messenger message, exactly as the producer maps the supplier codes: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0, accepted by the operator, is intermediate and is dropped before the stream, so there is no member for it. The failure is named FAILED and not ERROR, which is what the sibling WhatsApp channel enum calls the same thing: these are the supplier's reports and not a message state, and CM.com's own word for a report of this kind is failed. The consumers translate, kite to MessageMessengerStatus.ERROR and rnc to the red indicator, and the translation is one line in each _(enum: `DELIVERED`, `READ`, `FAILED`)_
       - `reason` — string — CM.com's errorDescription, verbatim. Present on a failure; CM.com also sends one on a success ('Delivered')
       - `channel` — string **(required)** — Always "messenger": the channel stated outright rather than inferred from type
+  - `WebhookInstagramStatusEvent` — WebhookInstagramStatusEvent — An Instagram delivery report, delivered to an integration's webhook
+    - `id` — string **(required)**
+    - `pbx` — string
+    - `company` — string _(minLen=3; maxLen=30)_
+    - `type` — object **(required)**
+    - `time` — number **(required)**
+    - `integrationId` — string **(required)**
+    - `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+      - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+      - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+      - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+      - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+      - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+      - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
   - `WebhookRcsStatusEvent` — WebhookRcsStatusEvent — An RCS delivery report, delivered to an integration's webhook
     - `id` — string **(required)**
     - `pbx` — string
@@ -7670,6 +7760,7 @@ Retrieves the presence of a single user using specified query. If no presence in
     - `until` — string — If it is defined, user status switches back to Available after the time (example: 2024-08-08T17:16:00Z).
     - `status` — string _(enum: `ONLINE`, `OFFLINE`, `DND`, `AWAY`, `ONLY_SIP`)_
     - `message` — string — User status custom message (example: on vacation).
+    - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
     - `telephony` — string _(enum: `REGISTERED`, `UNREGISTERED`, `RINGING`, `TALKING`, `RT`)_
     - `seen` — string — The string shows the time the user was last seen. (example: 2024-08-08T17:16:00Z).
 - Errors: `400`, `404`
@@ -7698,6 +7789,7 @@ Retrieves users presences
       - `until` — string — If it is defined, user status switches back to Available after the time (example: 2024-08-08T17:16:00Z).
       - `status` — string _(enum: `ONLINE`, `OFFLINE`, `DND`, `AWAY`, `ONLY_SIP`)_
       - `message` — string — User status custom message (example: on vacation).
+      - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
       - `telephony` — string _(enum: `REGISTERED`, `UNREGISTERED`, `RINGING`, `TALKING`, `RT`)_
       - `seen` — string — The string shows the time the user was last seen. (example: 2024-08-08T17:16:00Z).
 - Errors: `400`
@@ -7724,6 +7816,7 @@ Retrieves a list of active services of the company.
   - `filter` — array
     - _array of_ `ListServicesFilter`
       - `pbx` — string
+  - `includeAgents` — boolean — Set to true to also get each service's members (agents) as the live state has them: id, name and extension. Honoured only for service (S2S) tokens and x-bees user tokens; an x-bees user gets only the queues of their ACL groups. Ignored for PBX and API-key (partner) tokens, which get the services without agents. Defaults to false.
 - **Response 200** (`ListServicesResponseContent`)
   - `services` — array **(required)** — List of active services with basic information.
     - _array of_ `ServiceInfo`
@@ -7731,6 +7824,12 @@ Retrieves a list of active services of the company.
       - `name` — string **(required)** — The display name of the service.
       - `pbx` — string — The PBX identifier of the service.
       - `aclGroup` — string — ACL group identifier associated with the service.
+      - `agents` — array — The members of the service now, as its live state has them. Only returned by ListServices when includeAgents is true.
+        - _array of_ `ServiceMember`
+          - `id` — string **(required)** — The agent's id: the user as a member of this service.
+          - `name` — string — The user's display name.
+          - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+          - `userLicense` — string — The member's x-bees licence as the PBX reports it (basic, uc, business, premium); absent on PBXs that do not report it.
 - Errors: `400`, `403`
 
 #### `POST` `/v2/stream/services/stats`
@@ -7833,7 +7932,7 @@ Retrieves live snapshot plus statistics for the requested lookback window. Perio
 
 ### Schemas appendix — Stream API
 
-<details><summary>439 component schemas</summary>
+<details><summary>452 component schemas</summary>
 
 **`ActionElement`**
 
@@ -8614,6 +8713,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
         - _(nesting depth limit — see `CallFlowAttachmentDestination` in the Schemas appendix)_
       - `type` — array
         - _array of_ `string`
+    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 - `endCause` — string
 - `endCauseStr` — string
 - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -8773,6 +8873,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
       - `groupName` — string
   - `type` — array
     - _array of_ `string`
+- `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 
 **`CallAnalyticsTranscriptionRecordEvent`**
 
@@ -9090,6 +9191,10 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 **`CallFlowAttachmentType`**
 
 - string _(enum: `VOICEMAIL`, `FAX`)_
+
+**`CallFlowCalleeStatus`**
+
+- string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 
 **`CallFlowConsumeParticipant`**
 
@@ -9417,6 +9522,7 @@ _Payload for completed call transcription event with CDS reference._
 - `licenses` — array **(required)**
   - _array of_ `License`
 - `type` — object **(required)**
+- `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 
 **`CallRecordOwner`**
 
@@ -10196,7 +10302,7 @@ _CDS reference for a stored transcription payload._
 - `description` — string
 - `picture` — string — Picture URL
 - `pictureColor` — string — Picture dominant color represented by a hex value.
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `company` — string
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -10244,7 +10350,7 @@ _CDS reference for a stored transcription payload._
 - `mms` — boolean
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string
 - `messagingReplyUntil` — number
@@ -10263,7 +10369,7 @@ _CDS reference for a stored transcription payload._
 
 **`ChannelAccess`**
 
-- string _(enum: `private`, `public`)_
+- string _(enum: `private`, `company`, `public`)_
 
 **`ChannelContext`**
 
@@ -10589,8 +10695,8 @@ _Set when classound refused a reply because the person's messaging window is clo
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -10687,7 +10793,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -10729,7 +10835,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -10815,8 +10921,8 @@ _Set when classound refused a reply because the person's messaging window is clo
         - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -10966,7 +11072,7 @@ _This shape is deprecated._
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -11007,7 +11113,7 @@ _This shape is deprecated._
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -11056,8 +11162,8 @@ _This shape is deprecated._
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -11122,7 +11228,7 @@ _This shape is deprecated._
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -11164,7 +11270,7 @@ _This shape is deprecated._
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -11253,8 +11359,8 @@ _This shape is deprecated._
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -11596,7 +11702,7 @@ _This shape is deprecated._
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -11638,7 +11744,7 @@ _This shape is deprecated._
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -11748,8 +11854,8 @@ _This shape is deprecated._
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -13076,8 +13182,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `media` — array
           - _array of_ `string`
         - `quoteMessageId` — string
-        - `campaignId` — string — The campaignId of a campaign send.
-        - `clientMessageId` — string — The clientMessageId of a campaign send.
+        - `campaignId` — string — The campaignId of the campaign message this reply answers: the one it quotes, else the newest campaign message from this business number to this person within the 72 hours before the reply, failed sends skipped.
+        - `clientMessageId` — string — The clientMessageId of the same campaign message as campaignId.
   - **`whatsappStatus`**
     - `whatsappStatus` — WhatsAppStatusConsumeEvent **(required)**
       - `pbx` — string **(required)**
@@ -13132,6 +13238,38 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - `status` — string **(required)** — The final states CM.com reports for a Messenger message, exactly as the producer maps the supplier codes: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0, accepted by the operator, is intermediate and is dropped before the stream, so there is no member for it. The failure is named FAILED and not ERROR, which is what the sibling WhatsApp channel enum calls the same thing: these are the supplier's reports and not a message state, and CM.com's own word for a report of this kind is failed. The consumers translate, kite to MessageMessengerStatus.ERROR and rnc to the red indicator, and the translation is one line in each _(enum: `DELIVERED`, `READ`, `FAILED`)_
         - `reason` — string — CM.com's errorDescription, verbatim. Present on a failure; CM.com also sends one on a success ('Delivered')
         - `channel` — string **(required)** — Always "messenger": the channel stated outright rather than inferred from type
+  - **`instagramInbound`**
+    - `instagramInbound` — InstagramInboundConsumeEvent **(required)** — An inbound Instagram direct message, put on the stream by classound
+      - `pbx` — string **(required)**
+      - `company` — string **(required)** _(minLen=3; maxLen=30)_
+      - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+      - `type` — object **(required)**
+      - `data` — InstagramInboundConsumeEventData **(required)**
+        - `id` — string **(required)** — The supplier's message id, never empty: the producer drops a delivery that carries none before the stream
+        - `from` — string **(required)** — The sender's Instagram Scoped ID. Not a phone number and never normalised _(minLen=4)_
+        - `to` — string **(required)** — The Instagram account id the message arrived on. Not a phone number and never normalised _(minLen=4)_
+        - `message` — string **(required)** — The text, or the pressed button's own label on a quick reply. Empty on a media only message
+        - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+        - `account` — InstagramInboundAccount **(required)**
+          - _(nesting depth limit — see `InstagramInboundAccount` in the Schemas appendix)_
+        - `contact` — InstagramContact
+          - _(nesting depth limit — see `InstagramContact` in the Schemas appendix)_
+        - `postback` — string — Our own payload behind a quick reply, absent on a typed message
+        - `media` — array — Https links to the message's media, held by the supplier: not stored file ids, the producer never downloads them. A reply to a story carries the attachment first, when there is one, then the link of the story replied to, which Meta keeps for 24 hours. The links can expire. Absent when the message carries neither
+          - _array of_ `string`
+  - **`instagramStatus`**
+    - `instagramStatus` — InstagramStatusConsumeEvent **(required)** — A delivery report for an Instagram message an x-bees user sent, put on the stream by classound from the supplier status callback
+      - `pbx` — string **(required)**
+      - `company` — string **(required)** _(minLen=3; maxLen=30)_
+      - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+      - `type` — object **(required)**
+      - `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+        - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+        - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+        - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+        - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+        - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+        - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
   - **`rcsInbound`**
     - `rcsInbound` — RcsInboundConsumeEvent **(required)** — An inbound RCS message, put on the stream by classound
       - `pbx` — string **(required)**
@@ -13183,6 +13321,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _array of_ `string`
         - `message` — string
         - `until` — string
+        - `source` — string — What set the presence: the source a client gave, any string of at most 255 bytes (e.g. "wp" for the phone XML browser), or "pbx" for the PBX's own changes (the expiration at `until`, a call queue agent paused or unpaused). Absent when not set.
   - **`presenceTelephony`**
     - `presenceTelephony` — PresenceTelephonyConsumeEvent **(required)**
       - `time` — number **(required)**
@@ -13740,6 +13879,24 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `data` — MessengerStatusConsumeEventData **(required)** — Four differences from the WhatsApp status event this shape was copied from, all four deliberate. Two members are absent. `parts`, because a Messenger message is never segmented the way an SMS is: classound splits a reply into one Messenger message per file plus one for the text, each with its own reference and its own report of its own, so the count a consumer needs is the number of references the send returned and not a number carried on any one report. `batchId`, because nothing broadcasts on this channel: it exists on the WhatsApp event to group the per-recipient statuses of an a2s broadcast, and a Messenger send has one recipient and no batch. Two members are present but declared differently. `reason` is optional here and @required on WhatsApp, because CM.com sends an empty description on a Messenger report often enough that the producer omits the member rather than sending an empty string, and a consumer that only ever reads it on a failure loses nothing. `channel` is an untyped @required String here, where the SMS event has the typed SmsChannelType and the WhatsApp event a `= "whatsapp"` default: this channel has exactly one value, so an enum of one member would carry nothing an enum can carry, and the value is stated by the producer on every event rather than defaulted, so that a consumer never has to decide whether an absent member means messenger or means a producer that forgot
           - _(nesting depth limit — see `MessengerStatusConsumeEventData` in the Schemas appendix)_
+    - **`instagramInbound`**
+      - `instagramInbound` — InstagramInboundConsumeEvent **(required)** — An inbound Instagram direct message, put on the stream by classound
+        - `pbx` — string **(required)**
+        - `company` — string **(required)** _(minLen=3; maxLen=30)_
+        - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+        - `type` — object **(required)**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `data` — InstagramInboundConsumeEventData **(required)**
+          - _(nesting depth limit — see `InstagramInboundConsumeEventData` in the Schemas appendix)_
+    - **`instagramStatus`**
+      - `instagramStatus` — InstagramStatusConsumeEvent **(required)** — A delivery report for an Instagram message an x-bees user sent, put on the stream by classound from the supplier status callback
+        - `pbx` — string **(required)**
+        - `company` — string **(required)** _(minLen=3; maxLen=30)_
+        - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+        - `type` — object **(required)**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+          - _(nesting depth limit — see `InstagramStatusConsumeEventData` in the Schemas appendix)_
     - **`rcsInbound`**
       - `rcsInbound` — RcsInboundConsumeEvent **(required)** — An inbound RCS message, put on the stream by classound
         - `pbx` — string **(required)**
@@ -13922,8 +14079,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `media` — array
       - _array of_ `string`
     - `quoteMessageId` — string
-    - `campaignId` — string — The campaignId of a campaign send.
-    - `clientMessageId` — string — The clientMessageId of a campaign send.
+    - `campaignId` — string — The campaignId of the campaign message this reply answers: the one it quotes, else the newest campaign message from this business number to this person within the 72 hours before the reply, failed sends skipped.
+    - `clientMessageId` — string — The clientMessageId of the same campaign message as campaignId.
 - `WhatsAppStatusEvent` — WhatsAppStatusEvent
   - `pbx` — string **(required)**
   - `company` — string **(required)**
@@ -13979,6 +14136,37 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `status` — string **(required)** — The final states CM.com reports for a Messenger message, exactly as the producer maps the supplier codes: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0, accepted by the operator, is intermediate and is dropped before the stream, so there is no member for it. The failure is named FAILED and not ERROR, which is what the sibling WhatsApp channel enum calls the same thing: these are the supplier's reports and not a message state, and CM.com's own word for a report of this kind is failed. The consumers translate, kite to MessageMessengerStatus.ERROR and rnc to the red indicator, and the translation is one line in each _(enum: `DELIVERED`, `READ`, `FAILED`)_
     - `reason` — string — CM.com's errorDescription, verbatim. Present on a failure; CM.com also sends one on a success ('Delivered')
     - `channel` — string **(required)** — Always "messenger": the channel stated outright rather than inferred from type
+- `InstagramInboundEvent` — InstagramInboundEvent
+  - `pbx` — string **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+  - `type` — object **(required)**
+  - `data` — InstagramInboundConsumeEventData **(required)**
+    - `id` — string **(required)** — The supplier's message id, never empty: the producer drops a delivery that carries none before the stream
+    - `from` — string **(required)** — The sender's Instagram Scoped ID. Not a phone number and never normalised _(minLen=4)_
+    - `to` — string **(required)** — The Instagram account id the message arrived on. Not a phone number and never normalised _(minLen=4)_
+    - `message` — string **(required)** — The text, or the pressed button's own label on a quick reply. Empty on a media only message
+    - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+    - `account` — InstagramInboundAccount **(required)**
+      - `id` — string **(required)** — The Instagram account id the message arrived on, 4 to 32 decimal digits, the same value as data.to _(minLen=4)_
+      - `name` — string — The account's name as it was bound, so the agent knows who they are answering as
+    - `contact` — InstagramContact
+      - `name` — string — The sender's Instagram username as the supplier reports it. Best effort: the whole object is omitted when it is unknown
+    - `postback` — string — Our own payload behind a quick reply, absent on a typed message
+    - `media` — array — Https links to the message's media, held by the supplier: not stored file ids, the producer never downloads them. A reply to a story carries the attachment first, when there is one, then the link of the story replied to, which Meta keeps for 24 hours. The links can expire. Absent when the message carries neither
+      - _array of_ `string`
+- `InstagramStatusEvent` — InstagramStatusEvent
+  - `pbx` — string **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+  - `type` — object **(required)**
+  - `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+    - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+    - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+    - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+    - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+    - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+    - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
 - `RcsInboundEvent` — RcsInboundEvent
   - `pbx` — string **(required)**
   - `company` — string **(required)** _(minLen=3; maxLen=30)_
@@ -14263,6 +14451,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `CallFlowAttachment` in the Schemas appendix)_
       - `notifications` — CallFlowNotifications
         - _(nesting depth limit — see `CallFlowNotifications` in the Schemas appendix)_
+      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
   - `endCause` — string
   - `endCauseStr` — string
   - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -14491,8 +14680,8 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -14565,7 +14754,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -14606,7 +14795,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -14906,6 +15095,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
   - `locationLng` — string
   - `message` — string
   - `until` — string
+  - `source` — string — What set the presence, from `PresenceConsumeEventData.source`: e.g. "wp" or "pbx". Absent when not set.
 - `PresenceAnalyticsConferenceEvent` — PresenceAnalyticsConferenceEvent
   - `id` — string
   - `ext` — string
@@ -14954,6 +15144,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `conference` — string
     - `message` — string
     - `until` — string
+    - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none. Not in the short variant.
     - `address` — string
     - `lng` — string
     - `lat` — string
@@ -14968,6 +15159,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `conference` — string
       - `message` — string
       - `until` — string
+      - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none. Not in the short variant.
       - `address` — string
       - `lng` — string
       - `lat` — string
@@ -15055,6 +15247,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `status` — string **(required)**
     - `until` — string **(required)**
     - `message` — string **(required)**
+    - `source` — string **(required)** — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
     - `location` — WebhookPresenceUserEventLocationData **(required)**
       - `address` — string **(required)**
       - `lat` — string **(required)**
@@ -15412,6 +15605,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
     - `chunks` — array **(required)**
       - _array of_ `TranscriptionTextChunk`
         - _(nesting depth limit — see `TranscriptionTextChunk` in the Schemas appendix)_
@@ -15488,6 +15682,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
     - `transcription` — string **(required)**
 - `WebhookCallAnnotationsCompletedEvent` — WebhookCallAnnotationsCompletedEvent
   - `id` — string **(required)**
@@ -15562,6 +15757,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
     - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
       - _array of_ `Annotation`
         - _(nesting depth limit — see `Annotation` in the Schemas appendix)_
@@ -15638,6 +15834,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
     - `insights` — array **(required)**
       - _array of_ `ProjectionInsights`
         - _(nesting depth limit — see `ProjectionInsights` in the Schemas appendix)_
@@ -15714,6 +15911,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
     - `summary` — TranscriptionSummary **(required)**
       - `title` — string
       - `brief` — string
@@ -16288,7 +16486,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -16308,7 +16506,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -16647,6 +16845,20 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
     - `status` — string **(required)** — The final states CM.com reports for a Messenger message, exactly as the producer maps the supplier codes: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0, accepted by the operator, is intermediate and is dropped before the stream, so there is no member for it. The failure is named FAILED and not ERROR, which is what the sibling WhatsApp channel enum calls the same thing: these are the supplier's reports and not a message state, and CM.com's own word for a report of this kind is failed. The consumers translate, kite to MessageMessengerStatus.ERROR and rnc to the red indicator, and the translation is one line in each _(enum: `DELIVERED`, `READ`, `FAILED`)_
     - `reason` — string — CM.com's errorDescription, verbatim. Present on a failure; CM.com also sends one on a success ('Delivered')
     - `channel` — string **(required)** — Always "messenger": the channel stated outright rather than inferred from type
+- `WebhookInstagramStatusEvent` — WebhookInstagramStatusEvent — An Instagram delivery report, delivered to an integration's webhook
+  - `id` — string **(required)**
+  - `pbx` — string
+  - `company` — string _(minLen=3; maxLen=30)_
+  - `type` — object **(required)**
+  - `time` — number **(required)**
+  - `integrationId` — string **(required)**
+  - `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+    - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+    - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+    - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+    - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+    - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+    - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
 - `WebhookRcsStatusEvent` — WebhookRcsStatusEvent — An RCS delivery report, delivered to an integration's webhook
   - `id` — string **(required)**
   - `pbx` — string
@@ -17754,6 +17966,126 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
 
 - string _(enum: `NONE`, `UNAVAILABLE`, `SCHEDULED`, `STARTED`, `SUCCEEDED`, `FAILED`)_
 
+**`InstagramConsumeEventType`**
+
+- string _(enum: `INSTAGRAM.INBOUND`, `INSTAGRAM.STATUS`)_
+
+**`InstagramContact`**
+
+- `name` — string — The sender's Instagram username as the supplier reports it. Best effort: the whole object is omitted when it is unknown
+
+**`InstagramInboundAccount`**
+
+- `id` — string **(required)** — The Instagram account id the message arrived on, 4 to 32 decimal digits, the same value as data.to _(minLen=4)_
+- `name` — string — The account's name as it was bound, so the agent knows who they are answering as
+
+**`InstagramInboundConsumeEvent`**
+
+_An inbound Instagram direct message, put on the stream by classound_
+
+- `pbx` — string **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+- `type` — object **(required)**
+- `data` — InstagramInboundConsumeEventData **(required)**
+  - `id` — string **(required)** — The supplier's message id, never empty: the producer drops a delivery that carries none before the stream
+  - `from` — string **(required)** — The sender's Instagram Scoped ID. Not a phone number and never normalised _(minLen=4)_
+  - `to` — string **(required)** — The Instagram account id the message arrived on. Not a phone number and never normalised _(minLen=4)_
+  - `message` — string **(required)** — The text, or the pressed button's own label on a quick reply. Empty on a media only message
+  - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+  - `account` — InstagramInboundAccount **(required)**
+    - `id` — string **(required)** — The Instagram account id the message arrived on, 4 to 32 decimal digits, the same value as data.to _(minLen=4)_
+    - `name` — string — The account's name as it was bound, so the agent knows who they are answering as
+  - `contact` — InstagramContact
+    - `name` — string — The sender's Instagram username as the supplier reports it. Best effort: the whole object is omitted when it is unknown
+  - `postback` — string — Our own payload behind a quick reply, absent on a typed message
+  - `media` — array — Https links to the message's media, held by the supplier: not stored file ids, the producer never downloads them. A reply to a story carries the attachment first, when there is one, then the link of the story replied to, which Meta keeps for 24 hours. The links can expire. Absent when the message carries neither
+    - _array of_ `string`
+
+**`InstagramInboundConsumeEventData`**
+
+- `id` — string **(required)** — The supplier's message id, never empty: the producer drops a delivery that carries none before the stream
+- `from` — string **(required)** — The sender's Instagram Scoped ID. Not a phone number and never normalised _(minLen=4)_
+- `to` — string **(required)** — The Instagram account id the message arrived on. Not a phone number and never normalised _(minLen=4)_
+- `message` — string **(required)** — The text, or the pressed button's own label on a quick reply. Empty on a media only message
+- `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+- `account` — InstagramInboundAccount **(required)**
+  - `id` — string **(required)** — The Instagram account id the message arrived on, 4 to 32 decimal digits, the same value as data.to _(minLen=4)_
+  - `name` — string — The account's name as it was bound, so the agent knows who they are answering as
+- `contact` — InstagramContact
+  - `name` — string — The sender's Instagram username as the supplier reports it. Best effort: the whole object is omitted when it is unknown
+- `postback` — string — Our own payload behind a quick reply, absent on a typed message
+- `media` — array — Https links to the message's media, held by the supplier: not stored file ids, the producer never downloads them. A reply to a story carries the attachment first, when there is one, then the link of the story replied to, which Meta keeps for 24 hours. The links can expire. Absent when the message carries neither
+  - _array of_ `string`
+
+**`InstagramInboundEvent`**
+
+- `pbx` — string **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+- `type` — object **(required)**
+- `data` — InstagramInboundConsumeEventData **(required)**
+  - `id` — string **(required)** — The supplier's message id, never empty: the producer drops a delivery that carries none before the stream
+  - `from` — string **(required)** — The sender's Instagram Scoped ID. Not a phone number and never normalised _(minLen=4)_
+  - `to` — string **(required)** — The Instagram account id the message arrived on. Not a phone number and never normalised _(minLen=4)_
+  - `message` — string **(required)** — The text, or the pressed button's own label on a quick reply. Empty on a media only message
+  - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+  - `account` — InstagramInboundAccount **(required)**
+    - `id` — string **(required)** — The Instagram account id the message arrived on, 4 to 32 decimal digits, the same value as data.to _(minLen=4)_
+    - `name` — string — The account's name as it was bound, so the agent knows who they are answering as
+  - `contact` — InstagramContact
+    - `name` — string — The sender's Instagram username as the supplier reports it. Best effort: the whole object is omitted when it is unknown
+  - `postback` — string — Our own payload behind a quick reply, absent on a typed message
+  - `media` — array — Https links to the message's media, held by the supplier: not stored file ids, the producer never downloads them. A reply to a story carries the attachment first, when there is one, then the link of the story replied to, which Meta keeps for 24 hours. The links can expire. Absent when the message carries neither
+    - _array of_ `string`
+
+**`InstagramStatus`**
+
+_The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream_
+
+- string _(enum: `DELIVERED`, `READ`, `FAILED`)_
+
+**`InstagramStatusConsumeEvent`**
+
+_A delivery report for an Instagram message an x-bees user sent, put on the stream by classound from the supplier status callback_
+
+- `pbx` — string **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+- `type` — object **(required)**
+- `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+  - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+  - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+  - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+  - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+  - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+  - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+
+**`InstagramStatusConsumeEventData`**
+
+_Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event_
+
+- `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+- `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+- `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+- `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+- `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+- `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+
+**`InstagramStatusEvent`**
+
+- `pbx` — string **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `time` — number **(required)** — Epoch MILLIseconds. Long rather than Integer because a millisecond timestamp outgrew the 32 bit range 25 days after 1970: every producer that mixes in this base, SMS and Messenger, has always sent 13 digits
+- `type` — object **(required)**
+- `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+  - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+  - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+  - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+  - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+  - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+  - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
+
 **`LanguageDetection`**
 
 _Specifies whether language detection is automatically performed or disabled_
@@ -17773,6 +18105,7 @@ _Specifies whether language detection is automatically performed or disabled_
 - `filter` — array
   - _array of_ `ListServicesFilter`
     - `pbx` — string
+- `includeAgents` — boolean — Set to true to also get each service's members (agents) as the live state has them: id, name and extension. Honoured only for service (S2S) tokens and x-bees user tokens; an x-bees user gets only the queues of their ACL groups. Ignored for PBX and API-key (partner) tokens, which get the services without agents. Defaults to false.
 
 **`ListServicesResponseContent`**
 
@@ -17782,6 +18115,9 @@ _Specifies whether language detection is automatically performed or disabled_
     - `name` — string **(required)** — The display name of the service.
     - `pbx` — string — The PBX identifier of the service.
     - `aclGroup` — string — ACL group identifier associated with the service.
+    - `agents` — array — The members of the service now, as its live state has them. Only returned by ListServices when includeAgents is true.
+      - _array of_ `ServiceMember`
+        - _(nesting depth limit — see `ServiceMember` in the Schemas appendix)_
 
 **`LiveEventType`**
 
@@ -17891,8 +18227,8 @@ _Specifies whether language detection is automatically performed or disabled_
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
@@ -18003,7 +18339,7 @@ _Specifies whether language detection is automatically performed or disabled_
 
 **`MessageMessagingStatus`**
 
-_The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier._
+_The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier._
 
 - string _(enum: `trying`, `sent`, `error`, `delivered`)_
 
@@ -18098,7 +18434,7 @@ _The delivery state of a message an x-bees user sent over a customer messaging c
 
 **`MessagingChannel`**
 
-_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
+_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
 
 - string _(enum: `messenger`, `instagram`, `rcs`)_
 
@@ -18271,6 +18607,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
 - `until` — string — If it is defined, user status switches back to Available after the time (example: 2024-08-08T17:16:00Z).
 - `status` — string _(enum: `ONLINE`, `OFFLINE`, `DND`, `AWAY`, `ONLY_SIP`)_
 - `message` — string — User status custom message (example: on vacation).
+- `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
 - `telephony` — string _(enum: `REGISTERED`, `UNREGISTERED`, `RINGING`, `TALKING`, `RT`)_
 - `seen` — string — The string shows the time the user was last seen. (example: 2024-08-08T17:16:00Z).
 
@@ -18322,6 +18659,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
 - `locationLng` — string
 - `message` — string
 - `until` — string
+- `source` — string — What set the presence, from `PresenceConsumeEventData.source`: e.g. "wp" or "pbx". Absent when not set.
 
 **`PresenceAnalyticsTelephonyEvent`**
 
@@ -18352,6 +18690,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
     - _array of_ `string`
   - `message` — string
   - `until` — string
+  - `source` — string — What set the presence: the source a client gave, any string of at most 255 bytes (e.g. "wp" for the phone XML browser), or "pbx" for the PBX's own changes (the expiration at `until`, a call queue agent paused or unpaused). Absent when not set.
 
 **`PresenceConsumeEventData`**
 
@@ -18364,6 +18703,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
   - _array of_ `string`
 - `message` — string
 - `until` — string
+- `source` — string — What set the presence: the source a client gave, any string of at most 255 bytes (e.g. "wp" for the phone XML browser), or "pbx" for the PBX's own changes (the expiration at `until`, a call queue agent paused or unpaused). Absent when not set.
 
 **`PresenceConsumeEventType`**
 
@@ -18527,6 +18867,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
   - `until` — string — If it is defined, user status switches back to Available after the time (example: 2024-08-08T17:16:00Z).
   - `status` — string _(enum: `ONLINE`, `OFFLINE`, `DND`, `AWAY`, `ONLY_SIP`)_
   - `message` — string — User status custom message (example: on vacation).
+  - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
   - `telephony` — string _(enum: `REGISTERED`, `UNREGISTERED`, `RINGING`, `TALKING`, `RT`)_
   - `seen` — string — The string shows the time the user was last seen. (example: 2024-08-08T17:16:00Z).
 
@@ -18551,6 +18892,7 @@ _Four differences from the WhatsApp status event this shape was copied from, all
     - `until` — string — If it is defined, user status switches back to Available after the time (example: 2024-08-08T17:16:00Z).
     - `status` — string _(enum: `ONLINE`, `OFFLINE`, `DND`, `AWAY`, `ONLY_SIP`)_
     - `message` — string — User status custom message (example: on vacation).
+    - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
     - `telephony` — string _(enum: `REGISTERED`, `UNREGISTERED`, `RINGING`, `TALKING`, `RT`)_
     - `seen` — string — The string shows the time the user was last seen. (example: 2024-08-08T17:16:00Z).
 
@@ -19399,6 +19741,12 @@ _Basic information about a service, used in list responses._
 - `name` — string **(required)** — The display name of the service.
 - `pbx` — string — The PBX identifier of the service.
 - `aclGroup` — string — ACL group identifier associated with the service.
+- `agents` — array — The members of the service now, as its live state has them. Only returned by ListServices when includeAgents is true.
+  - _array of_ `ServiceMember`
+    - `id` — string **(required)** — The agent's id: the user as a member of this service.
+    - `name` — string — The user's display name.
+    - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+    - `userLicense` — string — The member's x-bees licence as the PBX reports it (basic, uc, business, premium); absent on PBXs that do not report it.
 
 **`ServiceInitConsumeEvent`**
 
@@ -19432,6 +19780,15 @@ _Basic information about a service, used in list responses._
       - `statusChangedAt` — number — When the agent's current state began, in epoch milliseconds: the time status, paused or reason last changed. Set by the service on the service events it sends (service.init, service.update, service.agent_join, service.agent_update) and on the services subscribe snapshot; a value sent by the producer is ignored. A service.init that repeats an agent's state keeps the earlier time, so the timer survives a PBX resync; the end of a queue call does not change it.
   - `calls` — array
     - _array of_ `string`
+
+**`ServiceMember`**
+
+_A member (agent) of a service: who it is, without its live state._
+
+- `id` — string **(required)** — The agent's id: the user as a member of this service.
+- `name` — string — The user's display name.
+- `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
+- `userLicense` — string — The member's x-bees licence as the PBX reports it (basic, uc, business, premium); absent on PBXs that do not report it.
 
 **`ServiceStats`**
 
@@ -20237,6 +20594,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
+    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
   - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
     - _array of_ `Annotation`
       - `id` — string **(required)** — Identity of this emission. Annotations are applied once per id: re-sending one already recorded on the conversation is ignored.
@@ -20380,6 +20738,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
+  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
   - _array of_ `Annotation`
     - `id` — string **(required)** — Identity of this emission. Annotations are applied once per id: re-sending one already recorded on the conversation is ignored.
@@ -20475,6 +20834,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
         - _(nesting depth limit — see `CallFlowAttachment` in the Schemas appendix)_
       - `notifications` — CallFlowNotifications
         - _(nesting depth limit — see `CallFlowNotifications` in the Schemas appendix)_
+      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
   - `endCause` — string
   - `endCauseStr` — string
   - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -20600,6 +20960,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
+    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
   - `insights` — array **(required)**
     - _array of_ `ProjectionInsights`
       - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
@@ -20743,6 +21104,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
+  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 - `insights` — array **(required)**
   - _array of_ `ProjectionInsights`
     - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
@@ -21399,6 +21761,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
+    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
   - `summary` — TranscriptionSummary **(required)**
     - `title` — string
     - `brief` — string
@@ -21571,6 +21934,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
+  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 - `summary` — TranscriptionSummary **(required)**
   - `title` — string
   - `brief` — string
@@ -21725,6 +22089,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
+    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
   - `chunks` — array **(required)**
     - _array of_ `TranscriptionTextChunk`
       - `id` — string **(required)**
@@ -21866,6 +22231,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
+  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 - `chunks` — array **(required)**
   - _array of_ `TranscriptionTextChunk`
     - `id` — string **(required)**
@@ -21988,6 +22354,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
+    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
   - `transcription` — string **(required)**
 
 **`WebhookCallTranscriptionTextCompletedEventData`**
@@ -22123,6 +22490,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
+  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 - `transcription` — string **(required)**
 
 **`WebhookChatAnnotationsCompletedEvent`**
@@ -22155,7 +22523,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -22175,7 +22543,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -22233,7 +22601,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -22274,7 +22642,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -22358,7 +22726,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -22399,7 +22767,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -22463,7 +22831,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -22483,7 +22851,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -22541,7 +22909,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -22582,7 +22950,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -22835,7 +23203,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -22855,7 +23223,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -22942,7 +23310,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -22983,7 +23351,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -23856,7 +24224,25 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 
 **`WebhookEventType`**
 
-- string _(enum: `presence:user`, `presence:telephony`, `presence:conference`, `call:live:progress`, `call:live:completed`, `call:live:interrupted`, `call:live:annotation`, `call:live:transcription`, `call:live:record:start`, `call:live:record:stop`, `call:live:record:pause`, `call:live:record:unpause`, … (+38))_
+- string _(enum: `presence:user`, `presence:telephony`, `presence:conference`, `call:live:progress`, `call:live:completed`, `call:live:interrupted`, `call:live:annotation`, `call:live:transcription`, `call:live:record:start`, `call:live:record:stop`, `call:live:record:pause`, `call:live:record:unpause`, … (+39))_
+
+**`WebhookInstagramStatusEvent`**
+
+_An Instagram delivery report, delivered to an integration's webhook_
+
+- `id` — string **(required)**
+- `pbx` — string
+- `company` — string _(minLen=3; maxLen=30)_
+- `type` — object **(required)**
+- `time` — number **(required)**
+- `integrationId` — string **(required)**
+- `data` — InstagramStatusConsumeEventData **(required)** — Shaped as the Messenger status event, with the same four differences from the WhatsApp one: no `parts`, because an Instagram message is never segmented and every message a send produced has a reference of its own; no `batchId`, because nothing broadcasts on this channel; `reason` optional, because the supplier often sends it empty; `channel` an untyped @required String, because the channel has one value and the producer states it on every event
+  - `id` — string **(required)** — The reference the send returned in messageIds, instagram_<account id>_<uuid4 hex>. A status is matched to the chat message it reports on by this value alone
+  - `from` — string **(required)** — The Instagram account id the message was sent from, read out of the reference. Not a phone number and never normalised _(minLen=4)_
+  - `to` — string **(required)** — The recipient's Instagram Scoped ID as the supplier reports it, or the placeholder `unknown` when the report names no usable recipient. Not a phone number and never normalised _(minLen=4)_
+  - `status` — string **(required)** — The final states the supplier reports for an Instagram message, mapped as on Messenger: 1 and 3 are FAILED, 2 is DELIVERED, 4 is READ. Code 0 is intermediate and is dropped before the stream _(enum: `DELIVERED`, `READ`, `FAILED`)_
+  - `reason` — string — The supplier's error description, verbatim. Omitted when it is empty
+  - `channel` — string **(required)** — Always "instagram": the channel stated outright rather than inferred from type
 
 **`WebhookMessengerStatusEvent`**
 
@@ -24181,6 +24567,7 @@ _A Facebook Messenger delivery report, delivered to an integration's webhook. Th
   - `status` — string **(required)**
   - `until` — string **(required)**
   - `message` — string **(required)**
+  - `source` — string **(required)** — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
   - `location` — WebhookPresenceUserEventLocationData **(required)**
     - `address` — string **(required)**
     - `lat` — string **(required)**
@@ -24194,6 +24581,7 @@ _A Facebook Messenger delivery report, delivered to an integration's webhook. Th
 - `status` — string **(required)**
 - `until` — string **(required)**
 - `message` — string **(required)**
+- `source` — string **(required)** — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
 - `location` — WebhookPresenceUserEventLocationData **(required)**
   - `address` — string **(required)**
   - `lat` — string **(required)**
@@ -24384,6 +24772,7 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `conference` — string
   - `message` — string
   - `until` — string
+  - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none. Not in the short variant.
   - `address` — string
   - `lng` — string
   - `lat` — string
@@ -24398,6 +24787,7 @@ _An RCS delivery report, delivered to an integration's webhook_
     - `conference` — string
     - `message` — string
     - `until` — string
+    - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none. Not in the short variant.
     - `address` — string
     - `lng` — string
     - `lat` — string
@@ -24414,6 +24804,7 @@ _An RCS delivery report, delivered to an integration's webhook_
 - `conference` — string
 - `message` — string
 - `until` — string
+- `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none. Not in the short variant.
 - `address` — string
 - `lng` — string
 - `lat` — string
@@ -24430,6 +24821,7 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `conference` — string
   - `message` — string
   - `until` — string
+  - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none. Not in the short variant.
   - `address` — string
   - `lng` — string
   - `lat` — string
@@ -24545,8 +24937,8 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `media` — array
     - _array of_ `string`
   - `quoteMessageId` — string
-  - `campaignId` — string — The campaignId of a campaign send.
-  - `clientMessageId` — string — The clientMessageId of a campaign send.
+  - `campaignId` — string — The campaignId of the campaign message this reply answers: the one it quotes, else the newest campaign message from this business number to this person within the 72 hours before the reply, failed sends skipped.
+  - `clientMessageId` — string — The clientMessageId of the same campaign message as campaignId.
 
 **`WhatsAppInboundEvent`**
 
@@ -24564,8 +24956,8 @@ _An RCS delivery report, delivered to an integration's webhook_
   - `media` — array
     - _array of_ `string`
   - `quoteMessageId` — string
-  - `campaignId` — string — The campaignId of a campaign send.
-  - `clientMessageId` — string — The clientMessageId of a campaign send.
+  - `campaignId` — string — The campaignId of the campaign message this reply answers: the one it quotes, else the newest campaign message from this business number to this person within the 72 hours before the reply, failed sends skipped.
+  - `clientMessageId` — string — The clientMessageId of the same campaign message as campaignId.
 
 **`WhatsAppInboundEventData`**
 
@@ -24578,8 +24970,8 @@ _An RCS delivery report, delivered to an integration's webhook_
 - `media` — array
   - _array of_ `string`
 - `quoteMessageId` — string
-- `campaignId` — string — The campaignId of a campaign send.
-- `clientMessageId` — string — The clientMessageId of a campaign send.
+- `campaignId` — string — The campaignId of the campaign message this reply answers: the one it quotes, else the newest campaign message from this business number to this person within the 72 hours before the reply, failed sends skipped.
+- `clientMessageId` — string — The clientMessageId of the same campaign message as campaignId.
 
 **`WhatsAppStatus`**
 

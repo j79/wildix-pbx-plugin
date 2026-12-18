@@ -1082,6 +1082,36 @@ Deletes an agent, its draft, versions and API keys. Fails with ConflictException
   - `company` (query) — string _(minLen=3; maxLen=30)_
 - Errors: `400`, `409`
 
+#### `GET` `/v2/agents/agents/{agentId}/references` 🆕
+
+Reports every tool, skill and connector an agent uses: its own capabilities, the capabilities
+of its workflow steps, its skills and the tools those skills declare. Each item says which
+version a session runs and why it may not run as the editor shows it. Reads the draft unless
+`version` names a published version. PublishAgentVersion refuses the items this report gives
+as `unpublished` or `missing`.
+
+- operationId: `GetAgentReferences`
+- **Scopes**: `wilma-agents:GetAgentReferences`, `wilma-agents:read`
+- **Parameters**
+  - `agentId` (path) — string **(required)** _(minLen=12; maxLen=12)_
+  - `company` (query) — string _(minLen=3; maxLen=30)_
+  - `revision` (query) — number — Draft revision the caller shows. When the draft has moved on, the call fails with RevisionConflictException instead of reporting a draft the caller has not seen. Ignored with `version`.
+  - `version` (query) — number — Report a published version instead of the draft. _(min=1)_
+  - `drafts` (query) — boolean — Report what a session started with `useDrafts` runs: an `unpublished` or `outdated` item without a pin runs its draft (no `runsVersion`), and a tool draft that fails the checks a publish runs is `invalid` instead.
+- **Response 200** (`GetAgentReferencesResponseContent`)
+  - `report` — AgentReferencesReport **(required)**
+    - `items` — array **(required)** — One item per kind, id and pin.
+      - _array of_ `AgentReference`
+        - `kind` — string **(required)** _(enum: `tool`, `skill`, `connector`)_
+        - `id` — string **(required)** — Tool, skill or connector id, per `kind`.
+        - `name` — string — Display name. Present when the item exists: a missing item with a name is pinned to a version that does not exist, one without a name was deleted. Absent for unchecked items, and for a connector whose batch read named another connector as missing.
+        - `state` — string **(required)** — What a session of the reported definition runs for this item. - ok: runs `runsVersion` (a pinned item is ok even when its draft has newer changes). - unpublished: never published; a session does not use it at all. - outdated: not pinned and has unpublished changes; a session runs `runsVersion`, not the latest save. - missing: deleted, or pinned to a version that does not exist. - unchecked: the owning service failed or did not answer; the state is unknown, never assume ok. - invalid: only with `drafts`: a tool draft that fails the checks a publish runs, so a session does not offer it. Skill drafts are not checked. Connectors have no versions, so they are only ok, missing or unchecked. More states may be added: show an unknown state as not ok. _(enum: `ok`, `unpublished`, `outdated`, `missing`, `unchecked`, `invalid`)_
+        - `runsVersion` — number — Published version a session runs. Absent for connectors and for unpublished, missing and unchecked items.
+        - `pinnedVersion` — number — Version pinned by the reference. Absent when the reference follows the latest version.
+        - `usageCount` — number **(required)** — How many places in the definition use this item with this pin. The same id with another pin is a separate item. _(min=1)_
+        - `reason` — string — Why the item is not ok, in English, for support and the publish error message. Not a stable value: switch on `state`.
+- Errors: `400`, `404`, `409`
+
 ### Versions
 
 #### `GET` `/v2/agents/agents/{agentId}/compare-versions`
@@ -1134,7 +1164,7 @@ Lists the published versions of an agent, newest first.
 
 #### `POST` `/v2/agents/agents/{agentId}/versions`
 
-Publishes the current draft as a new immutable version. Publishing never changes what is served; call PutAgentDeployment separately to route sessions to it.
+Publishes the current draft as a new immutable version. Publishing never changes what is served; call PutAgentDeployment separately to route sessions to it. Refused with ValidationException while GetAgentReferences reports an item as unpublished or missing (the message names each one), and with ServiceUnavailableException while an item is unchecked.
 
 - operationId: `PublishAgentVersion`
 - **Scopes**: `wilma-agents:PublishAgentVersion`
@@ -1266,7 +1296,7 @@ Publishes the current draft as a new immutable version. Publishing never changes
       - `type` — string **(required)** _(enum: `user`, `api_key`, `service`)_
       - `id` — string **(required)** — User id, API key id or service name, depending on the actor type.
       - `name` — string — Human readable name of the actor at the time of the action.
-- Errors: `400`, `404`, `409`
+- Errors: `400`, `404`, `409`, `503`
 
 #### `GET` `/v2/agents/agents/{agentId}/versions/{version}`
 
@@ -1691,7 +1721,7 @@ Revokes an API key.
 
 ### Schemas appendix — Wilma Agents API
 
-<details><summary>182 component schemas</summary>
+<details><summary>188 component schemas</summary>
 
 **`Actor`**
 
@@ -2854,6 +2884,40 @@ _Sandbox configured inline on the agent, without a pre-built snapshot._
         - `variables` — AgentToolVariablesAnnotation **(required)** — Variables annotation emitted after a tool completes.
       - **`result`**
         - `result` — AgentToolResultAnnotation **(required)** — Result annotation emitted after a tool completes.
+
+**`AgentReference`**
+
+- `kind` — string **(required)** _(enum: `tool`, `skill`, `connector`)_
+- `id` — string **(required)** — Tool, skill or connector id, per `kind`.
+- `name` — string — Display name. Present when the item exists: a missing item with a name is pinned to a version that does not exist, one without a name was deleted. Absent for unchecked items, and for a connector whose batch read named another connector as missing.
+- `state` — string **(required)** — What a session of the reported definition runs for this item. - ok: runs `runsVersion` (a pinned item is ok even when its draft has newer changes). - unpublished: never published; a session does not use it at all. - outdated: not pinned and has unpublished changes; a session runs `runsVersion`, not the latest save. - missing: deleted, or pinned to a version that does not exist. - unchecked: the owning service failed or did not answer; the state is unknown, never assume ok. - invalid: only with `drafts`: a tool draft that fails the checks a publish runs, so a session does not offer it. Skill drafts are not checked. Connectors have no versions, so they are only ok, missing or unchecked. More states may be added: show an unknown state as not ok. _(enum: `ok`, `unpublished`, `outdated`, `missing`, `unchecked`, `invalid`)_
+- `runsVersion` — number — Published version a session runs. Absent for connectors and for unpublished, missing and unchecked items.
+- `pinnedVersion` — number — Version pinned by the reference. Absent when the reference follows the latest version.
+- `usageCount` — number **(required)** — How many places in the definition use this item with this pin. The same id with another pin is a separate item. _(min=1)_
+- `reason` — string — Why the item is not ok, in English, for support and the publish error message. Not a stable value: switch on `state`.
+
+**`AgentReferenceKind`**
+
+- string _(enum: `tool`, `skill`, `connector`)_
+
+**`AgentReferenceState`**
+
+_What a session of the reported definition runs for this item. - ok: runs `runsVersion` (a pinned item is ok even when its draft has newer changes). - unpublished: never published; a session does not use it at all. - outdated: not pinned and has unpublished changes; a session runs `runsVersion`, not the latest save. - missing: deleted, or pinned to a version that does not exist. - unchecked: the owning service failed or did not answer; the state is unknown, never assume ok. - invalid: only with `drafts`: a tool draft that fails the checks a publish runs, so a session does not offer it. Skill drafts are not checked. Connectors have no versions, so they are only ok, missing or unchecked. More states may be added: show an unknown state as not ok._
+
+- string _(enum: `ok`, `unpublished`, `outdated`, `missing`, `unchecked`, `invalid`)_
+
+**`AgentReferencesReport`**
+
+- `items` — array **(required)** — One item per kind, id and pin.
+  - _array of_ `AgentReference`
+    - `kind` — string **(required)** _(enum: `tool`, `skill`, `connector`)_
+    - `id` — string **(required)** — Tool, skill or connector id, per `kind`.
+    - `name` — string — Display name. Present when the item exists: a missing item with a name is pinned to a version that does not exist, one without a name was deleted. Absent for unchecked items, and for a connector whose batch read named another connector as missing.
+    - `state` — string **(required)** — What a session of the reported definition runs for this item. - ok: runs `runsVersion` (a pinned item is ok even when its draft has newer changes). - unpublished: never published; a session does not use it at all. - outdated: not pinned and has unpublished changes; a session runs `runsVersion`, not the latest save. - missing: deleted, or pinned to a version that does not exist. - unchecked: the owning service failed or did not answer; the state is unknown, never assume ok. - invalid: only with `drafts`: a tool draft that fails the checks a publish runs, so a session does not offer it. Skill drafts are not checked. Connectors have no versions, so they are only ok, missing or unchecked. More states may be added: show an unknown state as not ok. _(enum: `ok`, `unpublished`, `outdated`, `missing`, `unchecked`, `invalid`)_
+    - `runsVersion` — number — Published version a session runs. Absent for connectors and for unpublished, missing and unchecked items.
+    - `pinnedVersion` — number — Version pinned by the reference. Absent when the reference follows the latest version.
+    - `usageCount` — number **(required)** — How many places in the definition use this item with this pin. The same id with another pin is a separate item. _(min=1)_
+    - `reason` — string — Why the item is not ok, in English, for support and the publish error message. Not a stable value: switch on `state`.
 
 **`AgentSandboxCapability`**
 
@@ -4528,6 +4592,20 @@ _The complete, versionable configuration of an agent. This is what gets snapshot
     - `version` — number **(required)** — Published agent version number. Monotonic within an agent's version history, starting at 1. _(min=1)_
     - `percentage` — number **(required)** — Percentage of new sessions routed to this version. Percentages must sum to 100. _(min=1; max=100)_
 
+**`GetAgentReferencesResponseContent`**
+
+- `report` — AgentReferencesReport **(required)**
+  - `items` — array **(required)** — One item per kind, id and pin.
+    - _array of_ `AgentReference`
+      - `kind` — string **(required)** _(enum: `tool`, `skill`, `connector`)_
+      - `id` — string **(required)** — Tool, skill or connector id, per `kind`.
+      - `name` — string — Display name. Present when the item exists: a missing item with a name is pinned to a version that does not exist, one without a name was deleted. Absent for unchecked items, and for a connector whose batch read named another connector as missing.
+      - `state` — string **(required)** — What a session of the reported definition runs for this item. - ok: runs `runsVersion` (a pinned item is ok even when its draft has newer changes). - unpublished: never published; a session does not use it at all. - outdated: not pinned and has unpublished changes; a session runs `runsVersion`, not the latest save. - missing: deleted, or pinned to a version that does not exist. - unchecked: the owning service failed or did not answer; the state is unknown, never assume ok. - invalid: only with `drafts`: a tool draft that fails the checks a publish runs, so a session does not offer it. Skill drafts are not checked. Connectors have no versions, so they are only ok, missing or unchecked. More states may be added: show an unknown state as not ok. _(enum: `ok`, `unpublished`, `outdated`, `missing`, `unchecked`, `invalid`)_
+      - `runsVersion` — number — Published version a session runs. Absent for connectors and for unpublished, missing and unchecked items.
+      - `pinnedVersion` — number — Version pinned by the reference. Absent when the reference follows the latest version.
+      - `usageCount` — number **(required)** — How many places in the definition use this item with this pin. The same id with another pin is a separate item. _(min=1)_
+      - `reason` — string — Why the item is not ok, in English, for support and the publish error message. Not a stable value: switch on `state`.
+
 **`GetAgentResponseContent`**
 
 - `agent` — Agent **(required)** — The complete, versionable configuration of an agent. This is what gets snapshotted when a version is published.
@@ -4941,6 +5019,12 @@ _Compute size of each sandbox launched from the snapshot. Each level maps to a p
 _A reference to a stored secret, held by other services in place of the value. Resolved server-to-server via GetSecretValue at execution time — always to the current value._
 
 - `id` — string **(required)** — Unique identifier of a secret. _(pattern=^[0-9A-Za-z]{8}$; minLen=8; maxLen=8)_
+
+**`ServiceUnavailableExceptionResponseContent`**
+
+_The service is temporarily unable to handle the request; retry later._
+
+- `message` — string **(required)**
 
 **`UpdateAgentRequestContent`**
 

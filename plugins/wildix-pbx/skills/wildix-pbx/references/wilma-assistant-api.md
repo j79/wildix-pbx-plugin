@@ -523,6 +523,7 @@ Starts a durable assistant session and returns the event index from which the ca
   - `agentId` — string _(minLen=12; maxLen=12)_
   - `agentVersion` — number — Published agent version to run. Mutually exclusive with agentDraft. When neither is set, the agent's deployment configuration selects the version. _(min=1)_
   - `agentDraft` — boolean — Run the agent's current draft (for testing). Mutually exclusive with agentVersion.
+  - `useDrafts` — boolean — Run tools and skills the agent references without a pin from their latest drafts, for testing them before they are published. Pinned references keep their pin. Default false. Refused for an end-user token.
   - `options` — any — Runtime options for the session, e.g. `{model: 'google://gemini-3-flash-preview', timeZone: 'Europe/Rome'}`. `timeZone` is the IANA time zone of the person asking: the session shows every time in it, fixed at start, and falls back to the agent's when omitted. Interpreted by the runtime, so only documented keys belong here: put values the client wants back unchanged in `metadata`, and what the session belongs to in `target`.
   - `context` — array — What the client has in view and the server cannot read for itself, such as the page or the agent being edited, as `{id, type, data}` documents.
     - _array of_ `any`
@@ -3633,6 +3634,7 @@ _Summary entry returned by ListSkills._
 - `agentId` — string _(minLen=12; maxLen=12)_
 - `agentVersion` — number — Published agent version to run. Mutually exclusive with agentDraft. When neither is set, the agent's deployment configuration selects the version. _(min=1)_
 - `agentDraft` — boolean — Run the agent's current draft (for testing). Mutually exclusive with agentVersion.
+- `useDrafts` — boolean — Run tools and skills the agent references without a pin from their latest drafts, for testing them before they are published. Pinned references keep their pin. Default false. Refused for an end-user token.
 - `options` — any — Runtime options for the session, e.g. `{model: 'google://gemini-3-flash-preview', timeZone: 'Europe/Rome'}`. `timeZone` is the IANA time zone of the person asking: the session shows every time in it, fixed at start, and falls back to the agent's when omitted. Interpreted by the runtime, so only documented keys belong here: put values the client wants back unchanged in `metadata`, and what the session belongs to in `target`.
 - `context` — array — What the client has in view and the server cannot read for itself, such as the page or the agent being edited, as `{id, type, data}` documents.
   - _array of_ `any`

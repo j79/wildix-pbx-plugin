@@ -12,11 +12,9 @@ _OpenAPI: Wildix WMS Interface API — version 1.0_
 
 **Get colleagues**
 
-Get a filtered list of PBX users by certain criteria
+Get a filtered list of PBX users by certain criteria.
 
 - operationId: `getColleagues`
-- **Scopes**: `colleagues:read`, `pbx:read`
-- **Company API Key scope**: `colleagues:read`
 - **Parameters**
   - `filter` (query) — array
   - `fields` (query) — string — Fields (comma-separated) _(enum: `extension`, `officePhone`, `mobilePhone`, `faxNumber`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, … (+9))_
@@ -54,7 +52,7 @@ Get a filtered list of PBX users by certain criteria
         - `groupName` — string — Group name
     - `total` — integer
   - `type` — string _(format=result)_
-- Errors: `400`, `401`, `403`
+- Errors: `400`, `401`
 
 #### `GET` `/Colleagues/{id}/`
 
@@ -63,8 +61,6 @@ Get a filtered list of PBX users by certain criteria
 Get filtered data of a PBX user
 
 - operationId: `getColleague`
-- **Scopes**: `colleagues:read`, `pbx:read`
-- **Company API Key scope**: `colleagues:read`
 - **Parameters**
   - `id` (path) — integer **(required)**
   - `fields` (query) — string — Search fields (comma-separated). _(enum: `extension`, `officePhone`, `mobilePhone`, `faxNumber`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, … (+9))_
@@ -92,7 +88,7 @@ Get filtered data of a PBX user
     - `picture` — string
     - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`)_
     - `groupName` — string — Group name
-- Errors: `401`, `403`, `404`
+- Errors: `401`, `404`
 
 #### `GET` `/PBX/Colleagues/`
 
@@ -102,8 +98,6 @@ Get a filtered list of PBX users by certain criteria.
 ****Available only for administrators with enabled ACL permissions to manage groups****
 
 - operationId: `getPBXColleagues`
-- **Scopes**: `colleagues:read`, `pbx:read`
-- **Company API Key scope**: `colleagues:read`
 - **Parameters**
   - `filter` (query) — array
   - `fields` (query) — string — Fields (comma-separated) _(enum: `extension`, `officePhone`, `mobilePhone`, `faxNumber`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, … (+9))_
@@ -150,8 +144,6 @@ Create a new user on the PBX.
 ****Available only for administrators with enabled ACL permissions to manage groups****
 
 - operationId: `addPBXColleague`
-- **Scopes**: `colleagues:*`, `pbx:*`
-- **Company API Key scope**: `colleagues:*`
 - **Request body** (`application/json`) **(required)**
   - `extension` — string **(required)** — A numeric string _(minLen=2; maxLen=50)_
   - `name` — string **(required)** — A string. Allowed special chars: "-", "_" _(minLen=2; maxLen=50)_
@@ -203,8 +195,6 @@ Get filtered data of a PBX user
 ****Available only for administrators with enabled ACL permissions to manage groups****
 
 - operationId: `getPBXColleague`
-- **Scopes**: `colleagues:read`, `pbx:read`
-- **Company API Key scope**: `colleagues:read`
 - **Parameters**
   - `id` (path) — integer **(required)**
   - `fields` (query) — string — Fields (comma-separated) _(enum: `extension`, `officePhone`, `mobilePhone`, `faxNumber`, `name`, `email`, `role`, `groupDn`, `language`, `dialplan`, `faxDialplan`, `department`, … (+9))_
@@ -242,11 +232,8 @@ Update some data of a user on the PBX
 ****Available only for administrators with enabled ACL permissions to manage groups****
 
 - operationId: `updatePBXColleague`
-- **Scopes**: `colleagues:*`, `pbx:*`
-- **Company API Key scope**: `colleagues:*`
 - **Parameters**
   - `id` (path) — integer **(required)**
-  - `transferRnaChats` (query) — boolean — If true transfer Collaboration 7/x-bees/x-hoppers chats to the new email
 - **Request body** (`application/json`)
   - `extension` — string — A numeric string _(minLen=2; maxLen=50)_
   - `name` — string — A string. Allowed special chars: "-", "_" _(minLen=2; maxLen=50)_
@@ -298,8 +285,6 @@ Delete a user from the PBX
 ****Available only for administrators with enabled ACL permissions to manage groups****
 
 - operationId: `deletePBXColleague`
-- **Scopes**: `colleagues:*`, `pbx:*`
-- **Company API Key scope**: `colleagues:*`
 - **Parameters**
   - `id` (path) — integer **(required)**
   - `data[]` (query) — array — Array of options for deletion.
@@ -316,8 +301,6 @@ Set batch presence for colleagues
 ****Available only for administrators****
 
 - operationId: `setBatchPresence`
-- **Scopes**: `colleagues:*`, `pbx:*`
-- **Company API Key scope**: `colleagues:*`
 - **Request body** (`application/json`)
   - `items` — array — Presences items
     - _array of_ `object`
@@ -340,8 +323,6 @@ Copy preferences from user
 ****Available only for administrators****
 
 - operationId: `preferences`
-- **Scopes**: `colleagues:*`, `pbx:*`
-- **Company API Key scope**: `colleagues:*`
 - **Parameters**
   - `id` (path) — integer **(required)**
 - **Request body** (`application/json`)
@@ -351,7 +332,7 @@ Copy preferences from user
   - `result` — string **(required)** _(enum: `Success`)_
   - `reason` — string — Warning reason
   - `warnings` — object — Information about failed changes (Extension => Error reason)
-- Errors: `401`, `403`, `404`
+- Errors: `401`, `404`
 
 ### Applications SimpleToken
 
@@ -616,7 +597,7 @@ Delete OAuth2.0 application settings.
 
 **Get SIP proxy registrations for all users**
 
-Returns SIP proxy registrations for all users
+Returns SIP proxy registrations for all users.
 
 - operationId: `getSipRegistrationsForAllUsers`
 - **Response 200** (`ApiResponseSipRegistrations`)
@@ -628,7 +609,7 @@ Returns SIP proxy registrations for all users
 
 **Get SIP proxy registrations by users extensions**
 
-Returns SIP proxy registrations for given user extensions
+Returns SIP proxy registrations for given user extensions.
 
 - operationId: `getSipRegistrationsByUsersExtensions`
 - **Parameters**
@@ -642,11 +623,9 @@ Returns SIP proxy registrations for given user extensions
 
 **Get all ACL groups managed by the user**
 
-This endpoint is available only to users who can manage ACL groups
+This endpoint is available only to users who can manage ACL groups.
 
 - operationId: `getPBXAclGroups`
-- **Scopes**: `aclgroups:read`, `pbx:read`
-- **Company API Key scope**: `aclgroups:read`
 - **Parameters**
   - `fields` (query) — string — Fields (comma-separated)
 - **Response 200**
@@ -676,11 +655,9 @@ This endpoint is available only to users who can manage ACL groups
 
 **Add a new ACL group**
 
-This endpoint is available only to the user who has "admin" username
+This endpoint is available only to the user who has "admin" username.
 
 - operationId: `addPBXAclGroup`
-- **Scopes**: `aclgroups:*`, `pbx:*`
-- **Company API Key scope**: `aclgroups:*`
 - **Request body** (`application/json`)
   - `name` — string **(required)**
   - `wcgrp` — string — A numeric string.
@@ -762,11 +739,9 @@ To a user with "admin" username, all fields of this endpoint are available. To o
 
 **Get a list of available ACL rules**
 
-Any authorized user can use this endpoint to get a full list of available ACL rules
+Any authorized user can use this endpoint to get a full list of available ACL rules.
 
 - operationId: `getPBXAclGroupsRules`
-- **Scopes**: `aclgroups:read`, `pbx:read`
-- **Company API Key scope**: `aclgroups:read`
 - **Response 200**
   - `type` — string **(required)** _(enum: `result`)_
   - `result` — object **(required)**
@@ -792,17 +767,15 @@ Any authorized user can use this endpoint to get a full list of available ACL ru
           - _array of_ `object`
             - `name` — string **(required)**
             - `subject` — string **(required)**
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `GET` `/PBX/AclGroups/Permissions/`
 
 **Get a list of group permissions**
 
-Any authorized user can use this endpoint to get a list of group permissions
+Any authorized user can use this endpoint to get a list of group permissions.
 
 - operationId: `getPBXAclGroupsPermissions`
-- **Scopes**: `aclgroups:read`, `pbx:read`
-- **Company API Key scope**: `aclgroups:read`
 - **Parameters**
   - `groups` (query) — array — User group(s) ID for filter result. Example: ['12345'] or ['12345','67890','134711']
   - `permissions` (query) — array — ACL permission(s) key for filter result. Example: ['SEE_CALL_RECORDINGS'] or ['CTI_ANALYTICS','SUPERVISION','SEE_ANALYTICS']
@@ -823,7 +796,7 @@ Any authorized user can use this endpoint to get a list of group permissions
           - `subGroups` — array
             - _array of_ `object`
               - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `GET` `/PBX/ping/`
 
@@ -839,8 +812,6 @@ Check PBX availability
 Get PBX candidates
 
 - operationId: `getCandidates`
-- **Scopes**: `info:read`, `pbx:read`
-- **Company API Key scope**: `info:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -850,7 +821,7 @@ Get PBX candidates
       - _array of_ `any`
     - `failovers` — array _(default=[])_
       - _array of_ `any`
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `GET` `/PBX/Ports/Status/`
 
@@ -859,8 +830,6 @@ Get PBX candidates
 Get the status of open ports of the PBX
 
 - operationId: `getPortsStatus`
-- **Scopes**: `info:read`, `pbx:read`
-- **Company API Key scope**: `info:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -872,7 +841,7 @@ Get the status of open ports of the PBX
         - `protocol` — string
         - `status` — string
         - `lastcheck` — string
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `GET` `/PBX/version/`
 
@@ -881,18 +850,16 @@ Get the status of open ports of the PBX
 Returns the PBX version
 
 - operationId: `getVersion`
-- **Scopes**: `info:read`, `pbx:read`
-- **Company API Key scope**: `info:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — string _(default=3.40.27805.1)_
-- Errors: `401`, `403`
+- Errors: `401`
 
 #### `GET` `/PBX/settings/`
 
 **Get PBX settings**
 
-Returns settings of the PBX
+Returns settings of the PBX.
 
 - operationId: `pbxSettings`
 - **Response 200**
@@ -910,7 +877,6 @@ Returns settings of the PBX
     - `defaultLanguage` — string — PBX language
     - `isUserDirMounted` — boolean — Is user directory mounted flag
     - `isBackupsMounted` — boolean — Is backups directory mounted flag
-    - `partnerLogo` — string — Relative path to the partner custom logo, empty string if not set
     - `hardware` — object
       - `isPower` — boolean — Is PBX powerful flag
       - `processor` — string — PBX processor model
@@ -938,28 +904,13 @@ Returns settings of the PBX
       - `deleteChatsAfter` — int
       - `deleteVoicemailAfter` — int
       - `deleteRecordingAfter` — int
-      - `allowCustomTags` — boolean — Allow adding custom tags during active call
-    - `features` — array
-      - _array of_ `object`
-        - `name` — string, _(enum: `mfa`, `cloudAnalytics`, `callControl`, `allowCollaboration6`, `keepCallDialogAfterCall`, `sms`, `zabbixAgent`, `xcaracal`)_
-        - `label` — string
-        - `enabled` — boolean
-        - `available` — boolean — If true, this feature can be configured
-        - `isServerManagement` — boolean — Allow this feature to be configured only on WMS Network Server PBX
-        - `hint` — string
-        - `error` — string — Why an enabled feature is not working, for example a service that is installed and enabled but not running. Absent while the feature is healthy.
-        - `message` — string — What is being done to the feature right now, while the change is applied in the background. Present only while it is in flight; the `enabled` field then reports the requested state, not the current one.
-        - `database` — object — x-caracal only, on an on-premise PBX while it is enabled: the database it works with. The password is never returned.
-          - `host` — string
-          - `name` — string
-          - `user` — string
     - `networkInterfaces` — array
       - _array of_ `object`
         - `name` — string
         - `type` — string
         - `address` — string
         - `netmask` — string
-        - `activate` — string _(enum: `UP`, `DOWN`)_
+        - `activate` — string
         - `broadcast` — string
         - `network` — string
         - `alias` — string
@@ -969,33 +920,7 @@ Returns settings of the PBX
         - `enabled` — boolean
         - `interval` — int
         - `email` — string
-- Errors: `401`, `403`
-
-#### `PUT` `/PBX/settings/`
-
-**Update PBX Feature settings**
-
-Update PBX settings. Currently supports updating feature flags.
-
-Only one feature can be updated per request (batch operations are not supported).
-
-****Available only for administrators****
-
-- operationId: `pbxSettingsPut`
-- **Request body** (`application/json`) **(required)**
-  - `features` — array **(required)** — Array with a single feature object to update _(maxItems=1)_
-    - _array of_ `object`
-      - `name` — string **(required)** — Feature name _(enum: `callControl`, `cloudAnalytics`, `mfa`, `allowCollaboration6`, `keepCallDialogAfterCall`, `sms`, `zabbixAgent`, `xcaracal`)_
-      - `enabled` — boolean **(required)** — Whether the feature is enabled
-      - `database` — object — x-caracal only, on an on-premise PBX: the database x-caracal is enabled with. A cloud PBX always uses the local one.
-        - `host` — string
-        - `name` — string
-        - `user` — string
-        - `password` — string
-- **Response 200** (`ApiResponseSuccess`)
-  - `type` — string _(enum: `result`)_
-  - `result` — string _(enum: `Success`)_
-- Errors: `400`, `401`, `403`, `501`
+- Errors: `401`
 
 #### `GET` `/PBX/recordings/`
 
@@ -1005,8 +930,6 @@ Returns list of all call recordings
 <p style="color:red">Available only for user admin (root)</p>
 
 - operationId: `pbxRecordings`
-- **Scopes**: `recordings:read`, `pbx:read`
-- **Company API Key scope**: `recordings:read`
 - **Parameters**
   - `count` (query) — integer
   - `start` (query) — string
@@ -1031,8 +954,6 @@ Returns status of task for downloading batch of recordings
 <p style="color:red">Available only for user admin (root)</p>
 
 - operationId: `getStatusRecordingsTask`
-- **Scopes**: `recordings:read`, `pbx:read`
-- **Company API Key scope**: `recordings:read`
 - **Parameters**
   - `id` (path) — string **(required)**
 - **Response 200**
@@ -1040,7 +961,7 @@ Returns status of task for downloading batch of recordings
   - `result` — object **(required)**
     - `status` — string
     - `path` — string
-- Errors: `401`, `403`
+- Errors: `401`
 
 #### `POST` `/PBX/recordings/download/`
 
@@ -1050,8 +971,6 @@ Returns an id of task and to and from values for downloading batch of recordings
 <p style="color:red">Available only for user admin (root)</p>
 
 - operationId: `createDownloadRecordingsTask`
-- **Scopes**: `recordings:*`, `pbx:*`
-- **Company API Key scope**: `recordings:*`
 - **Request body** (`application/json`)
   - `from` — integer
   - `to` — integer
@@ -1061,7 +980,7 @@ Returns an id of task and to and from values for downloading batch of recordings
     - `id` — string
     - `to` — integer
     - `from` — integer
-- Errors: `401`, `403`
+- Errors: `401`
 
 ### Call History
 
@@ -1073,8 +992,6 @@ Admin can use this endpoint to get all call history from the PBX.
 ****Available only for administrators****
 
 - operationId: `getPBXCallHistory`
-- **Scopes**: `callhistory:read`, `pbx:read`
-- **Company API Key scope**: `callhistory:read`
 - **Parameters**
   - `None` (None) — string
 - **Response 200** (`CallHistory`)
@@ -1476,8 +1393,6 @@ Sets trusted IP for the PBX
 ****Available only for administrators****
 
 - operationId: `pbxSettingsGetCallQueues`
-- **Scopes**: `callgroups:read`, `pbx:read`
-- **Company API Key scope**: `callgroups:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -1494,8 +1409,6 @@ Sets trusted IP for the PBX
 ****Available only for administrators****
 
 - operationId: `pbxSettingsGetCallQueue`
-- **Scopes**: `callgroups:read`, `pbx:read`
-- **Company API Key scope**: `callgroups:read`
 - **Parameters**
   - `id` (path) — integer **(required)**
 - **Response 200**
@@ -1524,8 +1437,6 @@ Sets trusted IP for the PBX
 ****Available only for administrators****
 
 - operationId: `pbxSettingsAddMemberDynamicToCallQueue`
-- **Scopes**: `callgroups:*`, `pbx:*`
-- **Company API Key scope**: `callgroups:*`
 - **Request body** (`application/json`) **(required)**
   - `member` — string **(required)** — Member
   - `penalty` — integer — Penalty
@@ -1544,8 +1455,6 @@ Sets trusted IP for the PBX
 ****Available only for administrators****
 
 - operationId: `pbxSettingsDeleteMemberDynamicFromCallQueue`
-- **Scopes**: `callgroups:*`, `pbx:*`
-- **Company API Key scope**: `callgroups:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Queue ID
   - `member` (path) — string **(required)** — Member **Need to encode special charset to URI format**
@@ -1556,87 +1465,21 @@ Sets trusted IP for the PBX
   - `type` — string _(default=result)_
 - Errors: `400`, `401`, `403`
 
-### Call Group Management
-
-#### `POST` `/api/v2/call-groups/{id}/members/dynamic/`
-
-**Add a dynamic member to a Call Group**
-
-Allows delegated managers to add a dynamic member to a Call Group.
-Available only for users that have the `MANAGE_CALLGROUP` permission on the ACL group linked to the target Call Group via `settings.aclGroup`.
-
-- operationId: `callGroupsAddDynamicMember`
-- **Parameters**
-  - `id` (path) — integer **(required)** — Call Group ID
-- **Request body** (`application/json`) **(required)**
-  - `member` — string **(required)** — Member
-  - `penalty` — integer — Penalty
-  - `paused` — integer — Paused _(enum: `0`, `1`)_
-- **Response 200**
-  - `result` — object
-    - `Message` — string _(default=Added interface to queue)_
-    - `Response` — string _(default=Success)_
-  - `type` — string _(default=result)_
-- Errors: `401`, `403`
-
-#### `POST` `/api/v2/call-groups/{id}/forward/`
-
-**Forward a call in a Call Group queue**
-
-Allows delegated managers to forward an active call in a Call Group queue.
-Available only for users that have the `MANAGE_CALLGROUP` permission on the ACL group linked to the target Call Group via `settings.aclGroup`.
-
-A `400` response can mean either request validation failed (`errors` object) or the PBX/Callweaver rejected the AMI forward command; in the latter case `reason` is the message returned by the PBX (for example `Channel not found`) and `code` is `ForwardOperationFailed`.
-
-An unexpected failure while executing the request (for example an exception from the PBX layer) is answered with HTTP `500`. The global error handler then typically exposes `InternalServerError` to the client while the failure is logged server-side.
-
-- operationId: `callGroupsForwardCall`
-- **Parameters**
-  - `id` (path) — integer **(required)** — Call Group ID
-- **Request body** (`application/json`) **(required)**
-  - `sipCallId` — string **(required)** — SIP Call ID of an active queue call to forward _(maxLen=100)_
-  - `destination` — string **(required)** — Extension or destination number to forward the call to _(maxLen=100)_
-- **Response 200**
-  - `result` — object
-    - `message` — string _(default=Forward completed successfully)_
-  - `type` — string _(default=result)_
-- Errors: `400`, `401`, `403`, `500`
-
-#### `DELETE` `/api/v2/call-groups/{id}/members/dynamic/{member}`
-
-**Delete a dynamic member from a Call Group**
-
-Allows delegated managers to remove a dynamic member from a Call Group.
-Available only for users that have the `MANAGE_CALLGROUP` permission on the ACL group linked to the target Call Group via `settings.aclGroup`.
-
-- operationId: `callGroupsDeleteDynamicMember`
-- **Parameters**
-  - `id` (path) — integer **(required)** — Call Group ID
-  - `member` (path) — string **(required)** — Member **Need to encode special charset to URI format**
-- **Response 200**
-  - `result` — object
-    - `Message` — string _(default=Removed interface from queue)_
-    - `Response` — string _(default=Success)_
-  - `type` — string _(default=result)_
-- Errors: `401`, `403`
-
 ### Device
 
 #### `POST` `/Device/ResetToken/`
 
 **Reset a device token**
 
-Used to reset a Wizyconf device token for reprovisioning
+Used to reset a Wizyconf device token for reprovisioning.
 
 - operationId: `resetDeviceToken`
-- **Scopes**: `devices:*`, `pbx:*`
-- **Company API Key scope**: `devices:*`
 - **Request body** (`application/json`)
   - `pin` — string
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `401`, `403`, `404`, `500`
+- Errors: `401`, `404`, `500`
 
 ### Devices
 
@@ -1644,11 +1487,9 @@ Used to reset a Wizyconf device token for reprovisioning
 
 **Get devices**
 
-Get devices list
+Get devices list.
 
 - operationId: `getDevices`
-- **Scopes**: `devices:read`, `pbx:read`
-- **Company API Key scope**: `devices:read`
 - **Parameters**
   - `count` (query) — integer — Maximum number of characters in the result output.
   - `start` (query) — integer — The result offset.
@@ -1698,17 +1539,15 @@ Get devices list
         - `isOnline` — bool — Device online.
         - `isLocal` — bool — Device in local network.
         - `received` — string — Device received.
-- Errors: `401`, `403`
+- Errors: `401`
 
 #### `POST` `/Devices/`
 
 **Add devices**
 
-Adds devices by MAC address list
+Adds devices by MAC address list.
 
 - operationId: `addDevices`
-- **Scopes**: `devices:*`, `pbx:*`
-- **Company API Key scope**: `devices:*`
 - **Request body** (`application/json`) **(required)**
   - `macs` — array **(required)** — Array of MAC addresses.
     - _array of_ `any`
@@ -1723,7 +1562,7 @@ Adds devices by MAC address list
           - `model` — string — Device model line.
           - `vendor` — string — Device vendor.
           - `url` — string — Url to autoupdate.
-- Errors: `400`, `401`, `403`
+- Errors: `400`, `401`
 
 #### `PUT` `/Devices/{macAddr}/`
 
@@ -1773,11 +1612,9 @@ Delete device by mac address
 
 **Scan devices**
 
-Scans devices
+Scans devices.
 
 - operationId: `scanDevice`
-- **Scopes**: `devices:*`, `pbx:*`
-- **Company API Key scope**: `devices:*`
 - **Request body** (`application/json`) **(required)**
   - `range` — string **(required)** — Device IP address.
 - **Response 200**
@@ -1787,17 +1624,15 @@ Scans devices
       - _array of_ `object`
         - `address` — integer — Device address.
         - `port` — string — Device port.
-- Errors: `400`, `401`, `403`
+- Errors: `400`, `401`
 
 #### `GET` `/Devices/verify/`
 
 **Verify devices**
 
-Verifies devices
+Verifies devices.
 
 - operationId: `verifyDevice`
-- **Scopes**: `devices:read`, `pbx:read`
-- **Company API Key scope**: `devices:read`
 - **Request body** (`application/json`) **(required)**
   - `range` — string **(required)** — Device IP address.
   - `port` — string **(required)** — Device IP address.
@@ -1809,7 +1644,7 @@ Verifies devices
     - `mac` — string — Device mac address.
     - `model` — string — Device model.
     - `port` — string — Device port.
-- Errors: `400`, `401`, `403`
+- Errors: `400`, `401`
 
 #### `POST` `/Devices/{macAddr}/connect/`
 
@@ -1851,11 +1686,9 @@ Disconnects a device.
 
 **Get a list of Dialplans**
 
-Returns the list of all available Dialplans on the PBX
+Returns the list of all available Dialplans on the PBX.
 
 - operationId: `pbxSettingsGetDialplans`
-- **Scopes**: `dialplan:read`, `pbx:read`
-- **Company API Key scope**: `dialplan:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -1870,11 +1703,7 @@ Returns the list of all available Dialplans on the PBX
 
 **Add new a Dialplan**
 
-**Company API Key:** supported.
-
 - operationId: `pbxSettingsCreateDialplan`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Request body** (`application/json`)
   - `name` — string — Dialplan name (required)
   - `description` — string — Dialplan description
@@ -1916,11 +1745,9 @@ Returns the list of all available Dialplans on the PBX
 
 **Get Dialplan**
 
-Returns Dialplan info
+Returns Dialplan info.
 
 - operationId: `pbxSettingsGetDialplan`
-- **Scopes**: `dialplan:read`, `pbx:read`
-- **Company API Key scope**: `dialplan:read`
 - **Parameters**
   - `id` (path) — integer **(required)** — Dialplan ID
 - **Response 200**
@@ -1947,11 +1774,7 @@ Returns Dialplan info
 
 **Update Dialplan**
 
-**Company API Key:** supported.
-
 - operationId: `pbxSettingsUpdateDialplan`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Dialplan ID
 - **Request body** (`application/json`)
@@ -2006,11 +1829,7 @@ Returns Dialplan info
 
 **Delete Dialplans**
 
-**Company API Key:** supported.
-
 - operationId: `pbxSettingsDeleteDialplans`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — string **(required)** — List of Dialplan IDs, separated by commas
 - **Response 200**
@@ -2025,8 +1844,6 @@ Returns Dialplan info
 Get paging groups
 
 - operationId: `getDialplansPagingGroups`
-- **Scopes**: `dialplan:read`, `pbx:read`
-- **Company API Key scope**: `dialplan:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -2042,11 +1859,9 @@ Get paging groups
 
 **Add paging group**
 
-Add a paging group by members
+Add a paging group by members.
 
 - operationId: `createDialplansPagingGroup`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Request body** (`application/json`) **(required)**
   - `title` — string **(required)** — Name of the paging group.
   - `members` — array **(required)** — Array of extentions.
@@ -2060,11 +1875,9 @@ Add a paging group by members
 
 **Update paging group**
 
-Returns Dialplan info
+Returns Dialplan info.
 
 - operationId: `Paging group update`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Dialplan paging group ID
 - **Request body** (`application/json`)
@@ -2080,11 +1893,9 @@ Returns Dialplan info
 
 **Delete paging group**
 
-Deletes paging group by ID
+Deletes paging group by ID.
 
 - operationId: `deletePagingGroup`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — string **(required)** — ID of the paging group.
 - **Response 200**
@@ -2098,11 +1909,9 @@ Deletes paging group by ID
 
 **Get general settings**
 
-Returns the list of all available Dialplan general settings on the PBX
+Returns the list of all available Dialplan general settings on the PBX.
 
 - operationId: `getDialplansGeneralSettings`
-- **Scopes**: `dialplan:read`, `pbx:read`
-- **Company API Key scope**: `dialplan:read`
 - **Response 200**
   - `result` — object
     - `faxLang` — string — Fax language.
@@ -2126,7 +1935,6 @@ Returns the list of all available Dialplan general settings on the PBX
     - `voiceMailMessageMoreInfo` — boolean — Announce date, time and caller phone number for Voicemail messages.
     - `userVariables` — string — Set dialplan variables.
     - `quickDialPatterns` — string
-    - `personalRecordType` — string — Personal recording behavior mode. _(enum: `default`, `record`, `transcribe`, `record_transcribe`)_
   - `type` — string _(default=result)_
 - Errors: `401`, `403`
 
@@ -2134,11 +1942,9 @@ Returns the list of all available Dialplan general settings on the PBX
 
 **Update general settings**
 
-Update the list of all available Dialplan general settings on the PBX
+Update the list of all available Dialplan general settings on the PBX.
 
 - operationId: `putDialplansGeneralSettings`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Request body** (`application/json`)
   - `faxLang` — string — A language code. Example: EN, IT, FR, DE, RN, BG, ES, NL, EN-US, EE
   - `parkTimeout` — integer — Timeout (secs). _(min=0; max=32767)_
@@ -2161,7 +1967,6 @@ Update the list of all available Dialplan general settings on the PBX
   - `voiceMailMessageMoreInfo` — boolean — Announce date, time and caller phone number for Voicemail messages. _(enum: `True`, `False`)_
   - `userVariables` — string — Custom user variables. Delimiter - &#92;n (new line). Example: VAR1=VAL1&#92;nVAR2=VAL2
   - `quickDialPatterns` — string — Set quick dial patterns. Delimiter - &#92;n (new line). Example: 1[0-9][0-9]&#92;n2[0-9][0-9]
-  - `personalRecordType` — string — Personal recording behavior mode. Defines whether personal call recordings are recorded or recorded and transcribed. _(enum: `default`, `record`, `transcribe`, `record_transcribe`)_
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
@@ -2173,11 +1978,9 @@ Update the list of all available Dialplan general settings on the PBX
 
 **Get timetables**
 
-Get the list of all Dialplan timetables on the PBX. Optionally filter by IDs
+Get the list of all Dialplan timetables on the PBX. Optionally filter by IDs.
 
 - operationId: `getDialplansTimeTables`
-- **Scopes**: `dialplan:read`, `pbx:read`
-- **Company API Key scope**: `dialplan:read`
 - **Parameters**
   - `ids` (query) — array — Optional. List of timetable IDs to retrieve.
   - `responseType` (query) — string — Optional. Response type. If set to "file," the result will be downloaded as a JSON file. _(enum: `json`, `file`, `xml`)_
@@ -2208,11 +2011,9 @@ Get the list of all Dialplan timetables on the PBX. Optionally filter by IDs
 
 **Add a timetable**
 
-Create a new timetable
+Create a new timetable.
 
 - operationId: `createDialplansTimeTables`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Request body** (`application/json`) **(required)**
   - `title` — string **(required)** — Timetable name.
   - `state` — integer **(required)** — State. _(enum: `0`, `1`, `2`)_
@@ -2225,11 +2026,7 @@ Create a new timetable
 
 **Update timetable**
 
-**Company API Key:** supported.
-
 - operationId: `Timetable update`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Dialplan timetable ID
 - **Request body** (`application/json`)
@@ -2254,11 +2051,9 @@ Create a new timetable
 
 **Delete timetable**
 
-Delete timetable by ID
+Delete timetable by ID.
 
 - operationId: `deleteTimeTable`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — ID of the timetable.
 - **Response 200**
@@ -2270,11 +2065,9 @@ Delete timetable by ID
 
 **Import timetables**
 
-Import a list of timetables
+Import a list of timetables.
 
 - operationId: `importTimeTables`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Request body** (`application/json`) **(required)**
   - `records` — array
     - _array of_ `TimeTables`
@@ -2304,11 +2097,9 @@ Import a list of timetables
 
 **Get switches**
 
-Get the list of all Dialplan switches on the PBX
+Get the list of all Dialplan switches on the PBX.
 
 - operationId: `getDialplansSwitches`
-- **Scopes**: `dialplan:read`, `pbx:read`
-- **Company API Key scope**: `dialplan:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -2324,11 +2115,9 @@ Get the list of all Dialplan switches on the PBX
 
 **Add a switch**
 
-Create a new switch
+Create a new switch.
 
 - operationId: `createDialplansSwitch`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Request body** (`application/json`) **(required)**
   - `title` — string **(required)** — Switch name.
   - `state` — integer **(required)** — state. _(enum: `0`, `1`, `2`)_
@@ -2342,11 +2131,7 @@ Create a new switch
 
 **Update switch**
 
-**Company API Key:** supported.
-
 - operationId: `switchUpdate`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Dialplan switch ID
 - **Request body** (`application/json`)
@@ -2361,11 +2146,9 @@ Create a new switch
 
 **Delete a switch**
 
-Delete a switch by ID
+Delete a switch by ID.
 
 - operationId: `deleteSwitch`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Switch ID.
 - **Response 200**
@@ -2379,11 +2162,9 @@ Delete a switch by ID
 
 **Get IVR list**
 
-Get the list of all available IVR on the PBX
+Get the list of all available IVR on the PBX.
 
 - operationId: `getDialplansIvr`
-- **Scopes**: `dialplan:read`, `pbx:read`
-- **Company API Key scope**: `dialplan:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -2415,8 +2196,6 @@ Get the list of all available IVR on the PBX
 Add a new IVR
 
 - operationId: `createDialplansIvr`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Response 200**
   - `result` — string _(default=Success)_
   - `type` — string _(default=result)_
@@ -2424,11 +2203,11 @@ Add a new IVR
 
 #### `PUT` `/Dialplan/Ivr/{id}/`
 
-Update IVR
+**Update IVR**
+
+Update IVR.
 
 - operationId: `dialplansIvrUpdate`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Response 200**
   - `result` — string _(default=Success)_
   - `type` — string _(default=result)_
@@ -2441,8 +2220,6 @@ Update IVR
 Delete IVR by ID
 
 - operationId: `dialplansIvrDelete`
-- **Scopes**: `dialplan:*`, `pbx:*`
-- **Company API Key scope**: `dialplan:*`
 - **Parameters**
   - `id` (path) — string **(required)** — IVR ID
 - **Response 200**
@@ -2456,11 +2233,9 @@ Delete IVR by ID
 
 **Get Call groups**
 
-Get the list of all available Call groups on the PBX
+Get the list of all available Call groups on the PBX.
 
 - operationId: `getDialplanCallGroups`
-- **Scopes**: `callgroups:read`, `pbx:read`
-- **Company API Key scope**: `callgroups:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -2504,8 +2279,6 @@ Get the list of all available Call groups on the PBX
 Add new Call Groups
 
 - operationId: `createDialplansCallGroups`
-- **Scopes**: `callgroups:*`, `pbx:*`
-- **Company API Key scope**: `callgroups:*`
 - **Response 200**
   - `result` — string _(default=Success)_
   - `type` — string _(default=result)_
@@ -2515,11 +2288,9 @@ Add new Call Groups
 
 **Update Call Group**
 
-Update a Call Group
+Update a Call Group.
 
 - operationId: `dialplanCallGroupUpdate`
-- **Scopes**: `callgroups:*`, `pbx:*`
-- **Company API Key scope**: `callgroups:*`
 - **Parameters**
   - `id` (path) — string **(required)** — Call Group ID
 - **Response 200**
@@ -2534,8 +2305,6 @@ Update a Call Group
 Delete Call group by ID
 
 - operationId: `dialplanCallGroupDelete`
-- **Scopes**: `callgroups:*`, `pbx:*`
-- **Company API Key scope**: `callgroups:*`
 - **Parameters**
   - `id` (path) — string **(required)** — Call Group ID
 - **Response 200**
@@ -2550,8 +2319,6 @@ Delete Call group by ID
 Get information about the queue of a Call group
 
 - operationId: `getQueueInfoById`
-- **Scopes**: `callgroups:read`, `pbx:read`
-- **Company API Key scope**: `callgroups:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -2570,11 +2337,9 @@ Get information about the queue of a Call group
 
 **Get a list of dictionaries**
 
-Returns the list of all available dictionaries on the PBX
+Returns the list of all available dictionaries on the PBX.
 
 - operationId: `pbxSettingsGetDialplansDictionary`
-- **Scopes**: `info:read`, `pbx:read`
-- **Company API Key scope**: `info:read`
 - **Parameters**
   - `items` (query) — array — Returns a list of dictionaries given by an array
 - **Response 200**
@@ -2753,8 +2518,6 @@ Returns SMTP client options on the PBX.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `smtpGetOptions`
-- **Scopes**: `smtp:read`, `pbx:read`
-- **Company API Key scope**: `smtp:read`
 - **Response 200**
   - `result` — SmtpItem
     - `account` — string — SMTP account _(default=default)_
@@ -2780,8 +2543,6 @@ Update SMTP client options for PBX.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `smtpUpdateOptions`
-- **Scopes**: `smtp:*`, `pbx:*`
-- **Company API Key scope**: `smtp:*`
 - **Request body** (`application/json`)
   - `account` — string — SMTP account _(default=default)_
   - `auth` — string **(required)** — SMTP server auth type _(enum: `False`, `True`, `login`, `plain`, `cram-md5`, `digest-md5`, `gssapi`, `ntlm`)_
@@ -2819,8 +2580,6 @@ Update SMTP client options for PBX.
 Send test email with current SMTP options
 
 - operationId: `smtpRunTest`
-- **Scopes**: `smtp:*`, `pbx:*`
-- **Company API Key scope**: `smtp:*`
 - **Request body** (`application/json`) **(required)**
   - `mailto` — string **(required)** — Tested email
   - `from` — string **(required)** — From email
@@ -2839,8 +2598,6 @@ Send test email with current SMTP options
 Returns SMTP test status
 
 - operationId: `smtpGetTestStatus`
-- **Scopes**: `smtp:read`, `pbx:read`
-- **Company API Key scope**: `smtp:read`
 - **Parameters**
   - `testId` (path) — string **(required)** — Test name _(default=default)_
 - **Response 200**
@@ -2857,11 +2614,9 @@ Returns SMTP test status
 
 **Get Sounds**
 
-Returns sounds
+Returns sounds.
 
 - operationId: `SoundsGet`
-- **Scopes**: `sounds:read`, `pbx:read`
-- **Company API Key scope**: `sounds:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -2877,45 +2632,38 @@ Returns sounds
             - `type` — string — File type.
             - `path` — string — Link to download file.
   - `type` — string _(default=result)_
-- Errors: `403`
 
 #### `PUT` `/Sounds/{path}/`
 
 **Edit Sound**
 
-Lets to edit name or move sound files
+Lets to edit name or move sound files.
 
 - operationId: `SoundEdit`
-- **Scopes**: `sounds:*`, `pbx:*`
-- **Company API Key scope**: `sounds:*`
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `400`, `401`, `403`
+- Errors: `400`, `401`
 
 #### `DELETE` `/Sounds/{path}/`
 
 **Delete sound**
 
-Allows to delete sound
+Allows to delete sound.
 
 - operationId: `SoundDelete`
-- **Scopes**: `sounds:*`, `pbx:*`
-- **Company API Key scope**: `sounds:*`
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `400`, `401`, `403`
+- Errors: `400`, `401`
 
 #### `POST` `/Sounds/`
 
 **Create sound**
 
-Create or update sound
+Create or update sound.
 
 - operationId: `SoundsCreate`
-- **Scopes**: `sounds:*`, `pbx:*`
-- **Company API Key scope**: `sounds:*`
 - **Request body** (`application/x-www-form-urlencoded`)
   - `file` — string — Sound file _(format=binary)_
   - `text` — string — Text to speech
@@ -2935,11 +2683,9 @@ Create or update sound
 
 **Create directory**
 
-Create or update directory
+Create or update directory.
 
 - operationId: `DirectoryCreate`
-- **Scopes**: `sounds:*`, `pbx:*`
-- **Company API Key scope**: `sounds:*`
 - **Request body** (`application/json`)
   - `path` — string — New path
 - **Response 200** (`ApiResponseSuccess`)
@@ -3120,8 +2866,6 @@ Returns PBX upgrade status.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `systemReboot`
-- **Scopes**: `pbxpower:*`, `pbx:*`
-- **Company API Key scope**: `pbxpower:*`
 - **Response 200**
   - `result` — string _(default=Done)_
   - `type` — string _(default=result)_
@@ -3258,8 +3002,6 @@ Call transfer
 Get contacts
 
 - operationId: `getContacts`
-- **Scopes**: `phonebooks:read`, `pbx:read`
-- **Company API Key scope**: `phonebooks:read`
 - **Parameters**
   - `fields` (query) — string — A list of fields that should be returned. You can use commas to list all required fields. _(default=All)_
   - `start` (query) — string — Offset rows returned _(default=0)_
@@ -3309,7 +3051,7 @@ Get contacts
         - `document_from` — string
         - `department` — string
         - `last_update` — string
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `GET` `/Contacts/{contactIds}/`
 
@@ -3390,15 +3132,13 @@ Update a contact
 Add a contact
 
 - operationId: `postContacts`
-- **Scopes**: `phonebooks:*`, `pbx:*`
-- **Company API Key scope**: `phonebooks:*`
 - **Parameters**
   - `data` (query) — array **(required)** — Required parameters: name, phonebook_id
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
     - `id` — int _(default=58466)_
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `DELETE` `/Phonebooks/{id}/Contacts/`
 
@@ -3416,8 +3156,6 @@ Delete contacts in a phonebook
 Get contacts from a phonebook
 
 - operationId: `getPhonebooksContacts`
-- **Scopes**: `phonebooks:read`, `pbx:read`
-- **Company API Key scope**: `phonebooks:read`
 - **Parameters**
   - `fields` (query) — string — A list of fields that should be returned. You can use commas to list all required fields. _(default=All)_
   - `start` (query) — string — Offset rows returned _(default=0)_
@@ -3467,28 +3205,24 @@ Get contacts from a phonebook
         - `document_from` — string
         - `department` — string
         - `last_update` — string
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `DELETE` `/Phonebooks/{phonebookID}/Contacts/{contactId}/`
 
 Delete a contact
 
 - operationId: `delPhonebooksToContacts`
-- **Scopes**: `phonebooks:*`, `pbx:*`
-- **Company API Key scope**: `phonebooks:*`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
     - `contacts` — int _(default=1)_
-- Errors: `401`, `403`
+- Errors: `401`
 
 #### `GET` `/Phonebooks/{phonebookID}/Contacts/{contactId}`
 
 Get a contact from phonebook
 
 - operationId: `getPhonebooksContactsId`
-- **Scopes**: `phonebooks:read`, `pbx:read`
-- **Company API Key scope**: `phonebooks:read`
 - **Parameters**
   - `fields` (query) — string — A list of fields that should be returned. You can use commas to list all required fields. _(default=All)_
 - **Response 200** (`listContactsId`)
@@ -3528,37 +3262,33 @@ Get a contact from phonebook
     - `document_from` — string
     - `department` — string
     - `last_update` — string
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `PUT` `/phonebooks/{phonebookID}/Contacts/{contactId}`
 
 Update a phonebook
 
 - operationId: `updatePhonebooksContacts`
-- **Scopes**: `phonebooks:*`, `pbx:*`
-- **Company API Key scope**: `phonebooks:*`
 - **Parameters**
   - `data` (query) — array **(required)**
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
     - `changed` — int _(default=1)_
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `POST` `/Phonebooks/{phonebookID}/Contacts`
 
 Add a contact from Phonebooks
 
 - operationId: `addPhonebooksContacts`
-- **Scopes**: `phonebooks:*`, `pbx:*`
-- **Company API Key scope**: `phonebooks:*`
 - **Parameters**
   - `data` (query) — array **(required)** — Required parameters: name
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
     - `id` — int _(default=58466)_
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 ### iOS
 
@@ -4317,36 +4047,21 @@ Send an SMS
 
 #### `POST` `/notifications/`
 
-**Add a new smart notification**
-
-Add either a Regular Notification or a Private Notification
+Add a new smart notification
 
 - operationId: `addSmartNotification`
 - **Request body** (`application/json`) **(required)**
-  - _oneOf_ — exactly one of:
-    - **`Regular Notification`**
-      - `from` — string **(required)** — Source of the notification.
-      - `notificationType` — string **(required)** — Type of the regular notification. _(enum: `BroadcastMessage`, `Call`, `VideoCall`)_
-      - `event` — string **(required)** — Description of the event.
-      - `broadcastMessage` — string **(required)** — The message for announcement.
-      - `broadcastId` — string **(required)** — The broadcast ID to which the notification will be sent.
-      - `playFrequency` — integer — How often (each N seconds) the request should repeat. _(default=10; min=5; max=30)_
-      - `confirmationTimeout` — integer — Timeout (in seconds) for confirmation. _(default=30; min=0; max=600)_
-      - `queueTimeout` — integer — Timeout (in seconds) for queue processing. _(default=60; min=5; max=600)_
-      - `origin` — string — Source of the request.
-      - `priority` — integer — Priority of the notification. _(default=0; min=0)_
-      - `customRid` — string — Custom request ID.
-      - `skipTranscribe` — boolean — Skip notification transcribing
-      - `skills` — array — Optional list of skill names (LDAP department names) to filter notification recipients within the broadcast. Empty or absent array means no filtering — message plays to all subscribers in the broadcast.
-        - _array of_ `string`
-    - **`Private Notification`**
-      - `from` — string **(required)** — Source of the notification.
-      - `notificationType` — string **(required)** — Type of the private notification. _(enum: `PrivateMessage`)_
-      - `event` — string **(required)** — Description of the event.
-      - `broadcastMessage` — string **(required)** — The message for announcement.
-      - `extension` — string **(required)** — User extension number to receive the Private Message.
-      - `origin` — string — Source of the request.
-      - `customRid` — string — Custom request ID.
+  - `from` — string **(required)** — Information about the source of the notification. For example, the name of the camera.
+  - `notificationType` — string **(required)** — Type of the alert that is generated. _(enum: `BroadcastMessage`, `Call`, `VideoCall`)_
+  - `event` — string **(required)** — Information about the event. What happened.
+  - `broadcastMessage` — string **(required)** — The message for announcing into a conference
+  - `conferenceId` — string **(required)** — The conference ID to which the message will be sent.
+  - `playFrequency` — integer — How often (each N seconds) a request has to be repeated. _(default=10; min=5; max=30)_
+  - `confirmationTimeout` — integer — How many seconds the request should wait for the confirmation after the start. **0** - **no confirmation required**. _(default=30; min=0; max=600)_
+  - `queueTimeout` — integer — How many seconds the queued request should wait for starting processing. _(default=60; min=5; max=600)_
+  - `origin` — string — Indicates the source of the request.
+  - `priority` — integer — The priority of the notification. _(default=0; min=0)_
+  - `customRid` — string — The custom request ID.
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -4464,8 +4179,6 @@ Update user presence
 Get phonebooks
 
 - operationId: `getPhonebooks`
-- **Scopes**: `phonebooks:read`, `pbx:read`
-- **Company API Key scope**: `phonebooks:read`
 - **Parameters**
   - `fields` (query) — string — A list of fields that should be returned. You can use commas to list all required fields. sync_params - only for admins _(default=All)_
   - `start` (query) — string — Offset rows returned _(default=0)_
@@ -4488,15 +4201,13 @@ Get phonebooks
         - `owner_id` — int
         - `sync_set` — int
         - `sync_interval` — int
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `GET` `/Phonebooks/{id}/`
 
 Get a phonebook
 
 - operationId: `getPhonebooksId`
-- **Scopes**: `phonebooks:read`, `pbx:read`
-- **Company API Key scope**: `phonebooks:read`
 - **Parameters**
   - `fields` (query) — string — A list of fields that should be returned. You can use commas to list all required fields. sync_params - only for admins _(default=All)_
 - **Response 200**
@@ -4509,20 +4220,18 @@ Get a phonebook
     - `owner_id` — int
     - `sync_set` — int
     - `sync_interval` — int
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `POST` `/Phonebooks`
 
 Add a phonebook
 
 - operationId: `addPhonebook`
-- **Scopes**: `phonebooks:*`, `pbx:*`
-- **Company API Key scope**: `phonebooks:*`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
     - `id` — int
-- Errors: `401`, `403`, `500`
+- Errors: `401`, `500`
 
 #### `PUT` `/Phonebooks/{id}`
 
@@ -5198,166 +4907,6 @@ User logout
   - `result` — string _(default=OK)_
 - Errors: `401`, `500`
 
-#### `GET` `/api/v2/personal/features/`
-
-**Get personal features**
-
-Get user personal features including status, popup URL, web app, two-factor authentication, date/time settings, and predefined statuses.
-
-- operationId: `getPersonalFeatures`
-- **Parameters**
-  - `uid` (query) — string — User ID. If not provided, returns features for the authenticated user. **Root users have full access. Administrators require VIEW permission for cross-user access. Regular users can only access their own features.**
-  - `fields` (query) — string — Comma-separated list of feature types to return. Available values: personal, callClasses, telephony, functionKeys, contactCenter, roster, ringtones.
-- **Response 200**
-  - `type` — string _(default=result)_
-  - `result` — object
-    - `personal` — object
-      - `ctiOptions` — object — CTI options for collaboration and fax features
-        - `fax_options_from_company` — string — Company name for fax header
-        - `fax_options_stationid` — string — Fax station ID
-        - `fax_options_headerinfo` — string — Fax header information
-        - `unread_messages_via_email` — boolean — Send unread messages via email
-      - `dateTime` — object
-        - `is24h` — boolean — Use 24-hour time format
-        - `format` — string — Date format
-      - `predefinedStatus` — object — Predefined status messages (max 100 entries)
-        - _map of_ `object`
-          - `status` — string — Status type _(enum: `available`, `away`, `dnd`)_
-          - `message` — string — Status message (max 1000 characters) _(maxLen=1000)_
-          - `duration` — integer — Duration in seconds (0 for indefinite, max 86400 = 24 hours) _(min=0; max=86400)_
-      - `popupUrl` — object
-        - `url` — string — CRM popup URL template
-        - `outgoing` — string — When to show popup for outgoing calls _(enum: `click`, `up`, `ring`)_
-        - `incoming` — string — When to show popup for incoming calls _(enum: `click`, `up`, `ring`)_
-      - `twoFactor` — object
-        - `type` — string — Two-factor authentication type _(enum: `totp`, `email`, `sms`)_
-        - `enable` — boolean — Two-factor authentication enabled
-        - `app` — string — Authenticator app name
-        - `sync_timestamp` — boolean — Sync timestamp
-      - `webApp` — object
-        - `enable` — boolean — Web app integration enabled
-        - `url` — string — Web app URL
-    - `callClasses` — object — Call class features with blacklist, whitelist, external, and internal configurations
-      - `blacklist` — object — Blacklist call class settings for different statuses
-      - `whitelist` — object — Whitelist call class settings for different statuses
-      - `external` — object — External call class settings for different statuses
-      - `internal` — object — Internal call class settings for different statuses
-    - `telephony` — object — Telephony features and settings
-      - `currentServiceId` — string — Current service ID
-      - `customIdentities` — string — Custom identities (comma-separated)
-      - `sharedVoiceMail` — object
-        - `status` — boolean
-        - `value` — string
-      - `callWaitingTone` — boolean — Call waiting tone enabled
-      - `hotline` — object
-        - `status` — boolean
-        - `value` — string
-        - `delay` — string
-      - `road` — boolean — Road warrior mode
-      - `telephoneBlocked` — boolean — Telephone blocked status
-    - `functionKeys` — object — Function key configurations
-      - _map of_ `object`
-        - `key` — string — Function key type
-        - `value` — string — Function key value
-        - `title` — string — Function key title
-        - `directTransfer` — boolean — Direct transfer enabled
-        - `audioNotification` — boolean — Audio notification enabled
-        - `viewCalls` — boolean — View calls enabled
-    - `contactCenter` — object — Contact center features and call group settings
-      - `enable` — boolean — Contact center enabled
-      - `statusSync` — boolean — Status synchronization enabled
-      - `callGroups` — object — Call groups configuration
-      - `whitelistEnable` — boolean — Whitelist enabled
-      - `whitelistCallGroups` — object — Whitelist call groups
-      - `alternatePickupCallGroups` — string — Alternate pickup call groups
-      - `alternatePickupGroups` — string — Alternate pickup groups
-    - `roster` — object — Roster configuration with contact groups
-      - _map of_ `array`
-        - _array of_ `object`
-          - `displayName` — string
-          - `extension` — string
-    - `ringtones` — object — Available ringtones with file formats
-      - _map of_ `array`
-        - _array of_ `string`
-- Errors: `400`, `401`, `403`, `500`
-
-#### `POST` `/api/v2/personal/features/`
-
-**Update personal features**
-
-Update user personal features including status, popup URL, web app, two-factor authentication, date/time settings, and predefined statuses.
-
-- operationId: `updatePersonalFeatures`
-- **Parameters**
-  - `uid` (query) — string — User ID or comma-separated list of user IDs. If not provided, updates features for the authenticated user. **Root users have full access. Administrators require VIEW permission for cross-user modification and specific feature ACL permissions. Regular users require feature-specific ACL permissions for self-modification.** For bulk updates, roster features are ignored.
-- **Request body** (`application/json`) **(required)**
-  - `ctiOptions` — object — CTI options for collaboration and fax features
-    - `fax_options_from_company` — string — Company name for fax header
-    - `fax_options_stationid` — string — Fax station ID
-    - `fax_options_headerinfo` — string — Fax header information
-    - `unread_messages_via_email` — boolean — Send unread messages via email
-  - `dateTime` — object
-    - `is24h` — boolean — Use 24-hour time format
-    - `format` — string — Date format
-  - `predefinedStatus` — object — Predefined status messages (max 100 entries). You can send either indexed entries ("1", "2", etc.) or a single status object for auto-indexing.
-    - _map of_ `object`
-      - `status` — string — Status type _(enum: `available`, `away`, `dnd`)_
-      - `message` — string — Status message (max 1000 characters) _(maxLen=1000)_
-      - `duration` — integer — Duration in seconds (0 for indefinite, max 86400 = 24 hours) _(min=0; max=86400)_
-  - `popupUrl` — object
-    - `url` — string — CRM popup URL template
-    - `outgoing` — string — When to show popup for outgoing calls _(enum: `click`, `up`, `ring`)_
-    - `incoming` — string — When to show popup for incoming calls _(enum: `click`, `up`, `ring`)_
-  - `twoFactor` — object
-    - `type` — string — Two-factor authentication type _(enum: `totp`, `email`, `sms`)_
-    - `enable` — boolean — Two-factor authentication enabled
-    - `app` — string — Authenticator app name
-  - `webApp` — object
-    - `enable` — boolean — Web app integration enabled
-    - `url` — string — Web app URL
-  - `currentServiceId` — string — Current telephony service ID
-  - `customIdentities` — string — Custom identities (comma-separated)
-  - `sharedVoiceMail` — object
-    - `status` — boolean
-    - `value` — string
-  - `callWaitingTone` — boolean — Call waiting tone enabled
-  - `hotline` — object
-    - `status` — boolean
-    - `value` — string
-    - `delay` — string
-  - `road` — boolean — Road warrior mode
-  - `telephoneBlocked` — boolean — Telephone blocked status
-  - `functionKeys` — object — Function key configurations. You can send either indexed entries ("1", "2", etc.) or a single function key object for auto-indexing.
-    - _map of_ `object`
-      - `key` — string — Function key type
-      - `value` — string — Function key value
-      - `title` — string — Function key title
-      - `directTransfer` — boolean — Direct transfer enabled
-      - `audioNotification` — boolean — Audio notification enabled
-      - `viewCalls` — boolean — View calls enabled
-  - `personal` — object — Nested format
-    - `ctiOptions` — object — CTI options
-    - `dateTime` — object — Date/time settings
-    - `predefinedStatus` — object — Predefined status messages
-    - `popupUrl` — object — Popup URL settings
-    - `twoFactor` — object — Two-factor authentication
-    - `webApp` — object — Web app integration
-  - `callClasses` — object — Call class features to update with blacklist, whitelist, external, and internal configurations
-  - `telephony` — object — Telephony features to update including service settings and call handling
-  - `contactCenter` — object — Contact center features to update including call groups and settings
-  - `roster` — object — Roster features to update (ignored in bulk operations)
-- **Response 200**
-  - `type` — string _(default=result)_
-  - `result` — union
-    - _oneOf_ — exactly one of:
-      - **`success`**
-        - `success` — boolean — Update result for single user
-      - **`object`**
-        - _map of_ `object`
-          - `success` — boolean
-          - `error` — string — Error message if update failed
-- Errors: `400`, `401`, `403`, `500`
-
 #### `GET` `/personal/locations/`
 
 **Get list of locations**
@@ -5399,8 +4948,6 @@ Update user personal features including status, popup URL, web app, two-factor a
 Returns the list of trunk groups with rules
 
 - operationId: `GetTrunkGroups`
-- **Scopes**: `trunks:read`, `pbx:read`
-- **Company API Key scope**: `trunks:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -5426,8 +4973,6 @@ Returns the list of trunk groups with rules
 Create trunk group with rules
 
 - operationId: `CreateTrunkGroup`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
@@ -5440,8 +4985,6 @@ Create trunk group with rules
 Edit trunk group with rules
 
 - operationId: `EditTrunkGroup`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
@@ -5451,11 +4994,9 @@ Edit trunk group with rules
 
 **Delete trunk group**
 
-Delete trunk group with rules
+Delete trunk group with rules.
 
 - operationId: `deleteTrunkGroup`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
@@ -5470,8 +5011,6 @@ Delete trunk group with rules
 Get the list of SIP trunks
 
 - operationId: `GetTrunksSIP`
-- **Scopes**: `trunks:read`, `pbx:read`
-- **Company API Key scope**: `trunks:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -5527,7 +5066,6 @@ Get the list of SIP trunks
           - `language` — string — Language
           - `insecure` — string — Insecure
           - `disallow` — string — Dissalow
-          - `kernelLevelMedia` — boolean — Enable Kernel-level Media Forwarding
         - `settingsWms` — object — Trunk WMS settings
           - `dnsServer` — string — Custom DNS Server. Used to resolve the sip proxy domain name
           - `enableReg` — boolean — Enable registration. Enable/disable outgoing registration (in case of PBXs SIP interconnection, it is enabled on the Client PBX SIP trunk and disabled on Server)
@@ -5558,8 +5096,6 @@ Get the list of SIP trunks
 Create SIP trunks
 
 - operationId: `CreateTrunksSIP`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Request body** (`application/json`)
   - `title` — string **(required)** — Trunk title
   - `name` — string **(required)** — Trunk name
@@ -5613,7 +5149,6 @@ Create SIP trunks
     - `language` — string — Language
     - `insecure` — string — Insecure
     - `disallow` — string — Dissalow
-    - `kernelLevelMedia` — boolean — Enable Kernel-level Media Forwarding
   - `settingsWms` — object **(required)** — Trunk WMS settings
     - `dnsServer` — string — Custom DNS Server. Used to resolve the sip proxy domain name
     - `enableReg` — boolean — Enable registration. Enable/disable outgoing registration (in case of PBXs SIP interconnection, it is enabled on the Client PBX SIP trunk and disabled on Server)
@@ -5639,8 +5174,6 @@ Create SIP trunks
 Update SIP trunk by ID
 
 - operationId: `UpdateTrunksSip`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Trunk ID
 - **Request body** (`application/json`)
@@ -5694,7 +5227,6 @@ Update SIP trunk by ID
     - `type` — string — Registration Proxy enabled
     - `userName` — string — Auth Login
     - `videoCodecs` — boolean — Allow video codecs
-    - `kernelLevelMedia` — boolean — Enable Kernel-level Media Forwarding
   - `settingsWms` — object **(required)** — Trunk WMS settings
     - `dnsServer` — string — Custom DNS Server
     - `enableReg` — boolean — Enable registration
@@ -5724,11 +5256,9 @@ Update SIP trunk by ID
 
 **Delete SIP trunk**
 
-Delete SIP trunk by ID
+Delete SIP trunk by ID.
 
 - operationId: `deleteSipTrunk`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
@@ -5741,8 +5271,6 @@ Delete SIP trunk by ID
 Returns the list of PSTN trunks
 
 - operationId: `GetTrunksPSTN`
-- **Scopes**: `trunks:read`, `pbx:read`
-- **Company API Key scope**: `trunks:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -5806,8 +5334,6 @@ Returns the list of PSTN trunks
 Update PSTN trunk by ID
 
 - operationId: `PutTrunksPSTN`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Trunk ID
 - **Request body** (`application/json`)
@@ -5898,8 +5424,6 @@ Update PSTN trunk by ID
 Get the list of FXO trunks
 
 - operationId: `GetTrunksFXO`
-- **Scopes**: `trunks:read`, `pbx:read`
-- **Company API Key scope**: `trunks:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -5951,8 +5475,6 @@ Get the list of FXO trunks
 Update FXO trunk by ID
 
 - operationId: `PutTrunksFXO`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Trunk ID
 - **Request body** (`application/json`)
@@ -6003,8 +5525,6 @@ Update FXO trunk by ID
 Returns trunks price list
 
 - operationId: `getTrunkPrices`
-- **Scopes**: `trunks:read`, `pbx:read`
-- **Company API Key scope**: `trunks:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -6032,8 +5552,6 @@ Returns trunks price list
 Create a file with trunks cost
 
 - operationId: `createPriceById`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -6060,8 +5578,6 @@ Create a file with trunks cost
 Export price by ID of trunks cost
 
 - operationId: `exportPriceById`
-- **Scopes**: `trunks:read`, `pbx:read`
-- **Company API Key scope**: `trunks:read`
 - **Parameters**
   - `id` (path) — integer **(required)** — Price list ID
 - **Response 200**
@@ -6075,8 +5591,6 @@ Export price by ID of trunks cost
 Update trunks cost by price list ID
 
 - operationId: `updatePriceById`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Price list ID
 - **Response 200**
@@ -6105,8 +5619,6 @@ Update trunks cost by price list ID
 Delete price list by ID
 
 - operationId: `deletePriceById`
-- **Scopes**: `trunks:*`, `pbx:*`
-- **Company API Key scope**: `trunks:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Price list ID
 - **Response 200**
@@ -6120,11 +5632,9 @@ Delete price list by ID
 
 **Get departments**
 
-Returns departments as tree
+Returns departments as tree.
 
 - operationId: `getDepartments`
-- **Scopes**: `info:read`, `pbx:read`
-- **Company API Key scope**: `info:read`
 - **Response 200**
   - `result` — object
     - `records` — array
@@ -6167,6 +5677,7 @@ Returns information about licenses
         - `business` — integer
         - `wizyconf` — integer
         - `pbxService` — integer
+        - `wizyWebinar` — integer
         - `x-caracal` — integer
         - `classound` — integer
         - `msphonesystem` — integer
@@ -6218,6 +5729,7 @@ Returns information about licenses
       - `business` — integer
       - `wizyconf` — integer
       - `pbxService` — integer
+      - `wizyWebinar` — integer
       - `x-caracal` — integer
       - `classound` — integer
       - `msphonesystem` — integer
@@ -6231,9 +5743,347 @@ Returns information about licenses
   - `type` — string _(default=result)_
 - Errors: `401`, `403`
 
-### Broadcasts
+### Routes non publiées — deprecated (en cours de décommissionnement)
+
+> ⚠️ Les routes ci-dessous ont figuré dans une révision antérieure de la spécification publiée mais **n'y figurent plus**. Elles sont en cours de décommissionnement et peuvent encore répondre pendant quelques mois : leur description est conservée telle qu'elle était documentée, et la date de retrait est indiquée sur chacune. À ne pas utiliser pour de nouveaux développements.
+
+#### `DELETE` `/api/v2/call-groups/{id}/members/dynamic/{member}`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Group Management_). Description conservée telle que publiée au 2026-12-11.
+
+**Delete a dynamic member from a Call Group**
+
+Allows delegated managers to remove a dynamic member from a Call Group.
+Available only for users that have the `MANAGE_CALLGROUP` permission on the ACL group linked to the target Call Group via `settings.aclGroup`.
+
+- operationId: `callGroupsDeleteDynamicMember`
+- **Parameters**
+  - `id` (path) — integer **(required)** — Call Group ID
+  - `member` (path) — string **(required)** — Member **Need to encode special charset to URI format**
+- **Response 200**
+  - `result` — object
+    - `Message` — string _(default=Removed interface from queue)_
+    - `Response` — string _(default=Success)_
+  - `type` — string _(default=result)_
+- Errors: `401`, `403`
+
+#### `GET` `/api/v2/personal/features`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _UserFeatures_). Description conservée telle que publiée au 2026-12-11.
+
+**Get user personal features**
+
+Retrieve personal features and settings for the authenticated user or specified user. Includes available ringtones and other user-specific configurations.
+
+- operationId: `getUserFeatures`
+- **Parameters**
+  - `uid` (query) — string — User ID to get features for. If not provided, returns features for the authenticated user. Requires appropriate permissions to access other users' features.
+  - `fields` (query) — string — Comma-separated list of specific feature fields to retrieve. If empty, returns all available features including ringtones.
+- **Response 200**
+  - `success` — boolean
+  - `result` — object — User features object containing requested fields
+    - `ringtones` — object — Available ringtones organized by directory path
+      - _map of_ `array`
+        - _array of_ `string`
+    - `callForwarding` — object — Call forwarding settings
+    - `voicemail` — object — Voicemail settings
+- Errors: `400`, `401`, `403`, `500`
+
+#### `GET` `/api/v2/personal/features/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Personal_). Description conservée telle que publiée au 2026-12-11.
+
+**Get personal features**
+
+Get user personal features including status, popup URL, web app, two-factor authentication, date/time settings, and predefined statuses.
+
+- operationId: `getPersonalFeatures`
+- **Parameters**
+  - `uid` (query) — string — User ID. If not provided, returns features for the authenticated user. **Root users have full access. Administrators require VIEW permission for cross-user access. Regular users can only access their own features.**
+  - `fields` (query) — string — Comma-separated list of feature types to return. Available values: personal, callClasses, telephony, functionKeys, contactCenter, roster, ringtones.
+- **Response 200**
+  - `type` — string _(default=result)_
+  - `result` — object
+    - `personal` — object
+      - `ctiOptions` — object — CTI options for collaboration and fax features
+        - `fax_options_from_company` — string — Company name for fax header
+        - `fax_options_stationid` — string — Fax station ID
+        - `fax_options_headerinfo` — string — Fax header information
+        - `unread_messages_via_email` — boolean — Send unread messages via email
+      - `dateTime` — object
+        - `is24h` — boolean — Use 24-hour time format
+        - `format` — string — Date format
+      - `predefinedStatus` — object — Predefined status messages (max 100 entries)
+        - _map of_ `object`
+          - `status` — string — Status type _(enum: `available`, `away`, `dnd`)_
+          - `message` — string — Status message (max 1000 characters) _(maxLen=1000)_
+          - `duration` — integer — Duration in seconds (0 for indefinite, max 86400 = 24 hours) _(min=0; max=86400)_
+      - `popupUrl` — object
+        - `url` — string — CRM popup URL template
+        - `outgoing` — string — When to show popup for outgoing calls _(enum: `click`, `up`, `ring`)_
+        - `incoming` — string — When to show popup for incoming calls _(enum: `click`, `up`, `ring`)_
+      - `twoFactor` — object
+        - `type` — string — Two-factor authentication type _(enum: `totp`, `email`, `sms`)_
+        - `enable` — boolean — Two-factor authentication enabled
+        - `app` — string — Authenticator app name
+        - `sync_timestamp` — boolean — Sync timestamp
+      - `webApp` — object
+        - `enable` — boolean — Web app integration enabled
+        - `url` — string — Web app URL
+    - `callClasses` — object — Call class features with blacklist, whitelist, external, and internal configurations
+      - `blacklist` — object — Blacklist call class settings for different statuses
+      - `whitelist` — object — Whitelist call class settings for different statuses
+      - `external` — object — External call class settings for different statuses
+      - `internal` — object — Internal call class settings for different statuses
+    - `telephony` — object — Telephony features and settings
+      - `currentServiceId` — string — Current service ID
+      - `customIdentities` — string — Custom identities (comma-separated)
+      - `sharedVoiceMail` — object
+        - `status` — boolean
+        - `value` — string
+      - `callWaitingTone` — boolean — Call waiting tone enabled
+      - `hotline` — object
+        - `status` — boolean
+        - `value` — string
+        - `delay` — string
+      - `road` — boolean — Road warrior mode
+      - `telephoneBlocked` — boolean — Telephone blocked status
+    - `functionKeys` — object — Function key configurations
+      - _map of_ `object`
+        - `key` — string — Function key type
+        - `value` — string — Function key value
+        - `title` — string — Function key title
+        - `directTransfer` — boolean — Direct transfer enabled
+        - `audioNotification` — boolean — Audio notification enabled
+        - `viewCalls` — boolean — View calls enabled
+    - `contactCenter` — object — Contact center features and call group settings
+      - `enable` — boolean — Contact center enabled
+      - `statusSync` — boolean — Status synchronization enabled
+      - `callGroups` — object — Call groups configuration
+      - `whitelistEnable` — boolean — Whitelist enabled
+      - `whitelistCallGroups` — object — Whitelist call groups
+      - `alternatePickupCallGroups` — string — Alternate pickup call groups
+      - `alternatePickupGroups` — string — Alternate pickup groups
+    - `roster` — object — Roster configuration with contact groups
+      - _map of_ `array`
+        - _array of_ `object`
+          - `displayName` — string
+          - `extension` — string
+    - `ringtones` — object — Available ringtones with file formats
+      - _map of_ `array`
+        - _array of_ `string`
+- Errors: `400`, `401`, `403`, `500`
+
+#### `GET` `/call-control/list-calls/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
+
+**List active calls**
+
+Get a list of active calls for an extension.
+
+**Access Control:**
+- Root admin can query any extension by providing the 'user' parameter
+- Regular users can only query their own calls
+
+- operationId: `listCalls`
+- **Scopes**: `callcontrol:read`, `pbx:read`
+- **Company API Key scope**: `callcontrol:read`
+- **Parameters**
+  - `user` (query) — string — Extension to query (only for root admin)
+- **Response 200**
+  - `calls` — array
+    - _array of_ `object`
+      - `sipCallId` — string
+      - `callerNumber` — string
+      - `callerName` — string
+      - `calleeNumber` — string
+      - `calleeName` — string
+      - `state` — string
+      - `duration` — integer — Call duration in seconds
+  - `total` — integer — Total number of active calls
+- Errors: `400`, `403`, `503`
+
+#### `GET` `/call-control/list-devices/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
+
+**List registered devices**
+
+Get a list of registered devices for an extension.
+
+**Access Control:**
+- Root admin can query any extension by providing the 'user' parameter
+- Regular users can only query their own devices
+
+- operationId: `listDevices`
+- **Scopes**: `callcontrol:read`, `pbx:read`
+- **Company API Key scope**: `callcontrol:read`
+- **Parameters**
+  - `user` (query) — string — Extension to query (only for root admin)
+- **Response 200**
+  - `devices` — array
+    - _array of_ `object`
+      - `userAgent` — string
+      - `contact` — string
+      - `active` — boolean — Whether this device is currently selected as active device
+- Errors: `400`, `403`, `500`
+
+#### `POST` `/api/v2/call-groups/{id}/forward/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Group Management_). Description conservée telle que publiée au 2026-12-11.
+
+**Forward a call in a Call Group queue**
+
+Allows delegated managers to forward an active call in a Call Group queue.
+Available only for users that have the `MANAGE_CALLGROUP` permission on the ACL group linked to the target Call Group via `settings.aclGroup`.
+
+A `400` response can mean either request validation failed (`errors` object) or the PBX/Callweaver rejected the AMI forward command; in the latter case `reason` is the message returned by the PBX (for example `Channel not found`) and `code` is `ForwardOperationFailed`.
+
+An unexpected failure while executing the request (for example an exception from the PBX layer) is answered with HTTP `500`. The global error handler then typically exposes `InternalServerError` to the client while the failure is logged server-side.
+
+- operationId: `callGroupsForwardCall`
+- **Parameters**
+  - `id` (path) — integer **(required)** — Call Group ID
+- **Request body** (`application/json`) **(required)**
+  - `sipCallId` — string **(required)** — SIP Call ID of an active queue call to forward _(maxLen=100)_
+  - `destination` — string **(required)** — Extension or destination number to forward the call to _(maxLen=100)_
+- **Response 200**
+  - `result` — object
+    - `message` — string _(default=Forward completed successfully)_
+  - `type` — string _(default=result)_
+- Errors: `400`, `401`, `403`, `500`
+
+#### `POST` `/api/v2/call-groups/{id}/members/dynamic/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Group Management_). Description conservée telle que publiée au 2026-12-11.
+
+**Add a dynamic member to a Call Group**
+
+Allows delegated managers to add a dynamic member to a Call Group.
+Available only for users that have the `MANAGE_CALLGROUP` permission on the ACL group linked to the target Call Group via `settings.aclGroup`.
+
+- operationId: `callGroupsAddDynamicMember`
+- **Parameters**
+  - `id` (path) — integer **(required)** — Call Group ID
+- **Request body** (`application/json`) **(required)**
+  - `member` — string **(required)** — Member
+  - `penalty` — integer — Penalty
+  - `paused` — integer — Paused _(enum: `0`, `1`)_
+- **Response 200**
+  - `result` — object
+    - `Message` — string _(default=Added interface to queue)_
+    - `Response` — string _(default=Success)_
+  - `type` — string _(default=result)_
+- Errors: `401`, `403`
+
+#### `POST` `/api/v2/personal/features`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _UserFeatures_). Description conservée telle que publiée au 2026-12-11.
+
+**Update user personal features**
+
+Update personal features and settings for the authenticated user or specified users. Supports bulk operations with comma-separated user IDs. Note that ringtones are read-only and cannot be modified via this endpoint.
+
+- operationId: `setUserFeatures`
+- **Parameters**
+  - `uid` (query) — string — User ID(s) to update features for. Can be comma-separated for bulk operations. If not provided, updates features for the authenticated user. Requires appropriate permissions for other users.
+- **Request body** (`application/json`) **(required)**
+- **Response 200**
+  - _oneOf_ — exactly one of:
+    - **`object`**
+      - `success` — boolean
+      - `result` — boolean
+    - **`object`**
+      - `success` — boolean
+      - `result` — object — Results for each user ID
+        - _map of_ `object`
+          - `success` — boolean
+          - `error` — string
+- Errors: `400`, `401`, `403`, `500`
+
+#### `POST` `/api/v2/personal/features/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Personal_). Description conservée telle que publiée au 2026-12-11.
+
+**Update personal features**
+
+Update user personal features including status, popup URL, web app, two-factor authentication, date/time settings, and predefined statuses.
+
+- operationId: `updatePersonalFeatures`
+- **Parameters**
+  - `uid` (query) — string — User ID or comma-separated list of user IDs. If not provided, updates features for the authenticated user. **Root users have full access. Administrators require VIEW permission for cross-user modification and specific feature ACL permissions. Regular users require feature-specific ACL permissions for self-modification.** For bulk updates, roster features are ignored.
+- **Request body** (`application/json`) **(required)**
+  - `ctiOptions` — object — CTI options for collaboration and fax features
+    - `fax_options_from_company` — string — Company name for fax header
+    - `fax_options_stationid` — string — Fax station ID
+    - `fax_options_headerinfo` — string — Fax header information
+    - `unread_messages_via_email` — boolean — Send unread messages via email
+  - `dateTime` — object
+    - `is24h` — boolean — Use 24-hour time format
+    - `format` — string — Date format
+  - `predefinedStatus` — object — Predefined status messages (max 100 entries). You can send either indexed entries ("1", "2", etc.) or a single status object for auto-indexing.
+    - _map of_ `object`
+      - `status` — string — Status type _(enum: `available`, `away`, `dnd`)_
+      - `message` — string — Status message (max 1000 characters) _(maxLen=1000)_
+      - `duration` — integer — Duration in seconds (0 for indefinite, max 86400 = 24 hours) _(min=0; max=86400)_
+  - `popupUrl` — object
+    - `url` — string — CRM popup URL template
+    - `outgoing` — string — When to show popup for outgoing calls _(enum: `click`, `up`, `ring`)_
+    - `incoming` — string — When to show popup for incoming calls _(enum: `click`, `up`, `ring`)_
+  - `twoFactor` — object
+    - `type` — string — Two-factor authentication type _(enum: `totp`, `email`, `sms`)_
+    - `enable` — boolean — Two-factor authentication enabled
+    - `app` — string — Authenticator app name
+  - `webApp` — object
+    - `enable` — boolean — Web app integration enabled
+    - `url` — string — Web app URL
+  - `currentServiceId` — string — Current telephony service ID
+  - `customIdentities` — string — Custom identities (comma-separated)
+  - `sharedVoiceMail` — object
+    - `status` — boolean
+    - `value` — string
+  - `callWaitingTone` — boolean — Call waiting tone enabled
+  - `hotline` — object
+    - `status` — boolean
+    - `value` — string
+    - `delay` — string
+  - `road` — boolean — Road warrior mode
+  - `telephoneBlocked` — boolean — Telephone blocked status
+  - `functionKeys` — object — Function key configurations. You can send either indexed entries ("1", "2", etc.) or a single function key object for auto-indexing.
+    - _map of_ `object`
+      - `key` — string — Function key type
+      - `value` — string — Function key value
+      - `title` — string — Function key title
+      - `directTransfer` — boolean — Direct transfer enabled
+      - `audioNotification` — boolean — Audio notification enabled
+      - `viewCalls` — boolean — View calls enabled
+  - `personal` — object — Nested format
+    - `ctiOptions` — object — CTI options
+    - `dateTime` — object — Date/time settings
+    - `predefinedStatus` — object — Predefined status messages
+    - `popupUrl` — object — Popup URL settings
+    - `twoFactor` — object — Two-factor authentication
+    - `webApp` — object — Web app integration
+  - `callClasses` — object — Call class features to update with blacklist, whitelist, external, and internal configurations
+  - `telephony` — object — Telephony features to update including service settings and call handling
+  - `contactCenter` — object — Contact center features to update including call groups and settings
+  - `roster` — object — Roster features to update (ignored in bulk operations)
+- **Response 200**
+  - `type` — string _(default=result)_
+  - `result` — union
+    - _oneOf_ — exactly one of:
+      - **`success`**
+        - `success` — boolean — Update result for single user
+      - **`object`**
+        - _map of_ `object`
+          - `success` — boolean
+          - `error` — string — Error message if update failed
+- Errors: `400`, `401`, `403`, `500`
 
 #### `POST` `/broadcasts/reload/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Broadcasts_). Description conservée telle que publiée au 2026-12-11.
 
 **Reload broadcasts**
 
@@ -6243,9 +6093,123 @@ Returns information about licenses
   - `result` — string _(default=broadcasts have been updated)_
 - Errors: `401`, `403`, `500`
 
-### Call Control
+#### `POST` `/call-control/answer/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
+
+**Answer an incoming call**
+
+Answer an incoming call using the specified call ID
+
+- operationId: `answerCall`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
+- **Request body** (`application/json`) **(required)**
+  - `sipCallId` — string **(required)** — SIP call identifier
+  - `deviceContact` — string — Device contact URI
+- **Response 200**
+  - `message` — string
+- Errors: `400`, `403`, `503`
+
+#### `POST` `/call-control/attendant-transfer/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
+
+**Perform an attendant transfer**
+
+Transfer a call to another active call (consultation transfer).
+The destination should be the SIP call ID of another active call
+
+- operationId: `attendantTransferCall`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
+- **Request body** (`application/json`) **(required)**
+  - `sipCallId` — string **(required)** — SIP call identifier of the call to transfer
+  - `destination` — string **(required)** — SIP call identifier of the target call
+- **Response 200**
+  - `message` — string
+- Errors: `400`, `403`, `503`
+
+#### `POST` `/call-control/blind-transfer/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
+
+**Perform a blind transfer**
+
+Transfer a call directly to another destination without consultation.
+The destination can be an extension number, phone number.
+
+**Access Control:**
+- Root admin can specify any user extension via query parameter
+- Regular users can only transfer their own calls
+
+- operationId: `blindTransferCall`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
+- **Parameters**
+  - `user` (query) — string — User extension (only for root admins)
+- **Request body** (`application/json`) **(required)**
+  - `sipCallId` — string **(required)** — SIP call identifier of the call to transfer
+  - `destination` — string **(required)** — Transfer destination (extension, phone number)
+- **Response 200**
+  - `message` — string
+- Errors: `400`, `403`, `503`
+
+#### `POST` `/call-control/dtmf/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
+
+**Send DTMF to a call**
+
+Send DTMF to the specified call
+
+- operationId: `sendDtmf`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
+- **Request body** (`application/json`) **(required)**
+  - `sipCallId` — string **(required)** — SIP call identifier
+  - `digits` — string **(required)** — Digits to send _(minLen=1; maxLen=10)_
+- **Response 200**
+  - `message` — string
+- Errors: `400`, `403`, `404`, `503`
+
+#### `POST` `/call-control/hangup/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
+
+**End a call**
+
+Terminate the specified active call
+
+- operationId: `hangupCall`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
+- **Request body** (`application/json`) **(required)**
+  - `sipCallId` — string **(required)** — SIP call identifier
+- **Response 200**
+  - `message` — string
+- Errors: `400`, `403`, `503`
+
+#### `POST` `/call-control/hold/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
+
+**Put a call on hold**
+
+Put the specified call on hold
+
+- operationId: `holdCall`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
+- **Request body** (`application/json`) **(required)**
+  - `sipCallId` — string **(required)** — SIP call identifier
+- **Response 200**
+  - `message` — string
+- Errors: `400`, `403`, `503`
 
 #### `POST` `/call-control/make-call/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
 
 **Initiate a new call**
 
@@ -6272,38 +6236,9 @@ Initiate a new outbound call from the specified user to the destination.
   - `message` — string
 - Errors: `400`, `403`, `503`
 
-#### `POST` `/call-control/answer/`
-
-**Answer an incoming call**
-
-Answer an incoming call using the specified call ID
-
-- operationId: `answerCall`
-- **Scopes**: `callcontrol:*`, `pbx:*`
-- **Company API Key scope**: `callcontrol:*`
-- **Request body** (`application/json`) **(required)**
-  - `sipCallId` — string **(required)** — SIP call identifier
-  - `deviceContact` — string — Device contact URI
-- **Response 200**
-  - `message` — string
-- Errors: `400`, `403`, `503`
-
-#### `POST` `/call-control/hold/`
-
-**Put a call on hold**
-
-Put the specified call on hold
-
-- operationId: `holdCall`
-- **Scopes**: `callcontrol:*`, `pbx:*`
-- **Company API Key scope**: `callcontrol:*`
-- **Request body** (`application/json`) **(required)**
-  - `sipCallId` — string **(required)** — SIP call identifier
-- **Response 200**
-  - `message` — string
-- Errors: `400`, `403`, `503`
-
 #### `POST` `/call-control/unhold/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
 
 **Resume a call from hold**
 
@@ -6318,101 +6253,60 @@ Resume the specified call from hold
   - `message` — string
 - Errors: `400`, `403`, `503`
 
-#### `POST` `/call-control/blind-transfer/`
+#### `POST` `/call-control/update-contact-info/`
 
-**Perform a blind transfer**
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
 
-Transfer a call directly to another destination without consultation.
-The destination can be an extension number, phone number.
+**Update contact information for an active call**
+
+Updates the name and/or number displayed for a specific call.
 
 **Access Control:**
-- Root admin can specify any user extension via query parameter
-- Regular users can only transfer their own calls
+- Root admin can update any call
+- Regular users can only update their own calls
 
-- operationId: `blindTransferCall`
-- **Scopes**: `callcontrol:*`, `pbx:*`
-- **Company API Key scope**: `callcontrol:*`
-- **Parameters**
-  - `user` (query) — string — User extension (only for root admins)
-- **Request body** (`application/json`) **(required)**
-  - `sipCallId` — string **(required)** — SIP call identifier of the call to transfer
-  - `destination` — string **(required)** — Transfer destination (extension, phone number)
-- **Response 200**
-  - `message` — string
-- Errors: `400`, `403`, `503`
-
-#### `POST` `/call-control/attendant-transfer/`
-
-**Perform an attendant transfer**
-
-Transfer a call to another active call (consultation transfer).
-The destination should be the SIP call ID of another active call
-
-- operationId: `attendantTransferCall`
+- operationId: `updateContactInfo`
 - **Scopes**: `callcontrol:*`, `pbx:*`
 - **Company API Key scope**: `callcontrol:*`
 - **Request body** (`application/json`) **(required)**
-  - `sipCallId` — string **(required)** — SIP call identifier of the call to transfer
-  - `destination` — string **(required)** — SIP call identifier of the target call
-- **Response 200**
-  - `message` — string
-- Errors: `400`, `403`, `503`
-
-#### `POST` `/call-control/dtmf/`
-
-**Send DTMF to a call**
-
-Send DTMF to the specified call
-
-- operationId: `sendDtmf`
-- **Scopes**: `callcontrol:*`, `pbx:*`
-- **Company API Key scope**: `callcontrol:*`
-- **Request body** (`application/json`) **(required)**
-  - `sipCallId` — string **(required)** — SIP call identifier
-  - `digits` — string **(required)** — Digits to send _(minLen=1; maxLen=10)_
+  - `sipCallId` — string **(required)** — Unique ID of the call to update
+  - `name` — string — New name to display (optional if number is provided)
+  - `number` — string — New number to display (optional if name is provided)
 - **Response 200**
   - `message` — string
 - Errors: `400`, `403`, `404`, `503`
 
-#### `POST` `/call-control/hangup/`
+#### `PUT` `/PBX/settings/`
 
-**End a call**
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _PBX_). Description conservée telle que publiée au 2026-12-11.
 
-Terminate the specified active call
+**Update PBX Feature settings**
 
-- operationId: `hangupCall`
-- **Scopes**: `callcontrol:*`, `pbx:*`
-- **Company API Key scope**: `callcontrol:*`
+Update PBX settings. Currently supports updating feature flags.
+
+Only one feature can be updated per request (batch operations are not supported).
+
+****Available only for administrators****
+
+- operationId: `pbxSettingsPut`
 - **Request body** (`application/json`) **(required)**
-  - `sipCallId` — string **(required)** — SIP call identifier
-- **Response 200**
-  - `message` — string
-- Errors: `400`, `403`, `503`
-
-#### `GET` `/call-control/list-devices/`
-
-**List registered devices**
-
-Get a list of registered devices for an extension.
-
-**Access Control:**
-- Root admin can query any extension by providing the 'user' parameter
-- Regular users can only query their own devices
-
-- operationId: `listDevices`
-- **Scopes**: `callcontrol:read`, `pbx:read`
-- **Company API Key scope**: `callcontrol:read`
-- **Parameters**
-  - `user` (query) — string — Extension to query (only for root admin)
-- **Response 200**
-  - `devices` — array
+  - `features` — array **(required)** — Array with a single feature object to update _(maxItems=1)_
     - _array of_ `object`
-      - `userAgent` — string
-      - `contact` — string
-      - `active` — boolean — Whether this device is currently selected as active device
-- Errors: `400`, `403`, `500`
+      - `name` — string **(required)** — Feature name _(enum: `callControl`, `cloudAnalytics`, `mfa`, `allowCollaboration6`, `keepCallDialogAfterCall`, `sms`, `zabbixAgent`, `xcaracal`)_
+      - `enabled` — boolean **(required)** — Whether the feature is enabled
+      - `database` — object — x-caracal only, on an on-premise PBX: the database x-caracal is enabled with. A cloud PBX always uses the local one.
+        - `host` — string
+        - `name` — string
+        - `user` — string
+        - `password` — string
+- **Response 200** (`ApiResponseSuccess`)
+  - `type` — string _(enum: `result`)_
+  - `result` — string _(enum: `Success`)_
+- Errors: `400`, `401`, `403`, `501`
 
 #### `PUT` `/call-control/set-active-device/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2026-12-18 (groupe d'origine : _Call Control_). Description conservée telle que publiée au 2026-12-11.
 
 **Set active device for calling**
 
@@ -6452,118 +6346,9 @@ Set which device should be used for outgoing calls.
   - `message` — string
 - Errors: `400`, `403`, `404`
 
-#### `GET` `/call-control/list-calls/`
-
-**List active calls**
-
-Get a list of active calls for an extension.
-
-**Access Control:**
-- Root admin can query any extension by providing the 'user' parameter
-- Regular users can only query their own calls
-
-- operationId: `listCalls`
-- **Scopes**: `callcontrol:read`, `pbx:read`
-- **Company API Key scope**: `callcontrol:read`
-- **Parameters**
-  - `user` (query) — string — Extension to query (only for root admin)
-- **Response 200**
-  - `calls` — array
-    - _array of_ `object`
-      - `sipCallId` — string
-      - `callerNumber` — string
-      - `callerName` — string
-      - `calleeNumber` — string
-      - `calleeName` — string
-      - `state` — string
-      - `duration` — integer — Call duration in seconds
-  - `total` — integer — Total number of active calls
-- Errors: `400`, `403`, `503`
-
-#### `POST` `/call-control/update-contact-info/`
-
-**Update contact information for an active call**
-
-Updates the name and/or number displayed for a specific call.
-
-**Access Control:**
-- Root admin can update any call
-- Regular users can only update their own calls
-
-- operationId: `updateContactInfo`
-- **Scopes**: `callcontrol:*`, `pbx:*`
-- **Company API Key scope**: `callcontrol:*`
-- **Request body** (`application/json`) **(required)**
-  - `sipCallId` — string **(required)** — Unique ID of the call to update
-  - `name` — string — New name to display (optional if number is provided)
-  - `number` — string — New number to display (optional if name is provided)
-- **Response 200**
-  - `message` — string
-- Errors: `400`, `403`, `404`, `503`
-
-### UserFeatures
-
-#### `GET` `/api/v2/personal/features`
-
-**Get user personal features**
-
-Retrieve personal features and settings for the authenticated user or specified user. Includes available ringtones and other user-specific configurations.
-
-- operationId: `getUserFeatures`
-- **Parameters**
-  - `uid` (query) — string — User ID to get features for. If not provided, returns features for the authenticated user. Requires appropriate permissions to access other users' features.
-  - `fields` (query) — string — Comma-separated list of specific feature fields to retrieve. If empty, returns all available features including ringtones.
-- **Response 200**
-  - `success` — boolean
-  - `result` — object — User features object containing requested fields
-    - `ringtones` — object — Available ringtones organized by directory path
-      - _map of_ `array`
-        - _array of_ `string`
-    - `callForwarding` — object — Call forwarding settings
-    - `voicemail` — object — Voicemail settings
-- Errors: `400`, `401`, `403`, `500`
-
-#### `POST` `/api/v2/personal/features`
-
-**Update user personal features**
-
-Update personal features and settings for the authenticated user or specified users. Supports bulk operations with comma-separated user IDs. Note that ringtones are read-only and cannot be modified via this endpoint.
-
-- operationId: `setUserFeatures`
-- **Parameters**
-  - `uid` (query) — string — User ID(s) to update features for. Can be comma-separated for bulk operations. If not provided, updates features for the authenticated user. Requires appropriate permissions for other users.
-- **Request body** (`application/json`) **(required)**
-- **Response 200**
-  - _oneOf_ — exactly one of:
-    - **`object`**
-      - `success` — boolean
-      - `result` — boolean
-    - **`object`**
-      - `success` — boolean
-      - `result` — object — Results for each user ID
-        - _map of_ `object`
-          - `success` — boolean
-          - `error` — string
-- Errors: `400`, `401`, `403`, `500`
-
 ### Schemas appendix — PBX API
 
-<details><summary>55 component schemas</summary>
-
-**`ActiveCall`**
-
-- `callid` — string — Unique call identifier
-- `caller_id_num` — string — Caller ID number
-- `caller_id_name` — string — Caller ID name
-- `connected_line_num` — string — Connected line number
-- `connected_line_name` — string — Connected line name
-- `state` — string — Current call state _(enum: `Down`, `Rsrvd`, `OffHook`, `Dialing`, `Ring`, `Ringing`, `Up`, `Busy`, `Dialing Offhook`, `Pre-ring`)_
-- `duration` — string — Call duration in seconds
-
-**`AnswerCallRequest`**
-
-- `callid` — string **(required)** — The unique identifier of the call to answer
-- `device_contact` — string — Optional. Device contact information for the specific device to answer the call
+<details><summary>41 component schemas</summary>
 
 **`ApiResponseBadRequest`**
 
@@ -6700,22 +6485,6 @@ Update personal features and settings for the authenticated user or specified us
 - `created` — integer — Application created timestamp
 - `expireTime` — integer — Token expiration timestamp (Unix timestamp)
 
-**`AttendantTransferRequest`**
-
-- `callid` — string **(required)** — The unique identifier of the first call to transfer
-- `second_callid` — string **(required)** — The unique identifier of the second call to connect
-
-**`BlindTransferRequest`**
-
-- `callid` — string **(required)** — The unique identifier of the call to transfer
-- `destination` — string **(required)** — The destination number to transfer the call to
-
-**`CallControlSuccessResponse`**
-
-- `type` — string _(enum: `result`)_
-- `result` — object
-  - `message` — string — Success message describing the operation result
-
 **`CallGroupItemEdit`**
 
 - `title` — string — Call group name
@@ -6735,9 +6504,6 @@ Update personal features and settings for the authenticated user or specified us
   - `weight` — integer — Priority _(default=0)_
   - `wrapUpTime` — integer — Wrap up time _(default=0)_
   - `rule` — string — Dialplan
-  - `broadcast` — string — Broadcast channel to handle calls. Required if Broadcast Skills provided. Applies only for x-hoppers license.
-  - `broadcastSkills` — string — List of skills separated by comma. Requires broadcast to be provided. Applies only for x-hoppers license.
-  - `broadcastPriority` — integer — Set the priority level for handling broadcast calls. Applies only for x-hoppers license. _(default=0)_
   - `announce` — object
     - `frequency` — integer — Announce frequency _(default=0)_
     - `holdTime` — string — Announce hold time _(default=True; enum: `True`, `False`, `once`)_
@@ -6745,7 +6511,6 @@ Update personal features and settings for the authenticated user or specified us
     - `busy` — boolean — Exit if all members busy _(default=False)_
     - `paused` — boolean — Exit if all members paused / wrap up _(default=False)_
     - `ringing` — boolean — Exit if all members ringing _(default=False)_
-  - `aclGroup` — integer — GID of the ACL group linked to this call group. Users with the `MANAGE_CALLGROUP` permission granted on this ACL group are authorized to manage the call group.
 
 **`CallHistory`**
 
@@ -6867,14 +6632,6 @@ Update personal features and settings for the authenticated user or specified us
   - `code` — string
   - `reason` — string
 
-**`HangupCallRequest`**
-
-- `callid` — string **(required)** — The unique identifier of the call to hangup
-
-**`HoldCallRequest`**
-
-- `callid` — string **(required)** — The unique identifier of the call to hold
-
 **`HttpProxyItem`**
 
 - `enable` — boolean — Enable HTTP proxy for Support VPN
@@ -6949,6 +6706,7 @@ Update personal features and settings for the authenticated user or specified us
 - `business` — integer
 - `wizyconf` — integer
 - `pbxService` — integer
+- `wizyWebinar` — integer
 - `x-caracal` — integer
 - `classound` — integer
 - `msphonesystem` — integer
@@ -6957,47 +6715,6 @@ Update personal features and settings for the authenticated user or specified us
 
 - `state` — boolean
 - `until` — string
-
-**`ListCallsRequest`**
-
-- `extension` — string **(required)** — Extension number to list calls for
-
-**`ListCallsResponse`**
-
-- `type` — string _(enum: `result`)_
-- `result` — object
-  - `calls` — array — List of active calls
-    - _array of_ `ActiveCall`
-      - `callid` — string — Unique call identifier
-      - `caller_id_num` — string — Caller ID number
-      - `caller_id_name` — string — Caller ID name
-      - `connected_line_num` — string — Connected line number
-      - `connected_line_name` — string — Connected line name
-      - `state` — string — Current call state _(enum: `Down`, `Rsrvd`, `OffHook`, `Dialing`, `Ring`, `Ringing`, `Up`, `Busy`, `Dialing Offhook`, `Pre-ring`)_
-      - `duration` — string — Call duration in seconds
-
-**`ListDevicesRequest`**
-
-- `extension` — string **(required)** — Extension number to list devices for
-
-**`ListDevicesResponse`**
-
-- `type` — string _(enum: `result`)_
-- `result` — object
-  - `devices` — array — List of registered devices
-    - _array of_ `object`
-      - `user_agent` — string — Device user agent string
-      - `contact` — string — Device contact information
-  - `active_device` — object — Currently active device information
-    - `contact` — string — Device contact information
-    - `user_agent` — string — Device user agent string
-
-**`MakeCallRequest`**
-
-- `user` — string — The extension number of the user
-- `destination` — string **(required)** — The destination number to call
-- `call_type` — string — Optional. Type of call (any | mobility | device). Defaults to "any" if not specified. _(default=any; enum: `any`, `mobility`, `device`)_
-- `device_contact` — string — Optional. Device contact, specified if the type of call device. If not present, kamailio will add this param from device selected by user
 
 **`MenuParameters`**
 
@@ -7042,20 +6759,6 @@ _Menu parameters_
   - `time` — object
     - `from` — string — Start time
     - `to` — string — End time
-
-**`TransferCallRequest`**
-
-- _oneOf_ — exactly one of:
-  - **`BlindTransferRequest`**
-    - `callid` — string **(required)** — The unique identifier of the call to transfer
-    - `destination` — string **(required)** — The destination number to transfer the call to
-  - **`AttendantTransferRequest`**
-    - `callid` — string **(required)** — The unique identifier of the first call to transfer
-    - `second_callid` — string **(required)** — The unique identifier of the second call to connect
-
-**`UnholdCallRequest`**
-
-- `callid` — string **(required)** — The unique identifier of the call to unhold
 
 **`UpgradeSettings`**
 

@@ -242,6 +242,24 @@ Checks the `can use: Analytics` permissions for a specific user for the target.
   - `allowed` — boolean **(required)** — True if permitted to use analytics the target.
 - Errors: `400`, `403`
 
+### UseCampaigns
+
+#### `POST` `/v1/permissions/use_campaigns/check` 🆕
+
+Checks whether a specific user may use Campaigns: the Campaigns permission of the user's ACL group, granted towards all groups.
+
+- operationId: `CheckCanUseCampaignsPermission`
+- **Request body** (`application/json` — `CheckCanUseCampaignsPermissionRequestContent`)
+  - `domain` — string — A domain of the PBX if service authorization used. This option is ignored for user based authorization.
+  - `identity` — Identity
+    - `extension` — string
+    - `email` — string
+    - `userId` — string
+    - `groupId` — string
+- **Response 200** (`CheckCanUseCampaignsPermissionResponseContent`)
+  - `allowed` — boolean **(required)** — True if the Campaigns permission of the user's ACL group is granted towards all groups, or the user is the PBX root admin. False when the PBX does not know the permission.
+- Errors: `400`, `403`
+
 ### UseXCaracal
 
 #### `POST` `/v1/permissions/use_x_caracal/check`
@@ -304,7 +322,7 @@ Gets a list of groups that are allowed to view calls of users.
 
 ### Schemas appendix — Cloud PBX API (Permissions)
 
-<details><summary>33 component schemas</summary>
+<details><summary>35 component schemas</summary>
 
 **`CheckAiDataBoostPermissionRequestContent`**
 
@@ -344,6 +362,19 @@ Gets a list of groups that are allowed to view calls of users.
 **`CheckCanUseAnalyticsPermissionResponseContent`**
 
 - `allowed` — boolean **(required)** — True if permitted to use analytics the target.
+
+**`CheckCanUseCampaignsPermissionRequestContent`**
+
+- `domain` — string — A domain of the PBX if service authorization used. This option is ignored for user based authorization.
+- `identity` — Identity
+  - `extension` — string
+  - `email` — string
+  - `userId` — string
+  - `groupId` — string
+
+**`CheckCanUseCampaignsPermissionResponseContent`**
+
+- `allowed` — boolean **(required)** — True if the Campaigns permission of the user's ACL group is granted towards all groups, or the user is the PBX root admin. False when the PBX does not know the permission.
 
 **`CheckCanUseXCaracalPermissionRequestContent`**
 
