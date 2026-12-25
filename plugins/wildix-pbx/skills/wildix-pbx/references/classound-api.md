@@ -10,7 +10,7 @@ _OpenAPI: Classound Service — version —_
 
 ### Other
 
-#### `POST` `/v1/a2s/media` 🆕
+#### `POST` `/v1/a2s/media`
 
 Prepares the upload of a file for `media` of the company's sends, such as the media header of a WhatsApp template, and returns its mediaId; post the file to upload.url as multipart form data, every field of upload.fields first and the file last, within 5 minutes, with exactly the announced type and size. The file is kept for 90 days and only the caller's company can send it. Authorization: a Company API Key with the scope `classound:UploadMediaA2S`, an OpenID:User token, or an x-bees user token.
 
@@ -511,7 +511,7 @@ Poll the status of an async eSIM order (WMS-26963). CreateEsimOrder provisions i
   - `testMode` — boolean
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
-#### `GET` `/v1/s2s/instagram/accounts` 🆕
+#### `GET` `/v1/s2s/instagram/accounts`
 
 Returns the Instagram professional accounts a company can send Instagram direct messages from.
 
@@ -532,7 +532,7 @@ Returns the Instagram professional accounts a company can send Instagram direct 
         - `channel` — string **(required)**
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
-#### `POST` `/v1/s2s/instagram/send` 🆕
+#### `POST` `/v1/s2s/instagram/send`
 
 Sends an Instagram direct message from one of the company's Instagram accounts to a person who wrote to it. Only a reply is possible, within 24 hours of the person's last message; after that the request is refused with MessagingWindowClosedError. Text and file go out as separate messages, the first failure stops the rest, and a repeat sends again; an error with messageIds lists the parts the supplier confirmed, and a part whose answer timed out may have been delivered, so a caller must not retry automatically.
 
@@ -565,7 +565,7 @@ Sends an Instagram direct message from one of the company's Instagram accounts t
     - `simulated` — boolean — True when the request was recorded but nothing was sent to the supplier.
 - Errors: `400`, `403`, `404`, `408`, `409`, `500`, `502`, `503`
 
-#### `POST` `/v1/s2s/media` 🆕
+#### `POST` `/v1/s2s/media`
 
 Prepares the upload of a file for the sends of the company named in the body, for WDA Campaigns only; any other client answers 403. The file is posted to upload.url within 5 minutes exactly as UploadMediaA2S describes, and its mediaId goes in `media` of SendWhatsAppTemplate for that company.
 
@@ -584,7 +584,7 @@ Prepares the upload of a file for the sends of the company named in the body, fo
   - `expiresAt` — string **(required)** — When the uploaded file is no longer kept, 90 days from now. _(format=date-time)_
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
-#### `GET` `/v1/s2s/media/{mediaId}` 🆕
+#### `GET` `/v1/s2s/media/{mediaId}`
 
 Returns a file a company uploaded, with a link to view it for one hour; for WDA Campaigns only, any other client answers 403. An id that is not an upload of the company, was never uploaded or is past its 90 days answers 404.
 

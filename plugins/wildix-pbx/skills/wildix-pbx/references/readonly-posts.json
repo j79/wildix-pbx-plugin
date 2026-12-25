@@ -241,6 +241,11 @@
  },
  {
   "ref": "history-api",
+  "path": "/v2/history/calls/aggregations",
+  "op": "ListCallsAggregations"
+ },
+ {
+  "ref": "history-api",
   "path": "/v2/history/conversations",
   "op": "QueryConversations"
  },

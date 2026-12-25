@@ -245,7 +245,7 @@ _OpenAPI: WMS server service — version —_
 
 ### Contacts
 
-#### `GET` `/api/v1/Contacts/` 🆕
+#### `GET` `/api/v1/Contacts/`
 
 - operationId: `ListContacts`
 - **Parameters**
@@ -515,7 +515,7 @@ Get the settings of a specific Call group on the PBX.
   - `result` — any **(required)** — PBX settings keyed by name, e.g. `host`, `customSecurePort`, `tlsVersion`, `wmsNetworkRole`.
 - Errors: `401`, `403`
 
-#### `GET` `/api/v1/pbx/zohocrm/` 🆕
+#### `GET` `/api/v1/pbx/zohocrm/`
 
 Get the state of the Zoho PhoneBridge integration on the PBX.
 
@@ -584,7 +584,7 @@ Get the state of the Zoho PhoneBridge integration on the PBX.
 
 ### Phonebooks
 
-#### `GET` `/api/v1/Phonebooks/` 🆕
+#### `GET` `/api/v1/Phonebooks/`
 
 - operationId: `ListPhonebooks`
 - **Parameters**

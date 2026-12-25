@@ -224,6 +224,8 @@ Aggregates span-level metrics from traces. QueryUsage answers session-level ques
   - `company` (query) — string _(minLen=3; maxLen=30)_
   - `service` (query) — string
   - `name` (query) — array — Span names to aggregate, e.g. asset.shown. Multiple names aggregate together; group by `name` to split them.
+  - `status` (query) — string — Only spans that ended this way, e.g. `error` for the failed runs of a tool: a span's own status, not its trace's. A pending span has not ended, so it matches only `pending`. _(enum: `complete`, `complete_with_errors`, `error`, `pending`)_
+  - `duration` (query) — boolean — Also report how long the matching spans took, as metrics `durationMs.avg` and `durationMs.p50` (milliseconds) on every row and on the total. The median is approximate, as the cluster computes percentiles. Pending spans have no duration and are left out of both; a group of pending spans only reports neither.
   - `from` (query) — string — Inclusive start of the window on the span's startTime: an ISO-8601 instant with its offset (`2026-07-10T14:12:30.123Z`, `2026-07-10T16:12:30+02:00`) or a date `YYYY-MM-DD`, read as midnight UTC. Defaults to 30 days before `to`. Any other spelling, or a `from` later than `to`, is a 400.
   - `to` (query) — string — Exclusive end of the window, in the spelling `from` takes: the window is `[from, to)`. Defaults to now.
   - `interval` (query) — string — Time bucket size. Omit for one row per group over the whole range. _(enum: `hour`, `day`, `week`, `month`, `total`)_

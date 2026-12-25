@@ -244,7 +244,7 @@ Checks the `can use: Analytics` permissions for a specific user for the target.
 
 ### UseCampaigns
 
-#### `POST` `/v1/permissions/use_campaigns/check` 🆕
+#### `POST` `/v1/permissions/use_campaigns/check`
 
 Checks whether a specific user may use Campaigns: the Campaigns permission of the user's ACL group, granted towards all groups.
 

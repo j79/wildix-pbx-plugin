@@ -236,7 +236,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v1/permissions/see_full_number/check` — Checks the `can see: Full number` permissions for a specific user.
 - `POST /v1/permissions/see_transcription_summary/check` — Checks the `can: See transcription summary` permissions for a specific user.
 - `POST /v1/permissions/use_analytics/check` — Checks the `can use: Analytics` permissions for a specific user for the target.
-- 🆕 `POST /v1/permissions/use_campaigns/check` — Checks whether a specific user may use Campaigns: the Campaigns permission of the user's ACL group, granted to
+- `POST /v1/permissions/use_campaigns/check` — Checks whether a specific user may use Campaigns: the Campaigns permission of the user's ACL group, granted to
 - `POST /v1/permissions/use_x_caracal/check` — Checks whether a specific user may use x-caracal: the `can use: x-caracal` permission of the user's ACL group 
 - `POST /v1/permissions/view_calls_of_users/check` — Checks the `can: View calls of users` permissions for a specific user for the list of targets.
 - `POST /v1/permissions/view_calls_of_users/groups` — Gets a list of groups that are allowed to view calls of users.
@@ -248,7 +248,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /api/v1/PBX/Colleagues` — 
 - `PUT /api/v1/PBX/Colleagues/{id}` — 
 - `DELETE /api/v1/PBX/Colleagues/{id}` — 
-- 🆕 `GET /api/v1/Contacts/` — 
+- `GET /api/v1/Contacts/` — 
 - `GET /api/v1/Departments/` — 
 - `GET /api/v1/Dialplan/CallGroups/` — Get the list of all available Call groups on the PBX.
 - `GET /api/v1/Groups` — 
@@ -260,13 +260,13 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /api/v1/PBX/candidates` — 
 - `GET /api/v1/PBX/ping` — 
 - `GET /api/v1/pbx/settings` — 
-- 🆕 `GET /api/v1/pbx/zohocrm/` — Get the state of the Zoho PhoneBridge integration on the PBX.
+- `GET /api/v1/pbx/zohocrm/` — Get the state of the Zoho PhoneBridge integration on the PBX.
 - `PUT /api/v1/Personal/Presence/` — 
 - `GET /api/v1/personal/settings` — 
 - `PUT /api/v1/personal/settings` — 
 - `GET /api/v2/personal/features` — 
 - `POST /api/v2/personal/features` — 
-- 🆕 `GET /api/v1/Phonebooks/` — 
+- `GET /api/v1/Phonebooks/` — 
 - `GET /api/v1/VoiceMail/` — 
 - `PUT /api/v1/VoiceMail/{ids}/` — 
 - `DELETE /api/v1/VoiceMail/{ids}/` — 
@@ -691,7 +691,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - ⚠️ `POST /api/v2/Url/` — Generate Preview from url and return item
 
 ## Classound API — alias `classound-api` — https://classound-p2p.wildix.com (40 routes)
-- 🆕 `POST /v1/a2s/media` — Prepares the upload of a file for `media` of the company's sends, such as the media header of a WhatsApp templ
+- `POST /v1/a2s/media` — Prepares the upload of a file for `media` of the company's sends, such as the media header of a WhatsApp templ
 - `POST /v1/a2s/sms` — Sends one SMS from a number of the caller's company. Authorization: a Company API Key with the scope `classoun
 - `GET /v1/a2s/whatsapp/numbers` — Lists the WhatsApp sender numbers the caller's company owns, each with Meta's limits on it. Authorization: a C
 - `POST /v1/a2s/whatsapp/template` — Sends one approved WhatsApp template to up to 5000 recipients, each with its own parameters. Authorization: a 
@@ -713,10 +713,10 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v1/esim/subscribers` — 
 - `POST /v1/esim/transforms/sync` — 
 - `POST /v1/numbers/ordering/order` — 
-- 🆕 `GET /v1/s2s/instagram/accounts` — Returns the Instagram professional accounts a company can send Instagram direct messages from.
-- 🆕 `POST /v1/s2s/instagram/send` — Sends an Instagram direct message from one of the company's Instagram accounts to a person who wrote to it. On
-- 🆕 `POST /v1/s2s/media` — Prepares the upload of a file for the sends of the company named in the body, for WDA Campaigns only; any othe
-- 🆕 `GET /v1/s2s/media/{mediaId}` — Returns a file a company uploaded, with a link to view it for one hour; for WDA Campaigns only, any other clie
+- `GET /v1/s2s/instagram/accounts` — Returns the Instagram professional accounts a company can send Instagram direct messages from.
+- `POST /v1/s2s/instagram/send` — Sends an Instagram direct message from one of the company's Instagram accounts to a person who wrote to it. On
+- `POST /v1/s2s/media` — Prepares the upload of a file for the sends of the company named in the body, for WDA Campaigns only; any othe
+- `GET /v1/s2s/media/{mediaId}` — Returns a file a company uploaded, with a link to view it for one hour; for WDA Campaigns only, any other clie
 - `GET /v1/s2s/messenger/pages` — Returns the Facebook pages a company can send Messenger messages from.
 - `POST /v1/s2s/messenger/send` — Sends a Facebook Messenger message from one of the company's pages to a person who wrote to it. Only a reply i
 - `GET /v1/s2s/rcs/brands` — Returns the RCS brands a company can send from.
@@ -732,7 +732,11 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v1/s2s/whatsapp/templates` — Lists the WhatsApp templates of a number in every status. For WDA Campaigns, which must give companyId, each t
 - `POST /v1/s2s/whatsapp/templates` — Sends one approved WhatsApp template to one recipient. With campaignId and clientMessageId, a clientMessageId 
 
-## History API — alias `history-api` — https://wda.wildix.com (24 routes)
+## History API — alias `history-api` — https://wda.wildix.com (28 routes)
+- 🆕 `GET /v2/history/broadcasts/{broadcastDayId}` — Gets a day of an x-hoppers broadcast by the id of the day.
+- 🆕 `GET /v2/history/broadcasts/{broadcastDayId}/transcription` — Gets the transcription of a day of an x-hoppers broadcast.
+- 🆕 `GET /v2/history/broadcasts/{broadcastDayId}/transcription/text` — Gets the transcription text and chunks of a day of an x-hoppers broadcast.
+- 🆕 `POST /v2/history/calls/aggregations` — Counts the calls of a company by call status, as one total or one bucket per value of groupBy. A call counts o
 - `GET /v2/history/calls/{callId}/flows/{flowIndex}` — Gets a call by callId and flowIndex.
 - `PUT /v2/history/calls/{callId}/flows/{flowIndex}` — Updates a call by callId and flowIndex. Allows modifying call metadata such as tags.
 - `GET /v2/history/calls/{callId}/flows/{flowIndex}/annotations` — Gets annotations for a call by callId and flowIndex.
@@ -756,11 +760,14 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v2/history/services/users/rings` — The users' rings one at a time: one row per ring, newest first by the time the ring ended, keyset-paginated. O
 - `POST /v2/history/services/users/sessions` — The users' sessions with time inside the period, each with how it started and ended, oldest first, keyset-pagi
 - `POST /v2/history/user/calls` — Retrieves list of user calls using filters.
-- 🆕 `POST /v2/history/user/calls/archive` — Archives or unarchives whole calls in the requesting user's own call history. Archive hides a call only for th
+- `POST /v2/history/user/calls/archive` — Archives or unarchives whole calls in the requesting user's own call history. Archive hides a call only for th
 
-## Insights API — alias `insights-api` — https://wda.wildix.com (62 routes)
+## Insights API — alias `insights-api` — https://wda.wildix.com (65 routes)
 - `GET /v2/insights/analysis/settings` — Gets default analysis settings used for projections.
 - `PUT /v2/insights/analysis/settings` — Updates default analysis settings used for projections.
+- 🆕 `DELETE /v2/insights/broadcasts/{broadcastDayId}/assets` — Irreversibly deletes a day of an x-hoppers broadcast from Store Intelligence: the transcription and all insigh
+- 🆕 `GET /v2/insights/broadcasts/{broadcastDayId}/insights` — Gets the insights for a day of an x-hoppers broadcast.
+- 🆕 `GET /v2/insights/broadcasts/{broadcastDayId}/state` — Gets the user's state for a day of an x-hoppers broadcast.
 - `DELETE /v2/insights/calls/{callId}/assets` — Irreversibly deletes a call from Revenue Intelligence: the recordings, the transcription and all insights of e
 - `GET /v2/insights/calls/{callId}/flows/{flowIndex}/characteristics` — Gets the characteristics for a call by callId and flowIndex.
 - `GET /v2/insights/calls/{callId}/flows/{flowIndex}/insights` — Gets the insights for a call by callId and flowIndex.
@@ -822,7 +829,8 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /v2/insights/service-targets/defaults` — Replaces the PBX defaults. Allowed to a PBX admin of the user's own PBX (role from the PBX colleagues), to the
 - `PUT /v2/insights/service-targets/queues/{serviceId}` — Replaces one queue's own targets. Empty targets make the queue use the defaults again: its item is deleted (on
 
-## Stream API — alias `stream-api` — https://wda.wildix.com (16 routes)
+## Stream API — alias `stream-api` — https://wda.wildix.com (17 routes)
+- 🆕 `GET /v2/stream/broadcasts/{broadcastDayId}/transcription` — Retrieves information and transcription for the open day of an x-hoppers broadcast.
 - `GET /v2/stream/calls/{callId}` — Retrieves information for ongoing call.
 - `GET /v2/stream/calls/{callId}/annotations` — Retrieves information and annotations for ongoing call.
 - `GET /v2/stream/calls/{callId}/transcription` — Retrieves information and transcription for ongoing call.
@@ -863,7 +871,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v2/agents/agents/{agentId}` — Retrieves an agent, including its draft definition and version/rollout state.
 - `PUT /v2/agents/agents/{agentId}` — Updates the draft definition of an agent. Does not affect served traffic until the draft is published.
 - `DELETE /v2/agents/agents/{agentId}` — Deletes an agent, its draft, versions and API keys. Fails with ConflictException while the agent has active se
-- 🆕 `GET /v2/agents/agents/{agentId}/references` — Reports every tool, skill and connector an agent uses: its own capabilities, the capabilities
+- `GET /v2/agents/agents/{agentId}/references` — Reports every tool, skill and connector an agent uses: its own capabilities, the capabilities
 - `GET /v2/agents/agents/{agentId}/compare-versions` — Returns the field-level differences between two versions, or between a version and the current draft.
 - `GET /v2/agents/agents/{agentId}/versions` — Lists the published versions of an agent, newest first.
 - `POST /v2/agents/agents/{agentId}/versions` — Publishes the current draft as a new immutable version. Publishing never changes what is served; call PutAgent
@@ -911,10 +919,11 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v2/assistant/settings` — Gets AI assistant settings for the user. Returns personalisation fields (style, about),
 - `PATCH /v2/assistant/settings` — Updates AI assistant settings for the user. Only supplied fields are changed.
 
-## Wilma Audit API — alias `wilma-audit-api` — https://api.wilma.wildix.com (3 routes)
+## Wilma Audit API — alias `wilma-audit-api` — https://api.wilma.wildix.com (4 routes)
 - `GET /v2/audit/events` — Queries immutable audit events newest first. Filter by resource URI (exact
 - `GET /v2/audit/events/{eventId}` — Returns a single audit event by id.
 - `GET /v2/audit/references` — Returns the resources that reference the given entity — where it is used. Only the current
+- 🆕 `POST /v2/audit/references/batch` — QueryReferences for several entities in one call, e.g. the "used by" column of a list page.
 
 ## Wilma Chat API — alias `wilma-chat-api` — https://api.wilma.wildix.com (7 routes)
 - `GET /v2/chat/sessions` — Lists chat sessions in the company (administration and debugging).

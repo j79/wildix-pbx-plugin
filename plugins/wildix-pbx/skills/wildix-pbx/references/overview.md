@@ -2,13 +2,13 @@
 
 Generated for use as a reference in Claude Code / automation projects targeting the Wildix PBX and collaboration platform.
 
-Source: the live OpenAPI specifications published under `https://docs.wildix.com/codegen/api/*.openapi.json` (plus `https://docs.wildix.com/pbx-openapi.yaml` for the PBX API), fetched 2026-12-18. Previous revision: 2026-12-11.
+Source: the live OpenAPI specifications published under `https://docs.wildix.com/codegen/api/*.openapi.json` (plus `https://docs.wildix.com/pbx-openapi.yaml` for the PBX API), fetched 2026-12-25. Previous revision: 2026-12-18.
 
 Request bodies are **expanded field by field** (name, type, required flag, description, constraints) instead of only naming the OpenAPI component. Unions (`oneOf`) are expanded per variant. Deeply nested or recursive types are cut off and reproduced in each API's Schemas appendix.
 
 ## Statuts de publication
 
-- 🆕 **Nouveau service / Nouvelle route** — publié(e) depuis la révision du 2026-12-11.
+- 🆕 **Nouveau service / Nouvelle route** — publié(e) depuis la révision du 2026-12-18.
 - ⚠️ **Deprecated (non publiée)** — route présente dans une révision antérieure mais retirée de la documentation publiée : en cours de décommissionnement, pas encore supprimée. Ces routes sont regroupées en fin de section API, sous « Routes non publiées », avec leur description d'origine et leur date de retrait.
 - **Company API Key scope** — droit exigé quand la route est appelée avec une Company API Key (`Authorization: Bearer wsk-v1-…`) ; seules les routes PBX qui portent cette mention acceptent ces clés.
 
@@ -35,15 +35,13 @@ Security schemes declared by the services (Bearer unless noted):
 
 Tokens are obtained from the Auth Service (see that section). Per-operation scopes are listed inline as **Scopes** under each endpoint.
 
-## Changements depuis la révision du 2026-12-11
+## Changements depuis la révision du 2026-12-18
 
-- **[PBX API](#pbx-api)** — 21 route(s) retirée(s) de la documentation, conservée(s) en deprecated : `DELETE /api/v2/call-groups/{id}/members/dynamic/{member}`, `GET /api/v2/personal/features`, `GET /api/v2/personal/features/`, `GET /call-control/list-calls/`, `GET /call-control/list-devices/`, `POST /api/v2/call-groups/{id}/forward/`, `POST /api/v2/call-groups/{id}/members/dynamic/`, `POST /api/v2/personal/features`, `POST /api/v2/personal/features/`, `POST /broadcasts/reload/`, `POST /call-control/answer/`, `POST /call-control/attendant-transfer/`, `POST /call-control/blind-transfer/`, `POST /call-control/dtmf/`, `POST /call-control/hangup/`, `POST /call-control/hold/`, `POST /call-control/make-call/`, `POST /call-control/unhold/`, `POST /call-control/update-contact-info/`, `PUT /PBX/settings/`, `PUT /call-control/set-active-device/`
-- **[Cloud PBX API (Permissions)](#cloud-pbx-api-permissions)** — 1 nouvelle(s) route(s) : `POST /v1/permissions/use_campaigns/check`
-- **[Cloud PBX Server API](#cloud-pbx-server-api)** — 3 nouvelle(s) route(s) : `GET /api/v1/Contacts/`, `GET /api/v1/Phonebooks/`, `GET /api/v1/pbx/zohocrm/`
-- **[Classound API](#classound-api)** — 5 nouvelle(s) route(s) : `GET /v1/s2s/instagram/accounts`, `GET /v1/s2s/media/{mediaId}`, `POST /v1/a2s/media`, `POST /v1/s2s/instagram/send`, `POST /v1/s2s/media`
-- **[History API](#history-api)** — 1 nouvelle(s) route(s) : `POST /v2/history/user/calls/archive`
+- **[History API](#history-api)** — 4 nouvelle(s) route(s) : `GET /v2/history/broadcasts/{broadcastDayId}`, `GET /v2/history/broadcasts/{broadcastDayId}/transcription`, `GET /v2/history/broadcasts/{broadcastDayId}/transcription/text`, `POST /v2/history/calls/aggregations`
+- **[Insights API](#insights-api)** — 3 nouvelle(s) route(s) : `DELETE /v2/insights/broadcasts/{broadcastDayId}/assets`, `GET /v2/insights/broadcasts/{broadcastDayId}/insights`, `GET /v2/insights/broadcasts/{broadcastDayId}/state`
+- **[Stream API](#stream-api)** — 1 nouvelle(s) route(s) : `GET /v2/stream/broadcasts/{broadcastDayId}/transcription`
 - **[x-caracal API](#x-caracal-api)** — ⚠️ spécification introuvable : section précédente conservée telle quelle
-- **[Wilma Agents API](#wilma-agents-api)** — 1 nouvelle(s) route(s) : `GET /v2/agents/agents/{agentId}/references`
+- **[Wilma Audit API](#wilma-audit-api)** — 1 nouvelle(s) route(s) : `POST /v2/audit/references/batch`
 
 **Routes publiées mais marquées `deprecated` par Wildix** (22) — toujours documentées, à remplacer à terme :
   - **Conversations API** : `POST /v2/conversations/invite`
@@ -53,7 +51,7 @@ Tokens are obtained from the Auth Service (see that section). Per-operation scop
   - **Insights API** : `DELETE /v2/insights/projections-categories/{id}`, `POST /v2/insights/calls/{callId}/flows/{flowIndex}/schedule_summary_generation`, `POST /v2/insights/conferences/{conferenceId}/schedule_summary_generation`, `POST /v2/insights/conversations/insights`, `POST /v2/insights/conversations/insights/aggregations`, `POST /v2/insights/projections-categories`, `PUT /v2/insights/projections-categories/{id}`
   - **Wilma Assistant API** : `GET /v2/assistant/connectors`
 
-Schémas régénérés à partir des spécifications actuelles : 78 route(s) existante(s) présentent des changements de paramètres, de corps, de réponse ou de codes d'erreur (détail dans le rapport des écarts).
+Schémas régénérés à partir des spécifications actuelles : 103 route(s) existante(s) présentent des changements de paramètres, de corps, de réponse ou de codes d'erreur (détail dans le rapport des écarts).
 
 **Webhooks** — section reprise sans modification de la révision précédente (non revérifiée automatiquement).
 

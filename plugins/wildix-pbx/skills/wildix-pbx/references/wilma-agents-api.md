@@ -1082,7 +1082,7 @@ Deletes an agent, its draft, versions and API keys. Fails with ConflictException
   - `company` (query) — string _(minLen=3; maxLen=30)_
 - Errors: `400`, `409`
 
-#### `GET` `/v2/agents/agents/{agentId}/references` 🆕
+#### `GET` `/v2/agents/agents/{agentId}/references`
 
 Reports every tool, skill and connector an agent uses: its own capabilities, the capabilities
 of its workflow steps, its skills and the tools those skills declare. Each item says which

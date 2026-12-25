@@ -10,6 +10,79 @@ _OpenAPI: WDA Stream service — version v2_
 
 ### Other
 
+#### `GET` `/v2/stream/broadcasts/{broadcastDayId}/transcription` 🆕
+
+Retrieves information and transcription for the open day of an x-hoppers broadcast.
+
+- operationId: `GetOngoingBroadcastDayTranscription`
+- **Scopes**: `stream:GetOngoingBroadcastDayTranscription`, `stream:read`
+- **Parameters**
+  - `broadcastDayId` (path) — string **(required)** — The id of the broadcast's day: `id` of its events.
+  - `company` (query) — string _(minLen=3; maxLen=30)_
+- **Response 200** (`GetOngoingBroadcastDayTranscriptionResponseContent`)
+  - `broadcast` — BroadcastAnalyticsLiveProgressEvent **(required)**
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+    - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+    - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+    - `transcriptionLanguage` — string
+    - `event` — object **(required)**
+    - `start` — string **(required)**
+    - `participants` — array **(required)** — People in the broadcast now.
+      - _array of_ `ConferenceParticipant`
+        - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+        - `role` — string _(enum: `CLIENT`, `AGENT`)_
+        - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+        - `name` — string
+        - `email` — string
+        - `phone` — string
+        - `department` — string
+        - `company` — string _(minLen=3; maxLen=30)_
+        - `pbxSerial` — string
+        - `pbxExtension` — string
+        - `pbxGroupId` — string
+        - `xbsId` — string
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+    - `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
+      - _array of_ `string`
+  - `transcriptions` — array
+    - _array of_ `BroadcastAnalyticsLiveTranscriptionEvent`
+      - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+      - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+      - `time` — number **(required)**
+      - `company` — string **(required)** _(minLen=3; maxLen=30)_
+      - `event` — object **(required)**
+      - `broadcastStartTime` — number **(required)**
+      - `transcriptionStartTime` — number **(required)**
+      - `chunk` — ConferenceTranscriptionChunk **(required)**
+        - `id` — string **(required)**
+        - `time` — number **(required)**
+        - `jid` — string **(required)**
+        - `text` — string **(required)**
+        - `language` — string
+        - `isFinal` — boolean **(required)**
+        - `start` — number **(required)**
+        - `end` — number **(required)**
+        - `sentiment` — string — Sentiment label for a transcription chunk. Shared between calls and conferences. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`)_
+      - `participant` — ConferenceParticipant
+        - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+        - `role` — string _(enum: `CLIENT`, `AGENT`)_
+        - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+        - `name` — string
+        - `email` — string
+        - `phone` — string
+        - `department` — string
+        - `company` — string _(minLen=3; maxLen=30)_
+        - `pbxSerial` — string
+        - `pbxExtension` — string
+        - `pbxGroupId` — string
+        - `xbsId` — string
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+- Errors: `400`, `401`, `403`, `404`
+
 #### `GET` `/v2/stream/calls/{callId}`
 
 Retrieves information for ongoing call.
@@ -171,7 +244,7 @@ Retrieves information for ongoing call.
           - _array of_ `string`
       - `status` — string **(required)** _(enum: `CONNECTING`, `TALKING`, `HOLD`)_
       - `statusChangeDate` — string **(required)** — Time of the last status change in yyyy-MM-dd'T'HH:mm:ss.SSS'Z' format.
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/stream/calls/{callId}/annotations`
 
@@ -369,7 +442,7 @@ Retrieves information and annotations for ongoing call.
           - `type` — string **(required)** _(enum: `chatbot`, `voicebot`, `user`, `system`, `copilot`)_
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
-- Errors: `400`, `404`
+- Errors: `400`, `401`, `404`
 
 #### `GET` `/v2/stream/calls/{callId}/transcription`
 
@@ -574,7 +647,7 @@ Retrieves information and transcription for ongoing call.
         - `publicAddress` — string — Represents a network endpoint consisting of a public IP address and a port number. Example: '123.45.67.89:59317'
         - `privateAddress` — string — Represents a network endpoint consisting of a private IP address and a port number. Example: '172.16.1.2:54003'
         - `location` — string — The location specifies a geographic point using latitude and longitude coordinates. Example 'lat=29.3008&lon=1.7002'
-- Errors: `400`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/stream/chats/{chatId}/annotations`
 
@@ -719,7 +792,7 @@ Retrieves information and annotations for ongoing chat.
           - `type` — string **(required)** _(enum: `chatbot`, `voicebot`, `user`, `system`, `copilot`)_
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
-- Errors: `400`, `404`
+- Errors: `400`, `401`, `404`
 
 #### `GET` `/v2/stream/conferences/match/{channelId}`
 
@@ -732,7 +805,7 @@ Retrieves ID for ongoing conference using a room token.
   - `company` (query) — string _(minLen=3; maxLen=30)_
 - **Response 200** (`GetConferenceIdResponseContent`)
   - `id` — string **(required)**
-- Errors: `400`, `404`
+- Errors: `400`, `401`, `404`
 
 #### `GET` `/v2/stream/conferences/{conferenceId}`
 
@@ -796,7 +869,7 @@ Retrieves information for ongoing conference.
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
     - `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
       - _array of_ `string`
-- Errors: `400`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/stream/conferences/{conferenceId}/annotations`
 
@@ -889,7 +962,7 @@ Retrieves information and annotations for ongoing conference.
           - `type` — string **(required)** _(enum: `chatbot`, `voicebot`, `user`, `system`, `copilot`)_
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
-- Errors: `400`, `404`
+- Errors: `400`, `401`, `404`
 
 #### `GET` `/v2/stream/conferences/{conferenceId}/transcription`
 
@@ -985,7 +1058,7 @@ Retrieves information and transcription for ongoing conference.
         - `pbxGroupId` — string
         - `xbsId` — string
         - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
-- Errors: `400`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `POST` `/v2/stream/conversations`
 
@@ -1267,7 +1340,36 @@ Retrieves ongoing conversations. Once the conversation ends the item would be di
             - `type` — string **(required)** _(enum: `chatbot`, `voicebot`, `user`, `system`, `copilot`)_
             - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
             - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
-- Errors: `400`, `403`
+  - `broadcasts` — array — Days of x-hoppers broadcasts that are open now.
+    - _array of_ `BroadcastAnalyticsLiveProgressEvent`
+      - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+      - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+      - `time` — number **(required)**
+      - `company` — string **(required)** _(minLen=3; maxLen=30)_
+      - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+      - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+      - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+      - `transcriptionLanguage` — string
+      - `event` — object **(required)**
+      - `start` — string **(required)**
+      - `participants` — array **(required)** — People in the broadcast now.
+        - _array of_ `ConferenceParticipant`
+          - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+          - `role` — string _(enum: `CLIENT`, `AGENT`)_
+          - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+          - `name` — string
+          - `email` — string
+          - `phone` — string
+          - `department` — string
+          - `company` — string _(minLen=3; maxLen=30)_
+          - `pbxSerial` — string
+          - `pbxExtension` — string
+          - `pbxGroupId` — string
+          - `xbsId` — string
+          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+      - `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
+        - _array of_ `string`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/stream/events/consume`
 
@@ -1744,6 +1846,106 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - _array of_ `ConferenceSpeakerTime`
               - `jid` — string **(required)**
               - `speakerTime` — number **(required)**
+      - **`xhopTranscription`**
+        - `xhopTranscription` — XhopTranscriptionConsumeEvent **(required)**
+          - `id` — string — pbx-data-engine's event id: the extension.
+          - `time` — number **(required)**
+          - `pbx` — string — Serial of the PBX.
+          - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+          - `type` — object **(required)**
+          - `data` — XhopTranscriptionConsumeEventData **(required)**
+            - `broadcastId` — string **(required)**
+            - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+            - `timeZone` — string — IANA time zone of the PBX. The broadcast day closes at its local midnight.
+            - `extension` — string **(required)**
+            - `name` — string — Added by pbx-data-engine to every XHOP event with an extension.
+            - `email` — string
+            - `department` — string
+            - `pbxGroupId` — string
+            - `chunkId` — string **(required)** — `<utterance id>_<chunk id>`: the same for the partial and the final text of a chunk.
+            - `language` — string
+            - `text` — string **(required)** — Never empty: pbx-data-engine sends no chunk without words, and no chunk of the PBX's own voice except `*CLOSE THE BROADCAST DAY*` of speaker `system`, which closes the day.
+            - `final` — boolean **(required)** — False for a partial text; the final text of the same chunk replaces it. A partial text is shown in Live only; the first final text opens the day. `ConsumeEvent` rejects a chunk without it.
+            - `start` — number
+            - `end` — number
+            - `sentiment` — string — This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `conversation.general.structures` instead. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`; deprecated)_
+      - **`xhopJoin`**
+        - `xhopJoin` — XhopJoinConsumeEvent **(required)**
+          - `id` — string — pbx-data-engine's event id: the extension.
+          - `time` — number **(required)**
+          - `pbx` — string — Serial of the PBX.
+          - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+          - `type` — object **(required)**
+          - `data` — XhopJoinConsumeEventData **(required)**
+            - `broadcastId` — string **(required)**
+            - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+            - `extension` — string **(required)**
+            - `timeZone` — string — IANA time zone of the PBX.
+            - `name` — string
+            - `deviceId` — string
+            - `userAgent` — string
+            - `battery_level` — number — Battery level of a W-AIR device, -1 when unknown.
+      - **`xhopLeave`**
+        - `xhopLeave` — XhopLeaveConsumeEvent **(required)**
+          - `id` — string — pbx-data-engine's event id: the extension.
+          - `time` — number **(required)**
+          - `pbx` — string — Serial of the PBX.
+          - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+          - `type` — object **(required)**
+          - `data` — XhopLeaveConsumeEventData **(required)**
+            - `broadcastId` — string **(required)**
+            - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+            - `extension` — string **(required)**
+            - `name` — string
+            - `deviceId` — string
+            - `userAgent` — string
+            - `battery_level` — number — Battery level of a W-AIR device, -1 when unknown.
+            - `duration` — number — Seconds in the broadcast. Absent when pbx-data-engine does not know the join, e.g. after its restart.
+      - **`xhopTalkEnd`**
+        - `xhopTalkEnd` — XhopTalkEndConsumeEvent **(required)**
+          - `id` — string — pbx-data-engine's event id: the extension.
+          - `time` — number **(required)**
+          - `pbx` — string — Serial of the PBX.
+          - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+          - `type` — object **(required)**
+          - `data` — XhopTalkEndConsumeEventData **(required)**
+            - `broadcastId` — string **(required)**
+            - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+            - `extension` — string **(required)**
+            - `name` — string
+            - `duration` — number — Seconds of speaking.
+      - **`xhopNotification`**
+        - `xhopNotification` — XhopNotificationConsumeEvent **(required)** — A smart notification of the broadcast: an announcement, a call or a private message. Its `id` is the notification's request id, not an extension.
+          - `id` — string — pbx-data-engine's event id: the extension.
+          - `time` — number **(required)**
+          - `pbx` — string — Serial of the PBX.
+          - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+          - `type` — object **(required)**
+          - `data` — XhopNotificationConsumeEventData **(required)**
+            - `broadcastId` — string — The broadcast id. Either this or `conf_id` is present.
+            - `conf_id` — string — The broadcast id as older PBXs send it.
+            - `broadcast_name` — string
+            - `broadcast_message` — string **(required)** — The text that was spoken.
+            - `notification_type` — string **(required)** — `BroadcastMessage`, `Call`, `VideoCall` or `PrivateMessage`.
+            - `event` — string — Free text of the sender.
+            - `from` — string — Free text of the sender.
+            - `origin` — string — Free text of the sender.
+            - `status` — string — `Completed`, `Missed`, `Expired`, `Failed`, or the status set by whoever cancelled it.
+            - `extension` — string — Who accepted it.
+            - `name` — string — The name of who accepted it.
+            - `request_timestamp` — number — Received, epoch ms.
+            - `queue_out_timestamp` — number — First played, epoch ms; absent when it was never played.
+            - `response_timestamp` — number — Ended, epoch ms.
+            - `skills` — array — The departments it was sent to.
+              - _array of_ `string`
+            - `text_in_chat` — boolean — The text is transcribed into the chat of the broadcast.
+            - `custom_rid` — string — Present only when the request that created the notification carried a customer request id (`customRid`). Not read by the store-day pipeline; passed through to consumers of the event.
+            - `queue_in_position` — number — Present only on a notification that went through the broadcast's queue, which a private message does not: its place in the queue when it was added, 1 for the next to play. Not read by the store-day pipeline; passed through to consumers of the event.
+            - `cancel_reason` — string — Present only when the notification was cancelled, e.g. `missed` or `answered_by:<name>` for a call that ended or was answered elsewhere before anyone accepted it. Not read by the store-day pipeline; passed through to consumers of the event.
+            - `play_frequency` — number — Seconds between two plays of the announcement while nobody has accepted it. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+            - `confirmation_timeout` — number — Seconds the announcement waits to be accepted after its first play; 0 when it needs no acceptance. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+            - `queue_timeout` — number — Seconds the notification may wait in the broadcast's queue before it expires unplayed. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+            - `priority` — number — Order in the broadcast's queue: a higher number plays first, 0 by default. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
       - **`chatMessage`**
         - `chatMessage` — ChatMessageConsumeEvent **(required)**
           - `type` — object **(required)**
@@ -2332,7 +2534,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
             - `end` — number **(required)**
             - `language` — string
             - `languageDetection` — string — Specifies whether language detection is automatically performed or disabled _(enum: `auto`, `off`)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/stream/events/describe`
 
@@ -2887,7 +3089,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
               - _(nesting depth limit — see `CallFlowAttachmentDestination` in the Schemas appendix)_
           - `type` — array
             - _array of_ `string`
-        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+        - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
     - `endCause` — string
     - `endCauseStr` — string
     - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -3875,6 +4077,128 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `pbxGroupId` — string
         - `xbsId` — string
         - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+  - `BroadcastAnalyticsLiveProgressEvent` — BroadcastAnalyticsLiveProgressEvent
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+    - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+    - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+    - `transcriptionLanguage` — string
+    - `event` — object **(required)**
+    - `start` — string **(required)**
+    - `participants` — array **(required)** — People in the broadcast now.
+      - _array of_ `ConferenceParticipant`
+        - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+        - `role` — string _(enum: `CLIENT`, `AGENT`)_
+        - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+        - `name` — string
+        - `email` — string
+        - `phone` — string
+        - `department` — string
+        - `company` — string _(minLen=3; maxLen=30)_
+        - `pbxSerial` — string
+        - `pbxExtension` — string
+        - `pbxGroupId` — string
+        - `xbsId` — string
+        - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+    - `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
+      - _array of_ `string`
+  - `BroadcastAnalyticsLiveCompleteEvent` — BroadcastAnalyticsLiveCompleteEvent
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `event` — object **(required)**
+  - `BroadcastAnalyticsLiveTranscriptionEvent` — BroadcastAnalyticsLiveTranscriptionEvent
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `event` — object **(required)**
+    - `broadcastStartTime` — number **(required)**
+    - `transcriptionStartTime` — number **(required)**
+    - `chunk` — ConferenceTranscriptionChunk **(required)**
+      - `id` — string **(required)**
+      - `time` — number **(required)**
+      - `jid` — string **(required)**
+      - `text` — string **(required)**
+      - `language` — string
+      - `isFinal` — boolean **(required)**
+      - `start` — number **(required)**
+      - `end` — number **(required)**
+      - `sentiment` — string — Sentiment label for a transcription chunk. Shared between calls and conferences. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`)_
+    - `participant` — ConferenceParticipant
+      - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+      - `role` — string _(enum: `CLIENT`, `AGENT`)_
+      - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+      - `name` — string
+      - `email` — string
+      - `phone` — string
+      - `department` — string
+      - `company` — string _(minLen=3; maxLen=30)_
+      - `pbxSerial` — string
+      - `pbxExtension` — string
+      - `pbxGroupId` — string
+      - `xbsId` — string
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+  - `BroadcastAnalyticsRecordEvent` — BroadcastAnalyticsRecordEvent
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+    - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+    - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+    - `transcriptionLanguage` — string
+    - `pbx` — string
+    - `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+    - `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+    - `duration` — number **(required)**
+    - `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+      - _array of_ `ConferenceAnalyticsRecordParticipant`
+        - `jid` — string **(required)**
+        - `info` — ConferenceParticipant **(required)**
+          - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+          - `role` — string _(enum: `CLIENT`, `AGENT`)_
+          - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+          - `name` — string
+          - `email` — string
+          - `phone` — string
+          - `department` — string
+          - `company` — string _(minLen=3; maxLen=30)_
+          - `pbxSerial` — string
+          - `pbxExtension` — string
+          - `pbxGroupId` — string
+          - `xbsId` — string
+          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+        - `totalDuration` — number **(required)**
+        - `totalSpeakDuration` — number **(required)**
+        - `joinTime` — number **(required)**
+    - `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+    - `type` — object **(required)**
+  - `BroadcastAnalyticsTranscriptionRecordEvent` — BroadcastAnalyticsTranscriptionRecordEvent
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `transcriptions` — array **(required)** — A chunk whose `jid` is `system`, or starts with `system:`, is an automatic announcement played to the staff; it has no participant.
+      - _array of_ `ConferenceTranscription`
+        - `start` — number **(required)**
+        - `end` — number **(required)**
+        - `chunks` — ConferenceTranscriptionChunksMap **(required)**
+          - _map of_ `ConferenceTranscriptionChunk`
+            - `id` — string **(required)**
+            - `time` — number **(required)**
+            - `jid` — string **(required)**
+            - `text` — string **(required)**
+            - `language` — string
+            - `isFinal` — boolean **(required)**
+            - `start` — number **(required)**
+            - `end` — number **(required)**
+            - `sentiment` — string — Sentiment label for a transcription chunk. Shared between calls and conferences. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`)_
+    - `type` — object **(required)**
   - `PresenceAnalyticsStatusEvent` — PresenceAnalyticsStatusEvent
     - `id` — string
     - `ext` — string
@@ -4918,7 +5242,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
               - _(nesting depth limit — see `CallFlowAttachmentDestination` in the Schemas appendix)_
             - `type` — array
               - _array of_ `string`
-          - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+          - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
       - `endCause` — string
       - `endCauseStr` — string
       - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -5068,7 +5392,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
-        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+        - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
       - `chunks` — array **(required)**
         - _array of_ `TranscriptionTextChunk`
           - `id` — string **(required)**
@@ -5215,7 +5539,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
-        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+        - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
       - `transcription` — string **(required)**
   - `WebhookCallAnnotationsCompletedEvent` — WebhookCallAnnotationsCompletedEvent
     - `id` — string **(required)**
@@ -5356,7 +5680,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
-        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+        - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
       - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
         - _array of_ `Annotation`
           - `id` — string **(required)** — Identity of this emission. Annotations are applied once per id: re-sending one already recorded on the conversation is ignored.
@@ -5517,7 +5841,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
-        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+        - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
       - `insights` — array **(required)**
         - _array of_ `ProjectionInsights`
           - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
@@ -5667,7 +5991,7 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
         - `licenses` — array **(required)**
           - _array of_ `License`
         - `type` — object **(required)**
-        - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+        - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
       - `summary` — TranscriptionSummary **(required)**
         - `title` — string
         - `brief` — string
@@ -7733,10 +8057,11 @@ Consumes and processes stream events for calls, conferences, chats, SMS, WhatsAp
   - `CallEventType` — string _(enum: `CallAnalyticsLiveProgressEvent`, `CallAnalyticsLiveCompleteEvent`, `CallAnalyticsLiveInterruptedEvent`, `CallAnalyticsLiveAnnotationEvent`, `CallAnalyticsLiveTranscriptionEvent`, `CallAnalyticsRecordEvent`, `CallAnalyticsAnnotationsRecordEvent`, `CallAnalyticsTranscriptionRecordEvent`, `CallAnalyticsCostRecordEvent`)_
   - `ConferenceEventType` — string _(enum: `ConferenceAnalyticsLiveProgressEvent`, `ConferenceAnalyticsLiveCompleteEvent`, `ConferenceAnalyticsLiveInterruptedEvent`, `ConferenceAnalyticsLiveAnnotationEvent`, `ConferenceAnalyticsLiveTranscriptionEvent`, `ConferenceAnalyticsLiveJoinEvent`, `ConferenceAnalyticsLiveLeaveEvent`, `ConferenceAnalyticsRecordEvent`, `ConferenceAnalyticsAnnotationsRecordEvent`, `ConferenceAnalyticsTranscriptionRecordEvent`)_
   - `ChatEventType` — string _(enum: `ChatAnalyticsLiveCompleteEvent`, `ChatAnalyticsLiveInterruptedEvent`, `ChatAnalyticsLiveProgressEvent`, `ChatAnalyticsLiveAnnotationEvent`, `ChatAnalyticsLiveTranscriptionEvent`, `ChatAnalyticsManagerMissedEvent`, `ChatAnalyticsRecordEvent`, `ChatAnalyticsAnnotationsRecordEvent`, `ChatAnalyticsTranscriptionRecordEvent`)_
+  - `BroadcastEventType` — string _(enum: `BroadcastAnalyticsLiveProgressEvent`, `BroadcastAnalyticsLiveCompleteEvent`, `BroadcastAnalyticsLiveTranscriptionEvent`, `BroadcastAnalyticsRecordEvent`, `BroadcastAnalyticsTranscriptionRecordEvent`)_
   - `PresenceEventType` — string _(enum: `PresenceAnalyticsStatusEvent`, `PresenceAnalyticsConferenceEvent`, `PresenceAnalyticsTelephonyEvent`)_
   - `ServiceEventType` — string _(enum: `ServiceAnalyticsLiveProgressEvent`, `ServiceAnalyticsLiveCompleteEvent`, `ServiceAgentsStatusAnalyticsRecordEvent`, `ServiceStatsSnapshotEvent`)_
   - `ServiceCallEventType` — string _(enum: `ServiceCallAnalyticsLiveProgressEvent`, `ServiceCallAnalyticsLiveCompleteEvent`, `ServiceCallAnalyticsRecordEvent`)_
-- Errors: `400`
+- Errors: `400`, `401`
 
 #### `POST` `/v2/stream/presence/query`
 
@@ -7763,7 +8088,7 @@ Retrieves the presence of a single user using specified query. If no presence in
     - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
     - `telephony` — string _(enum: `REGISTERED`, `UNREGISTERED`, `RINGING`, `TALKING`, `RT`)_
     - `seen` — string — The string shows the time the user was last seen. (example: 2024-08-08T17:16:00Z).
-- Errors: `400`, `404`
+- Errors: `400`, `401`, `404`
 
 #### `POST` `/v2/stream/presence/query_multiple`
 
@@ -7792,7 +8117,7 @@ Retrieves users presences
       - `source` — string — What set the user status, as the PBX reported it (example: wp). Empty when the PBX reported none.
       - `telephony` — string _(enum: `REGISTERED`, `UNREGISTERED`, `RINGING`, `TALKING`, `RT`)_
       - `seen` — string — The string shows the time the user was last seen. (example: 2024-08-08T17:16:00Z).
-- Errors: `400`
+- Errors: `400`, `401`
 
 #### `POST` `/v2/stream/presence/update_last_seen`
 
@@ -7802,7 +8127,7 @@ Updates the user's last seen presence information.
 - **Scopes**: `stream:UpdatePresenceLastSeen`
 - **Parameters**
   - `user` (query) — string — The unique identifier of the user when a service token is used. _(minLen=12; maxLen=12)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/stream/services`
 
@@ -7830,7 +8155,7 @@ Retrieves a list of active services of the company.
           - `name` — string — The user's display name.
           - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
           - `userLicense` — string — The member's x-bees licence as the PBX reports it (basic, uc, business, premium); absent on PBXs that do not report it.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/stream/services/stats`
 
@@ -7928,11 +8253,11 @@ Retrieves live snapshot plus statistics for the requested lookback window. Perio
             - `ringSumMs` — number **(required)**
             - `ringCount` — number **(required)**
             - `maxWaitMs` — number **(required)** — The longest ended wait of the bucket; across buckets or services take the greatest, not the sum.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 ### Schemas appendix — Stream API
 
-<details><summary>452 component schemas</summary>
+<details><summary>471 component schemas</summary>
 
 **`ActionElement`**
 
@@ -8064,6 +8389,134 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 **`BotSessionTimeoutMinutes`**
 
 - number _(enum: `15`, `30`, `60`, `120`)_
+
+**`BroadcastAnalyticsLiveCompleteEvent`**
+
+- `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+- `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+- `time` — number **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `event` — object **(required)**
+
+**`BroadcastAnalyticsLiveProgressEvent`**
+
+- `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+- `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+- `time` — number **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+- `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+- `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+- `transcriptionLanguage` — string
+- `event` — object **(required)**
+- `start` — string **(required)**
+- `participants` — array **(required)** — People in the broadcast now.
+  - _array of_ `ConferenceParticipant`
+    - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+    - `role` — string _(enum: `CLIENT`, `AGENT`)_
+    - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+    - `name` — string
+    - `email` — string
+    - `phone` — string
+    - `department` — string
+    - `company` — string _(minLen=3; maxLen=30)_
+    - `pbxSerial` — string
+    - `pbxExtension` — string
+    - `pbxGroupId` — string
+    - `xbsId` — string
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+- `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
+  - _array of_ `string`
+
+**`BroadcastAnalyticsLiveTranscriptionEvent`**
+
+- `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+- `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+- `time` — number **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `event` — object **(required)**
+- `broadcastStartTime` — number **(required)**
+- `transcriptionStartTime` — number **(required)**
+- `chunk` — ConferenceTranscriptionChunk **(required)**
+  - `id` — string **(required)**
+  - `time` — number **(required)**
+  - `jid` — string **(required)**
+  - `text` — string **(required)**
+  - `language` — string
+  - `isFinal` — boolean **(required)**
+  - `start` — number **(required)**
+  - `end` — number **(required)**
+  - `sentiment` — string — Sentiment label for a transcription chunk. Shared between calls and conferences. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`)_
+- `participant` — ConferenceParticipant
+  - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+  - `role` — string _(enum: `CLIENT`, `AGENT`)_
+  - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+  - `name` — string
+  - `email` — string
+  - `phone` — string
+  - `department` — string
+  - `company` — string _(minLen=3; maxLen=30)_
+  - `pbxSerial` — string
+  - `pbxExtension` — string
+  - `pbxGroupId` — string
+  - `xbsId` — string
+  - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+
+**`BroadcastAnalyticsRecordEvent`**
+
+- `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+- `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+- `time` — number **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+- `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+- `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+- `transcriptionLanguage` — string
+- `pbx` — string
+- `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+- `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+- `duration` — number **(required)**
+- `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+  - _array of_ `ConferenceAnalyticsRecordParticipant`
+    - `jid` — string **(required)**
+    - `info` — ConferenceParticipant **(required)**
+      - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+      - `role` — string _(enum: `CLIENT`, `AGENT`)_
+      - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+      - `name` — string
+      - `email` — string
+      - `phone` — string
+      - `department` — string
+      - `company` — string _(minLen=3; maxLen=30)_
+      - `pbxSerial` — string
+      - `pbxExtension` — string
+      - `pbxGroupId` — string
+      - `xbsId` — string
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+    - `totalDuration` — number **(required)**
+    - `totalSpeakDuration` — number **(required)**
+    - `joinTime` — number **(required)**
+- `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+- `type` — object **(required)**
+
+**`BroadcastAnalyticsTranscriptionRecordEvent`**
+
+- `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+- `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+- `time` — number **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `transcriptions` — array **(required)** — A chunk whose `jid` is `system`, or starts with `system:`, is an automatic announcement played to the staff; it has no participant.
+  - _array of_ `ConferenceTranscription`
+    - `start` — number **(required)**
+    - `end` — number **(required)**
+    - `chunks` — ConferenceTranscriptionChunksMap **(required)**
+      - _map of_ `ConferenceTranscriptionChunk`
+        - _(nesting depth limit — see `ConferenceTranscriptionChunk` in the Schemas appendix)_
+- `type` — object **(required)**
+
+**`BroadcastEventType`**
+
+- string _(enum: `BroadcastAnalyticsLiveProgressEvent`, `BroadcastAnalyticsLiveCompleteEvent`, `BroadcastAnalyticsLiveTranscriptionEvent`, `BroadcastAnalyticsRecordEvent`, `BroadcastAnalyticsTranscriptionRecordEvent`)_
 
 **`ButtonActionHandler`**
 
@@ -8713,7 +9166,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
         - _(nesting depth limit — see `CallFlowAttachmentDestination` in the Schemas appendix)_
       - `type` — array
         - _array of_ `string`
-    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 - `endCause` — string
 - `endCauseStr` — string
 - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -8873,7 +9326,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
       - `groupName` — string
   - `type` — array
     - _array of_ `string`
-- `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+- `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`CallAnalyticsTranscriptionRecordEvent`**
 
@@ -9191,10 +9644,6 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 **`CallFlowAttachmentType`**
 
 - string _(enum: `VOICEMAIL`, `FAX`)_
-
-**`CallFlowCalleeStatus`**
-
-- string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
 
 **`CallFlowConsumeParticipant`**
 
@@ -9522,7 +9971,7 @@ _Payload for completed call transcription event with CDS reference._
 - `licenses` — array **(required)**
   - _array of_ `License`
 - `type` — object **(required)**
-- `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+- `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`CallRecordOwner`**
 
@@ -10094,6 +10543,10 @@ _RTP statistics grouped by caller and callee legs._
 - `consultationOf` — string — The call that this call is a consultation for, as a PBX LinkedID without the company prefix. Present on the flow that rings the target of an attended transfer; absent on other flows and other calls.
 - `licenses` — array
   - _array of_ `License`
+
+**`CallStatusForCallee`**
+
+- string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`CallTranscribeConsumeEvent`**
 
@@ -13081,6 +13534,106 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `data` — array **(required)**
         - _array of_ `ConferenceSpeakerTime`
           - _(nesting depth limit — see `ConferenceSpeakerTime` in the Schemas appendix)_
+  - **`xhopTranscription`**
+    - `xhopTranscription` — XhopTranscriptionConsumeEvent **(required)**
+      - `id` — string — pbx-data-engine's event id: the extension.
+      - `time` — number **(required)**
+      - `pbx` — string — Serial of the PBX.
+      - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+      - `type` — object **(required)**
+      - `data` — XhopTranscriptionConsumeEventData **(required)**
+        - `broadcastId` — string **(required)**
+        - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+        - `timeZone` — string — IANA time zone of the PBX. The broadcast day closes at its local midnight.
+        - `extension` — string **(required)**
+        - `name` — string — Added by pbx-data-engine to every XHOP event with an extension.
+        - `email` — string
+        - `department` — string
+        - `pbxGroupId` — string
+        - `chunkId` — string **(required)** — `<utterance id>_<chunk id>`: the same for the partial and the final text of a chunk.
+        - `language` — string
+        - `text` — string **(required)** — Never empty: pbx-data-engine sends no chunk without words, and no chunk of the PBX's own voice except `*CLOSE THE BROADCAST DAY*` of speaker `system`, which closes the day.
+        - `final` — boolean **(required)** — False for a partial text; the final text of the same chunk replaces it. A partial text is shown in Live only; the first final text opens the day. `ConsumeEvent` rejects a chunk without it.
+        - `start` — number
+        - `end` — number
+        - `sentiment` — string — This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `conversation.general.structures` instead. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`; deprecated)_
+  - **`xhopJoin`**
+    - `xhopJoin` — XhopJoinConsumeEvent **(required)**
+      - `id` — string — pbx-data-engine's event id: the extension.
+      - `time` — number **(required)**
+      - `pbx` — string — Serial of the PBX.
+      - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+      - `type` — object **(required)**
+      - `data` — XhopJoinConsumeEventData **(required)**
+        - `broadcastId` — string **(required)**
+        - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+        - `extension` — string **(required)**
+        - `timeZone` — string — IANA time zone of the PBX.
+        - `name` — string
+        - `deviceId` — string
+        - `userAgent` — string
+        - `battery_level` — number — Battery level of a W-AIR device, -1 when unknown.
+  - **`xhopLeave`**
+    - `xhopLeave` — XhopLeaveConsumeEvent **(required)**
+      - `id` — string — pbx-data-engine's event id: the extension.
+      - `time` — number **(required)**
+      - `pbx` — string — Serial of the PBX.
+      - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+      - `type` — object **(required)**
+      - `data` — XhopLeaveConsumeEventData **(required)**
+        - `broadcastId` — string **(required)**
+        - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+        - `extension` — string **(required)**
+        - `name` — string
+        - `deviceId` — string
+        - `userAgent` — string
+        - `battery_level` — number — Battery level of a W-AIR device, -1 when unknown.
+        - `duration` — number — Seconds in the broadcast. Absent when pbx-data-engine does not know the join, e.g. after its restart.
+  - **`xhopTalkEnd`**
+    - `xhopTalkEnd` — XhopTalkEndConsumeEvent **(required)**
+      - `id` — string — pbx-data-engine's event id: the extension.
+      - `time` — number **(required)**
+      - `pbx` — string — Serial of the PBX.
+      - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+      - `type` — object **(required)**
+      - `data` — XhopTalkEndConsumeEventData **(required)**
+        - `broadcastId` — string **(required)**
+        - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+        - `extension` — string **(required)**
+        - `name` — string
+        - `duration` — number — Seconds of speaking.
+  - **`xhopNotification`**
+    - `xhopNotification` — XhopNotificationConsumeEvent **(required)** — A smart notification of the broadcast: an announcement, a call or a private message. Its `id` is the notification's request id, not an extension.
+      - `id` — string — pbx-data-engine's event id: the extension.
+      - `time` — number **(required)**
+      - `pbx` — string — Serial of the PBX.
+      - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+      - `type` — object **(required)**
+      - `data` — XhopNotificationConsumeEventData **(required)**
+        - `broadcastId` — string — The broadcast id. Either this or `conf_id` is present.
+        - `conf_id` — string — The broadcast id as older PBXs send it.
+        - `broadcast_name` — string
+        - `broadcast_message` — string **(required)** — The text that was spoken.
+        - `notification_type` — string **(required)** — `BroadcastMessage`, `Call`, `VideoCall` or `PrivateMessage`.
+        - `event` — string — Free text of the sender.
+        - `from` — string — Free text of the sender.
+        - `origin` — string — Free text of the sender.
+        - `status` — string — `Completed`, `Missed`, `Expired`, `Failed`, or the status set by whoever cancelled it.
+        - `extension` — string — Who accepted it.
+        - `name` — string — The name of who accepted it.
+        - `request_timestamp` — number — Received, epoch ms.
+        - `queue_out_timestamp` — number — First played, epoch ms; absent when it was never played.
+        - `response_timestamp` — number — Ended, epoch ms.
+        - `skills` — array — The departments it was sent to.
+          - _array of_ `string`
+        - `text_in_chat` — boolean — The text is transcribed into the chat of the broadcast.
+        - `custom_rid` — string — Present only when the request that created the notification carried a customer request id (`customRid`). Not read by the store-day pipeline; passed through to consumers of the event.
+        - `queue_in_position` — number — Present only on a notification that went through the broadcast's queue, which a private message does not: its place in the queue when it was added, 1 for the next to play. Not read by the store-day pipeline; passed through to consumers of the event.
+        - `cancel_reason` — string — Present only when the notification was cancelled, e.g. `missed` or `answered_by:<name>` for a call that ended or was answered elsewhere before anyone accepted it. Not read by the store-day pipeline; passed through to consumers of the event.
+        - `play_frequency` — number — Seconds between two plays of the announcement while nobody has accepted it. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+        - `confirmation_timeout` — number — Seconds the announcement waits to be accepted after its first play; 0 when it needs no acceptance. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+        - `queue_timeout` — number — Seconds the notification may wait in the broadcast's queue before it expires unplayed. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+        - `priority` — number — Order in the broadcast's queue: a higher number plays first, 0 by default. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
   - **`chatMessage`**
     - `chatMessage` — ChatMessageConsumeEvent **(required)**
       - `type` — object **(required)**
@@ -13793,6 +14346,56 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `data` — array **(required)**
           - _(nesting depth limit — see `ConferenceSpeakerTime` in the Schemas appendix)_
+    - **`xhopTranscription`**
+      - `xhopTranscription` — XhopTranscriptionConsumeEvent **(required)**
+        - `id` — string — pbx-data-engine's event id: the extension.
+        - `time` — number **(required)**
+        - `pbx` — string — Serial of the PBX.
+        - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+        - `type` — object **(required)**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `data` — XhopTranscriptionConsumeEventData **(required)**
+          - _(nesting depth limit — see `XhopTranscriptionConsumeEventData` in the Schemas appendix)_
+    - **`xhopJoin`**
+      - `xhopJoin` — XhopJoinConsumeEvent **(required)**
+        - `id` — string — pbx-data-engine's event id: the extension.
+        - `time` — number **(required)**
+        - `pbx` — string — Serial of the PBX.
+        - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+        - `type` — object **(required)**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `data` — XhopJoinConsumeEventData **(required)**
+          - _(nesting depth limit — see `XhopJoinConsumeEventData` in the Schemas appendix)_
+    - **`xhopLeave`**
+      - `xhopLeave` — XhopLeaveConsumeEvent **(required)**
+        - `id` — string — pbx-data-engine's event id: the extension.
+        - `time` — number **(required)**
+        - `pbx` — string — Serial of the PBX.
+        - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+        - `type` — object **(required)**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `data` — XhopLeaveConsumeEventData **(required)**
+          - _(nesting depth limit — see `XhopLeaveConsumeEventData` in the Schemas appendix)_
+    - **`xhopTalkEnd`**
+      - `xhopTalkEnd` — XhopTalkEndConsumeEvent **(required)**
+        - `id` — string — pbx-data-engine's event id: the extension.
+        - `time` — number **(required)**
+        - `pbx` — string — Serial of the PBX.
+        - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+        - `type` — object **(required)**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `data` — XhopTalkEndConsumeEventData **(required)**
+          - _(nesting depth limit — see `XhopTalkEndConsumeEventData` in the Schemas appendix)_
+    - **`xhopNotification`**
+      - `xhopNotification` — XhopNotificationConsumeEvent **(required)** — A smart notification of the broadcast: an announcement, a call or a private message. Its `id` is the notification's request id, not an extension.
+        - `id` — string — pbx-data-engine's event id: the extension.
+        - `time` — number **(required)**
+        - `pbx` — string — Serial of the PBX.
+        - `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+        - `type` — object **(required)**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `data` — XhopNotificationConsumeEventData **(required)**
+          - _(nesting depth limit — see `XhopNotificationConsumeEventData` in the Schemas appendix)_
     - **`chatMessage`**
       - `chatMessage` — ChatMessageConsumeEvent **(required)**
         - `type` — object **(required)**
@@ -14451,7 +15054,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `CallFlowAttachment` in the Schemas appendix)_
       - `notifications` — CallFlowNotifications
         - _(nesting depth limit — see `CallFlowNotifications` in the Schemas appendix)_
-      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - `endCause` — string
   - `endCauseStr` — string
   - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -15080,6 +15683,107 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
       - `pbxGroupId` — string
       - `xbsId` — string
       - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+- `BroadcastAnalyticsLiveProgressEvent` — BroadcastAnalyticsLiveProgressEvent
+  - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+  - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+  - `time` — number **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+  - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+  - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+  - `transcriptionLanguage` — string
+  - `event` — object **(required)**
+  - `start` — string **(required)**
+  - `participants` — array **(required)** — People in the broadcast now.
+    - _array of_ `ConferenceParticipant`
+      - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+      - `role` — string _(enum: `CLIENT`, `AGENT`)_
+      - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+      - `name` — string
+      - `email` — string
+      - `phone` — string
+      - `department` — string
+      - `company` — string _(minLen=3; maxLen=30)_
+      - `pbxSerial` — string
+      - `pbxExtension` — string
+      - `pbxGroupId` — string
+      - `xbsId` — string
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+  - `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
+    - _array of_ `string`
+- `BroadcastAnalyticsLiveCompleteEvent` — BroadcastAnalyticsLiveCompleteEvent
+  - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+  - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+  - `time` — number **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `event` — object **(required)**
+- `BroadcastAnalyticsLiveTranscriptionEvent` — BroadcastAnalyticsLiveTranscriptionEvent
+  - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+  - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+  - `time` — number **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `event` — object **(required)**
+  - `broadcastStartTime` — number **(required)**
+  - `transcriptionStartTime` — number **(required)**
+  - `chunk` — ConferenceTranscriptionChunk **(required)**
+    - `id` — string **(required)**
+    - `time` — number **(required)**
+    - `jid` — string **(required)**
+    - `text` — string **(required)**
+    - `language` — string
+    - `isFinal` — boolean **(required)**
+    - `start` — number **(required)**
+    - `end` — number **(required)**
+    - `sentiment` — string — Sentiment label for a transcription chunk. Shared between calls and conferences. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`)_
+  - `participant` — ConferenceParticipant
+    - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+    - `role` — string _(enum: `CLIENT`, `AGENT`)_
+    - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+    - `name` — string
+    - `email` — string
+    - `phone` — string
+    - `department` — string
+    - `company` — string _(minLen=3; maxLen=30)_
+    - `pbxSerial` — string
+    - `pbxExtension` — string
+    - `pbxGroupId` — string
+    - `xbsId` — string
+    - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+- `BroadcastAnalyticsRecordEvent` — BroadcastAnalyticsRecordEvent
+  - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+  - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+  - `time` — number **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+  - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+  - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+  - `transcriptionLanguage` — string
+  - `pbx` — string
+  - `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+  - `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+  - `duration` — number **(required)**
+  - `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+    - _array of_ `ConferenceAnalyticsRecordParticipant`
+      - `jid` — string **(required)**
+      - `info` — ConferenceParticipant **(required)**
+        - _(nesting depth limit — see `ConferenceParticipant` in the Schemas appendix)_
+      - `totalDuration` — number **(required)**
+      - `totalSpeakDuration` — number **(required)**
+      - `joinTime` — number **(required)**
+  - `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+  - `type` — object **(required)**
+- `BroadcastAnalyticsTranscriptionRecordEvent` — BroadcastAnalyticsTranscriptionRecordEvent
+  - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+  - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+  - `time` — number **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `transcriptions` — array **(required)** — A chunk whose `jid` is `system`, or starts with `system:`, is an automatic announcement played to the staff; it has no participant.
+    - _array of_ `ConferenceTranscription`
+      - `start` — number **(required)**
+      - `end` — number **(required)**
+      - `chunks` — ConferenceTranscriptionChunksMap **(required)**
+        - _(nesting depth limit — see `ConferenceTranscriptionChunksMap` in the Schemas appendix)_
+  - `type` — object **(required)**
 - `PresenceAnalyticsStatusEvent` — PresenceAnalyticsStatusEvent
   - `id` — string
   - `ext` — string
@@ -15605,7 +16309,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
     - `chunks` — array **(required)**
       - _array of_ `TranscriptionTextChunk`
         - _(nesting depth limit — see `TranscriptionTextChunk` in the Schemas appendix)_
@@ -15682,7 +16386,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
     - `transcription` — string **(required)**
 - `WebhookCallAnnotationsCompletedEvent` — WebhookCallAnnotationsCompletedEvent
   - `id` — string **(required)**
@@ -15757,7 +16461,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
     - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
       - _array of_ `Annotation`
         - _(nesting depth limit — see `Annotation` in the Schemas appendix)_
@@ -15834,7 +16538,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
     - `insights` — array **(required)**
       - _array of_ `ProjectionInsights`
         - _(nesting depth limit — see `ProjectionInsights` in the Schemas appendix)_
@@ -15911,7 +16615,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
         - _(nesting depth limit — see `License` in the Schemas appendix)_
       - `type` — object **(required)**
         - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
     - `summary` — TranscriptionSummary **(required)**
       - `title` — string
       - `brief` — string
@@ -17209,6 +17913,7 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
 - `CallEventType` — string _(enum: `CallAnalyticsLiveProgressEvent`, `CallAnalyticsLiveCompleteEvent`, `CallAnalyticsLiveInterruptedEvent`, `CallAnalyticsLiveAnnotationEvent`, `CallAnalyticsLiveTranscriptionEvent`, `CallAnalyticsRecordEvent`, `CallAnalyticsAnnotationsRecordEvent`, `CallAnalyticsTranscriptionRecordEvent`, `CallAnalyticsCostRecordEvent`)_
 - `ConferenceEventType` — string _(enum: `ConferenceAnalyticsLiveProgressEvent`, `ConferenceAnalyticsLiveCompleteEvent`, `ConferenceAnalyticsLiveInterruptedEvent`, `ConferenceAnalyticsLiveAnnotationEvent`, `ConferenceAnalyticsLiveTranscriptionEvent`, `ConferenceAnalyticsLiveJoinEvent`, `ConferenceAnalyticsLiveLeaveEvent`, `ConferenceAnalyticsRecordEvent`, `ConferenceAnalyticsAnnotationsRecordEvent`, `ConferenceAnalyticsTranscriptionRecordEvent`)_
 - `ChatEventType` — string _(enum: `ChatAnalyticsLiveCompleteEvent`, `ChatAnalyticsLiveInterruptedEvent`, `ChatAnalyticsLiveProgressEvent`, `ChatAnalyticsLiveAnnotationEvent`, `ChatAnalyticsLiveTranscriptionEvent`, `ChatAnalyticsManagerMissedEvent`, `ChatAnalyticsRecordEvent`, `ChatAnalyticsAnnotationsRecordEvent`, `ChatAnalyticsTranscriptionRecordEvent`)_
+- `BroadcastEventType` — string _(enum: `BroadcastAnalyticsLiveProgressEvent`, `BroadcastAnalyticsLiveCompleteEvent`, `BroadcastAnalyticsLiveTranscriptionEvent`, `BroadcastAnalyticsRecordEvent`, `BroadcastAnalyticsTranscriptionRecordEvent`)_
 - `PresenceEventType` — string _(enum: `PresenceAnalyticsStatusEvent`, `PresenceAnalyticsConferenceEvent`, `PresenceAnalyticsTelephonyEvent`)_
 - `ServiceEventType` — string _(enum: `ServiceAnalyticsLiveProgressEvent`, `ServiceAnalyticsLiveCompleteEvent`, `ServiceAgentsStatusAnalyticsRecordEvent`, `ServiceStatsSnapshotEvent`)_
 - `ServiceCallEventType` — string _(enum: `ServiceCallAnalyticsLiveProgressEvent`, `ServiceCallAnalyticsLiveCompleteEvent`, `ServiceCallAnalyticsRecordEvent`)_
@@ -17251,6 +17956,70 @@ _This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `co
 **`GetConferenceIdResponseContent`**
 
 - `id` — string **(required)**
+
+**`GetOngoingBroadcastDayTranscriptionResponseContent`**
+
+- `broadcast` — BroadcastAnalyticsLiveProgressEvent **(required)**
+  - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+  - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+  - `time` — number **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+  - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+  - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+  - `transcriptionLanguage` — string
+  - `event` — object **(required)**
+  - `start` — string **(required)**
+  - `participants` — array **(required)** — People in the broadcast now.
+    - _array of_ `ConferenceParticipant`
+      - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+      - `role` — string _(enum: `CLIENT`, `AGENT`)_
+      - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+      - `name` — string
+      - `email` — string
+      - `phone` — string
+      - `department` — string
+      - `company` — string _(minLen=3; maxLen=30)_
+      - `pbxSerial` — string
+      - `pbxExtension` — string
+      - `pbxGroupId` — string
+      - `xbsId` — string
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+  - `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
+    - _array of_ `string`
+- `transcriptions` — array
+  - _array of_ `BroadcastAnalyticsLiveTranscriptionEvent`
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `event` — object **(required)**
+    - `broadcastStartTime` — number **(required)**
+    - `transcriptionStartTime` — number **(required)**
+    - `chunk` — ConferenceTranscriptionChunk **(required)**
+      - `id` — string **(required)**
+      - `time` — number **(required)**
+      - `jid` — string **(required)**
+      - `text` — string **(required)**
+      - `language` — string
+      - `isFinal` — boolean **(required)**
+      - `start` — number **(required)**
+      - `end` — number **(required)**
+      - `sentiment` — string — Sentiment label for a transcription chunk. Shared between calls and conferences. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`)_
+    - `participant` — ConferenceParticipant
+      - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+      - `role` — string _(enum: `CLIENT`, `AGENT`)_
+      - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+      - `name` — string
+      - `email` — string
+      - `phone` — string
+      - `department` — string
+      - `company` — string _(minLen=3; maxLen=30)_
+      - `pbxSerial` — string
+      - `pbxExtension` — string
+      - `pbxGroupId` — string
+      - `xbsId` — string
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
 
 **`GetOngoingCallAnnotationsResponseContent`**
 
@@ -18121,7 +18890,7 @@ _Specifies whether language detection is automatically performed or disabled_
 
 **`LiveEventType`**
 
-- string _(enum: `chat`, `chat_annotation`, `chat_transcription`, `chat_complete`, `chat_interrupted`, `chat_missed`, `call_cost`, `call`, `call_annotation`, `call_complete`, `call_interrupted`, `call_transcription`, … (+15))_
+- string _(enum: `chat`, `chat_annotation`, `chat_transcription`, `chat_complete`, `chat_interrupted`, `chat_missed`, `call_cost`, `call`, `call_annotation`, `call_complete`, `call_interrupted`, `call_transcription`, … (+18))_
 
 **`MatchNotFoundExceptionResponseContent`**
 
@@ -18847,6 +19616,23 @@ _Four differences from the WhatsApp status event this shape was copied from, all
     - `annotationsByKey` — AnnotationsMap — The newest annotation per `AnnotationKey`: the current value of everything the conversation tracks, without reading the history. Keyed annotations only — a one-off annotation appears solely in `annotations`.
       - _map of_ `Annotation`
         - _(nesting depth limit — see `Annotation` in the Schemas appendix)_
+- `broadcasts` — array — Days of x-hoppers broadcasts that are open now.
+  - _array of_ `BroadcastAnalyticsLiveProgressEvent`
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+    - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+    - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+    - `transcriptionLanguage` — string
+    - `event` — object **(required)**
+    - `start` — string **(required)**
+    - `participants` — array **(required)** — People in the broadcast now.
+      - _array of_ `ConferenceParticipant`
+        - _(nesting depth limit — see `ConferenceParticipant` in the Schemas appendix)_
+    - `participantsGroupIds` — array — List of unique group IDs from all participants involved in the conversation
+      - _array of_ `string`
 
 **`QueryPresenceRequestContent`**
 
@@ -19054,7 +19840,7 @@ _Shaped as the Messenger status event, with the same four differences from the W
 
 **`RecordType`**
 
-- string _(enum: `call`, `call_transcription`, `call_annotations`, `conference`, `conference_transcription`, `conference_annotations`, `chat`, `chat_transcription`, `chat_annotations`)_
+- string _(enum: `call`, `call_transcription`, `call_annotations`, `conference`, `conference_transcription`, `conference_annotations`, `chat`, `chat_transcription`, `chat_annotations`, `broadcast`, `broadcast_transcription`)_
 
 **`ServiceAgent`**
 
@@ -20452,6 +21238,10 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `language` — string
   - `languageDetection` — string — Specifies whether language detection is automatically performed or disabled _(enum: `auto`, `off`)_
 
+**`UnauthorizedExceptionResponseContent`**
+
+- `message` — string **(required)**
+
 **`UsageEventType`**
 
 - string _(enum: `USAGE.STT`)_
@@ -20594,7 +21384,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
-    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
     - _array of_ `Annotation`
       - `id` — string **(required)** — Identity of this emission. Annotations are applied once per id: re-sending one already recorded on the conversation is ignored.
@@ -20738,7 +21528,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
-  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+  - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 - `annotations` — array **(required)** — Every annotation recorded on the conversation, oldest first — the history of what was observed, superseded readings of a keyed value included. _(maxItems=250)_
   - _array of_ `Annotation`
     - `id` — string **(required)** — Identity of this emission. Annotations are applied once per id: re-sending one already recorded on the conversation is ignored.
@@ -20834,7 +21624,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
         - _(nesting depth limit — see `CallFlowAttachment` in the Schemas appendix)_
       - `notifications` — CallFlowNotifications
         - _(nesting depth limit — see `CallFlowNotifications` in the Schemas appendix)_
-      - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - `endCause` — string
   - `endCauseStr` — string
   - `endBy` — string **(required)** _(enum: `CALLER`, `CALLEE`)_
@@ -20960,7 +21750,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
-    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - `insights` — array **(required)**
     - _array of_ `ProjectionInsights`
       - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
@@ -21104,7 +21894,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
-  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+  - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 - `insights` — array **(required)**
   - _array of_ `ProjectionInsights`
     - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
@@ -21761,7 +22551,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
-    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - `summary` — TranscriptionSummary **(required)**
     - `title` — string
     - `brief` — string
@@ -21934,7 +22724,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
-  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+  - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 - `summary` — TranscriptionSummary **(required)**
   - `title` — string
   - `brief` — string
@@ -22089,7 +22879,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
-    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - `chunks` — array **(required)**
     - _array of_ `TranscriptionTextChunk`
       - `id` — string **(required)**
@@ -22231,7 +23021,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
-  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+  - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 - `chunks` — array **(required)**
   - _array of_ `TranscriptionTextChunk`
     - `id` — string **(required)**
@@ -22354,7 +23144,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
-    - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - `transcription` — string **(required)**
 
 **`WebhookCallTranscriptionTextCompletedEventData`**
@@ -22490,7 +23280,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
-  - `calleeStatus` — string _(enum: `COMPLETED`, `MISSED`, `FORWARDED`, `DUPLICATE`, `PENDING`)_
+  - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 - `transcription` — string **(required)**
 
 **`WebhookChatAnnotationsCompletedEvent`**
@@ -25077,5 +25867,191 @@ _How the turn went. The calls themselves (input, output) are not stored here: th
 - `durationMs` — number — From the turn's start to its end. Absent when the turn had not ended.
 - `toolCount` — number **(required)** — Steps the turn took, counted as the Wilma assistant counts its work steps: each tool call and each sandbox step (`SandboxStartedEvent`, `SandboxFailedEvent`).
 - `failedCount` — number **(required)** — Steps that failed: calls that failed, including those the stop or failure cut off, and sandbox steps that failed.
+
+**`XhopConsumeEventType`**
+
+- string _(enum: `XHOP.TRANSCRIPTION`, `XHOP.JOIN`, `XHOP.LEAVE`, `XHOP.TALK_END`, `XHOP.NOTIFICATION`)_
+
+**`XhopJoinConsumeEvent`**
+
+- `id` — string — pbx-data-engine's event id: the extension.
+- `time` — number **(required)**
+- `pbx` — string — Serial of the PBX.
+- `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+- `type` — object **(required)**
+- `data` — XhopJoinConsumeEventData **(required)**
+  - `broadcastId` — string **(required)**
+  - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+  - `extension` — string **(required)**
+  - `timeZone` — string — IANA time zone of the PBX.
+  - `name` — string
+  - `deviceId` — string
+  - `userAgent` — string
+  - `battery_level` — number — Battery level of a W-AIR device, -1 when unknown.
+
+**`XhopJoinConsumeEventData`**
+
+- `broadcastId` — string **(required)**
+- `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+- `extension` — string **(required)**
+- `timeZone` — string — IANA time zone of the PBX.
+- `name` — string
+- `deviceId` — string
+- `userAgent` — string
+- `battery_level` — number — Battery level of a W-AIR device, -1 when unknown.
+
+**`XhopLeaveConsumeEvent`**
+
+- `id` — string — pbx-data-engine's event id: the extension.
+- `time` — number **(required)**
+- `pbx` — string — Serial of the PBX.
+- `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+- `type` — object **(required)**
+- `data` — XhopLeaveConsumeEventData **(required)**
+  - `broadcastId` — string **(required)**
+  - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+  - `extension` — string **(required)**
+  - `name` — string
+  - `deviceId` — string
+  - `userAgent` — string
+  - `battery_level` — number — Battery level of a W-AIR device, -1 when unknown.
+  - `duration` — number — Seconds in the broadcast. Absent when pbx-data-engine does not know the join, e.g. after its restart.
+
+**`XhopLeaveConsumeEventData`**
+
+- `broadcastId` — string **(required)**
+- `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+- `extension` — string **(required)**
+- `name` — string
+- `deviceId` — string
+- `userAgent` — string
+- `battery_level` — number — Battery level of a W-AIR device, -1 when unknown.
+- `duration` — number — Seconds in the broadcast. Absent when pbx-data-engine does not know the join, e.g. after its restart.
+
+**`XhopNotificationConsumeEvent`**
+
+_A smart notification of the broadcast: an announcement, a call or a private message. Its `id` is the notification's request id, not an extension._
+
+- `id` — string — pbx-data-engine's event id: the extension.
+- `time` — number **(required)**
+- `pbx` — string — Serial of the PBX.
+- `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+- `type` — object **(required)**
+- `data` — XhopNotificationConsumeEventData **(required)**
+  - `broadcastId` — string — The broadcast id. Either this or `conf_id` is present.
+  - `conf_id` — string — The broadcast id as older PBXs send it.
+  - `broadcast_name` — string
+  - `broadcast_message` — string **(required)** — The text that was spoken.
+  - `notification_type` — string **(required)** — `BroadcastMessage`, `Call`, `VideoCall` or `PrivateMessage`.
+  - `event` — string — Free text of the sender.
+  - `from` — string — Free text of the sender.
+  - `origin` — string — Free text of the sender.
+  - `status` — string — `Completed`, `Missed`, `Expired`, `Failed`, or the status set by whoever cancelled it.
+  - `extension` — string — Who accepted it.
+  - `name` — string — The name of who accepted it.
+  - `request_timestamp` — number — Received, epoch ms.
+  - `queue_out_timestamp` — number — First played, epoch ms; absent when it was never played.
+  - `response_timestamp` — number — Ended, epoch ms.
+  - `skills` — array — The departments it was sent to.
+    - _array of_ `string`
+  - `text_in_chat` — boolean — The text is transcribed into the chat of the broadcast.
+  - `custom_rid` — string — Present only when the request that created the notification carried a customer request id (`customRid`). Not read by the store-day pipeline; passed through to consumers of the event.
+  - `queue_in_position` — number — Present only on a notification that went through the broadcast's queue, which a private message does not: its place in the queue when it was added, 1 for the next to play. Not read by the store-day pipeline; passed through to consumers of the event.
+  - `cancel_reason` — string — Present only when the notification was cancelled, e.g. `missed` or `answered_by:<name>` for a call that ended or was answered elsewhere before anyone accepted it. Not read by the store-day pipeline; passed through to consumers of the event.
+  - `play_frequency` — number — Seconds between two plays of the announcement while nobody has accepted it. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+  - `confirmation_timeout` — number — Seconds the announcement waits to be accepted after its first play; 0 when it needs no acceptance. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+  - `queue_timeout` — number — Seconds the notification may wait in the broadcast's queue before it expires unplayed. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+  - `priority` — number — Order in the broadcast's queue: a higher number plays first, 0 by default. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+
+**`XhopNotificationConsumeEventData`**
+
+- `broadcastId` — string — The broadcast id. Either this or `conf_id` is present.
+- `conf_id` — string — The broadcast id as older PBXs send it.
+- `broadcast_name` — string
+- `broadcast_message` — string **(required)** — The text that was spoken.
+- `notification_type` — string **(required)** — `BroadcastMessage`, `Call`, `VideoCall` or `PrivateMessage`.
+- `event` — string — Free text of the sender.
+- `from` — string — Free text of the sender.
+- `origin` — string — Free text of the sender.
+- `status` — string — `Completed`, `Missed`, `Expired`, `Failed`, or the status set by whoever cancelled it.
+- `extension` — string — Who accepted it.
+- `name` — string — The name of who accepted it.
+- `request_timestamp` — number — Received, epoch ms.
+- `queue_out_timestamp` — number — First played, epoch ms; absent when it was never played.
+- `response_timestamp` — number — Ended, epoch ms.
+- `skills` — array — The departments it was sent to.
+  - _array of_ `string`
+- `text_in_chat` — boolean — The text is transcribed into the chat of the broadcast.
+- `custom_rid` — string — Present only when the request that created the notification carried a customer request id (`customRid`). Not read by the store-day pipeline; passed through to consumers of the event.
+- `queue_in_position` — number — Present only on a notification that went through the broadcast's queue, which a private message does not: its place in the queue when it was added, 1 for the next to play. Not read by the store-day pipeline; passed through to consumers of the event.
+- `cancel_reason` — string — Present only when the notification was cancelled, e.g. `missed` or `answered_by:<name>` for a call that ended or was answered elsewhere before anyone accepted it. Not read by the store-day pipeline; passed through to consumers of the event.
+- `play_frequency` — number — Seconds between two plays of the announcement while nobody has accepted it. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+- `confirmation_timeout` — number — Seconds the announcement waits to be accepted after its first play; 0 when it needs no acceptance. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+- `queue_timeout` — number — Seconds the notification may wait in the broadcast's queue before it expires unplayed. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+- `priority` — number — Order in the broadcast's queue: a higher number plays first, 0 by default. Sent on every notification but a private message. Not read by the store-day pipeline; passed through to consumers of the event.
+
+**`XhopTalkEndConsumeEvent`**
+
+- `id` — string — pbx-data-engine's event id: the extension.
+- `time` — number **(required)**
+- `pbx` — string — Serial of the PBX.
+- `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+- `type` — object **(required)**
+- `data` — XhopTalkEndConsumeEventData **(required)**
+  - `broadcastId` — string **(required)**
+  - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+  - `extension` — string **(required)**
+  - `name` — string
+  - `duration` — number — Seconds of speaking.
+
+**`XhopTalkEndConsumeEventData`**
+
+- `broadcastId` — string **(required)**
+- `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+- `extension` — string **(required)**
+- `name` — string
+- `duration` — number — Seconds of speaking.
+
+**`XhopTranscriptionConsumeEvent`**
+
+- `id` — string — pbx-data-engine's event id: the extension.
+- `time` — number **(required)**
+- `pbx` — string — Serial of the PBX.
+- `company` — string — Added by the events gateway. _(minLen=3; maxLen=30)_
+- `type` — object **(required)**
+- `data` — XhopTranscriptionConsumeEventData **(required)**
+  - `broadcastId` — string **(required)**
+  - `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+  - `timeZone` — string — IANA time zone of the PBX. The broadcast day closes at its local midnight.
+  - `extension` — string **(required)**
+  - `name` — string — Added by pbx-data-engine to every XHOP event with an extension.
+  - `email` — string
+  - `department` — string
+  - `pbxGroupId` — string
+  - `chunkId` — string **(required)** — `<utterance id>_<chunk id>`: the same for the partial and the final text of a chunk.
+  - `language` — string
+  - `text` — string **(required)** — Never empty: pbx-data-engine sends no chunk without words, and no chunk of the PBX's own voice except `*CLOSE THE BROADCAST DAY*` of speaker `system`, which closes the day.
+  - `final` — boolean **(required)** — False for a partial text; the final text of the same chunk replaces it. A partial text is shown in Live only; the first final text opens the day. `ConsumeEvent` rejects a chunk without it.
+  - `start` — number
+  - `end` — number
+  - `sentiment` — string — This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `conversation.general.structures` instead. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`; deprecated)_
+
+**`XhopTranscriptionConsumeEventData`**
+
+- `broadcastId` — string **(required)**
+- `broadcast_name` — string — The broadcast's name in the PBX broadcast list; empty when the broadcast is not in it.
+- `timeZone` — string — IANA time zone of the PBX. The broadcast day closes at its local midnight.
+- `extension` — string **(required)**
+- `name` — string — Added by pbx-data-engine to every XHOP event with an extension.
+- `email` — string
+- `department` — string
+- `pbxGroupId` — string
+- `chunkId` — string **(required)** — `<utterance id>_<chunk id>`: the same for the partial and the final text of a chunk.
+- `language` — string
+- `text` — string **(required)** — Never empty: pbx-data-engine sends no chunk without words, and no chunk of the PBX's own voice except `*CLOSE THE BROADCAST DAY*` of speaker `system`, which closes the day.
+- `final` — boolean **(required)** — False for a partial text; the final text of the same chunk replaces it. A partial text is shown in Live only; the first final text opens the day. `ConsumeEvent` rejects a chunk without it.
+- `start` — number
+- `end` — number
+- `sentiment` — string — This shape is deprecated: Use the shared `TranscriptionSentiment` enum from `conversation.general.structures` instead. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`; deprecated)_
 
 </details>

@@ -1861,7 +1861,7 @@ _Launches the knowledge search suggested for a detected question (contextual kno
 
 **`LiveEventType`**
 
-- string _(enum: `chat`, `chat_annotation`, `chat_transcription`, `chat_complete`, `chat_interrupted`, `chat_missed`, `call_cost`, `call`, `call_annotation`, `call_complete`, `call_interrupted`, `call_transcription`, … (+15))_
+- string _(enum: `chat`, `chat_annotation`, `chat_transcription`, `chat_complete`, `chat_interrupted`, `chat_missed`, `call_cost`, `call`, `call_annotation`, `call_complete`, `call_interrupted`, `call_transcription`, … (+18))_
 
 **`Message`**
 
