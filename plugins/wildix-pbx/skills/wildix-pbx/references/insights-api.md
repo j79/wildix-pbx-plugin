@@ -35,10 +35,14 @@ Gets default analysis settings used for projections.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -71,6 +75,8 @@ Gets default analysis settings used for projections.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -228,7 +234,7 @@ Gets default analysis settings used for projections.
               - `projection` — ListConversationsFilterProjectionField **(required)**
                 - _(nesting depth limit — see `ListConversationsFilterProjectionField` in the Schemas appendix)_
     - `deleteAssetsAfterSuccess` — boolean — True to delete raw transcript and recording assets after a successful initial analysis run.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `PUT` `/v2/insights/analysis/settings`
 
@@ -255,10 +261,14 @@ Updates default analysis settings used for projections.
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -291,6 +301,8 @@ Updates default analysis settings used for projections.
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -467,10 +479,14 @@ Updates default analysis settings used for projections.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -503,6 +519,8 @@ Updates default analysis settings used for projections.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -660,7 +678,68 @@ Updates default analysis settings used for projections.
               - `projection` — ListConversationsFilterProjectionField **(required)**
                 - _(nesting depth limit — see `ListConversationsFilterProjectionField` in the Schemas appendix)_
     - `deleteAssetsAfterSuccess` — boolean — True to delete raw transcript and recording assets after a successful initial analysis run.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
+
+#### `DELETE` `/v2/insights/broadcasts/{broadcastDayId}/assets` 🆕
+
+Irreversibly deletes a day of an x-hoppers broadcast from Store Intelligence: the transcription and all insights. The day stays in the history without them. A user needs the `Can delete call recordings` ACL for at least one participant of the day; taking part in the broadcast gives no right to delete it. A repeated request answers 404 once the day was completely deleted; a repeat after a deletion that failed part-way finishes it.
+
+- operationId: `DeleteBroadcastDayAssets`
+- **Scopes**: `insights:DeleteBroadcastDayAssets`
+- **Parameters**
+  - `broadcastDayId` (path) — string **(required)** — The id of the broadcast's day.
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+  - `reason` (query) — string — Why the conversation is deleted, e.g. a Support case. Stored in the Security Audit entry. _(minLen=1; maxLen=500)_
+- **Response 200** (`DeleteBroadcastDayAssetsResponseContent`)
+  - `deletedAt` — string **(required)** — ISO 8601 time of the first deletion request for this day.
+- Errors: `400`, `401`, `403`, `404`
+
+#### `GET` `/v2/insights/broadcasts/{broadcastDayId}/insights` 🆕
+
+Gets the insights for a day of an x-hoppers broadcast.
+
+- operationId: `GetBroadcastDayInsights`
+- **Scopes**: `insights:GetBroadcastDayInsights`, `insights:read`
+- **Parameters**
+  - `broadcastDayId` (path) — string **(required)** — The id of the broadcast's day: `id` of its record.
+  - `company` (query) — string _(minLen=3; maxLen=30)_
+- **Response 200** (`GetBroadcastDayInsightsResponseContent`)
+  - `status` — string **(required)** _(enum: `NONE`, `UNAVAILABLE`, `SCHEDULED`, `STARTED`, `SUCCEEDED`, `FAILED`)_
+  - `insights` — array
+    - _array of_ `ProjectionInsights`
+      - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
+      - `version` — number **(required)** — A version of projection that was used to generate the insights.
+      - `name` — string **(required)** _(minLen=1; maxLen=128)_
+      - `status` — string **(required)** _(enum: `NONE`, `UNAVAILABLE`, `SCHEDULED`, `STARTED`, `SUCCEEDED`, `FAILED`)_
+      - `reason` — string _(enum: `TRANSCRIPTION_TOO_SMALL`, `CONDITIONS_NOT_MATCH`, `INTERNAL_ERROR`)_
+      - `fields` — array **(required)**
+        - _array of_ `ProjectionInsightsField`
+          - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
+          - `name` — string **(required)** _(minLen=1; maxLen=256)_
+          - `value` — any **(required)**
+- Errors: `400`, `401`, `403`, `404`
+
+#### `GET` `/v2/insights/broadcasts/{broadcastDayId}/state` 🆕
+
+Gets the user's state for a day of an x-hoppers broadcast.
+
+- operationId: `GetBroadcastDayState`
+- **Scopes**: `insights:GetBroadcastDayState`, `insights:read`
+- **Parameters**
+  - `broadcastDayId` (path) — string **(required)** — The id of the broadcast's day: `id` of its record.
+  - `company` (query) — string _(minLen=3; maxLen=30)_
+  - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
+- **Response 200** (`GetBroadcastDayStateResponseContent`)
+  - `state` — ConversationState **(required)**
+    - `playlists` — array
+      - _array of_ `string`
+    - `playback` — ConversationPlaybackState
+      - `position` — number
+      - `duration` — number
+    - `firstWatchedAt` — string
+    - `lastWatchedAt` — string
+    - `canDelete` — boolean — True when the requester may delete the conversation from Revenue Intelligence (DeleteCallAssets / DeleteConferenceAssets).
+- Errors: `400`, `401`, `403`, `404`
 
 #### `DELETE` `/v2/insights/calls/{callId}/assets`
 
@@ -676,7 +755,7 @@ Irreversibly deletes a call from Revenue Intelligence: the recordings, the trans
   - `flowIndexes` — array **(required)** — The flows of the call that were deleted.
     - _array of_ `number`
   - `deletedAt` — string **(required)** — ISO 8601 time of the first deletion request for this call.
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/insights/calls/{callId}/flows/{flowIndex}/characteristics`
 
@@ -725,7 +804,7 @@ Gets the characteristics for a call by callId and flowIndex.
         - _array of_ `InsightsTalkTimeChunk`
           - `interrupter` — string **(required)**
           - `totalTime` — number
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/insights/calls/{callId}/flows/{flowIndex}/insights`
 
@@ -751,7 +830,7 @@ Gets the insights for a call by callId and flowIndex.
           - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
           - `name` — string **(required)** _(minLen=1; maxLen=256)_
           - `value` — any **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `POST` `/v2/insights/calls/{callId}/flows/{flowIndex}/schedule_summary_generation`
 
@@ -762,7 +841,7 @@ Gets the insights for a call by callId and flowIndex.
   - `callId` (path) — string **(required)**
   - `flowIndex` (path) — number **(required)**
   - `company` (query) — string _(minLen=3; maxLen=30)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/calls/{callId}/flows/{flowIndex}/state`
 
@@ -785,7 +864,7 @@ Gets the summary for a call by callId and flowIndex.
     - `firstWatchedAt` — string
     - `lastWatchedAt` — string
     - `canDelete` — boolean — True when the requester may delete the conversation from Revenue Intelligence (DeleteCallAssets / DeleteConferenceAssets).
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/insights/calls/{callId}/flows/{flowIndex}/summary`
 
@@ -838,7 +917,7 @@ Gets the summary for a call by callId and flowIndex.
         - _array of_ `string`
       - `tags` — array
         - _array of_ `string`
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/insights/chats/{chatId}/insights`
 
@@ -863,7 +942,7 @@ Gets the insights for a chat by chatId.
           - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
           - `name` — string **(required)** _(minLen=1; maxLen=256)_
           - `value` — any **(required)**
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/chats/{chatId}/state`
 
@@ -885,7 +964,7 @@ Gets the summary for a chat by chatId.
     - `firstWatchedAt` — string
     - `lastWatchedAt` — string
     - `canDelete` — boolean — True when the requester may delete the conversation from Revenue Intelligence (DeleteCallAssets / DeleteConferenceAssets).
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/chats/{chatId}/summary`
 
@@ -937,7 +1016,7 @@ Gets the summary for a chat by chatId.
         - _array of_ `string`
       - `tags` — array
         - _array of_ `string`
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/conferences/recording/download_url`
 
@@ -952,7 +1031,7 @@ Retrieves a presigned URL for downloading a specific recording.
   - `company` (query) — string _(minLen=3; maxLen=30)_
 - **Response 200** (`GetConferenceRecordingPresignedDownloadUrlResponseContent`)
   - `presignedDownloadUrl` — string **(required)** — The presigned URL for downloading the recording.
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `DELETE` `/v2/insights/conferences/{conferenceId}/assets`
 
@@ -966,7 +1045,7 @@ Irreversibly deletes a conference from Revenue Intelligence: the recordings, the
   - `reason` (query) — string — Why the conversation is deleted, e.g. a Support case. Stored in the Security Audit entry. _(minLen=1; maxLen=500)_
 - **Response 200** (`DeleteConferenceAssetsResponseContent`)
   - `deletedAt` — string **(required)** — ISO 8601 time of the first deletion request for this conference.
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/insights/conferences/{conferenceId}/insights`
 
@@ -991,7 +1070,7 @@ Gets the insights for a conference by conferenceId.
           - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
           - `name` — string **(required)** _(minLen=1; maxLen=256)_
           - `value` — any **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `POST` `/v2/insights/conferences/{conferenceId}/schedule_summary_generation`
 
@@ -1001,7 +1080,7 @@ Gets the insights for a conference by conferenceId.
 - **Parameters**
   - `conferenceId` (path) — string **(required)**
   - `company` (query) — string _(minLen=3; maxLen=30)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/conferences/{conferenceId}/state`
 
@@ -1023,7 +1102,7 @@ Gets the summary for a conference by conferenceId.
     - `firstWatchedAt` — string
     - `lastWatchedAt` — string
     - `canDelete` — boolean — True when the requester may delete the conversation from Revenue Intelligence (DeleteCallAssets / DeleteConferenceAssets).
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/insights/conferences/{conferenceId}/summary`
 
@@ -1075,7 +1154,7 @@ Gets the summary for a conference by conferenceId.
         - _array of_ `string`
       - `tags` — array
         - _array of_ `string`
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/insights/conferences/{conferenceId}/timeframes`
 
@@ -1094,7 +1173,7 @@ Gets the time frames for a conference by conferenceId.
         - _array of_ `ConferenceTimeFramesChunk`
           - `start` — number **(required)**
           - `end` — number **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `POST` `/v2/insights/conversations`
 
@@ -1119,10 +1198,14 @@ Insights API are currently in active development. All interfaces are subject to 
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -1155,6 +1238,8 @@ Insights API are currently in active development. All interfaces are subject to 
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -1385,6 +1470,7 @@ Insights API are currently in active development. All interfaces are subject to 
                 - _(nesting depth limit — see `License` in the Schemas appendix)_
               - `type` — object **(required)**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
           - **`conference`**
             - `conference` — ConferenceRecord **(required)**
               - `id` — string **(required)**
@@ -1438,6 +1524,25 @@ Insights API are currently in active development. All interfaces are subject to 
                 - _(nesting depth limit — see `AnnotationsMap` in the Schemas appendix)_
               - `type` — object **(required)**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+          - **`broadcast`**
+            - `broadcast` — BroadcastRecord **(required)**
+              - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+              - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+              - `time` — number **(required)**
+              - `company` — string **(required)** _(minLen=3; maxLen=30)_
+              - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+              - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+              - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+              - `transcriptionLanguage` — string
+              - `pbx` — string
+              - `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+              - `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+              - `duration` — number **(required)**
+              - `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+                - _(nesting depth limit — see `ConferenceAnalyticsRecordParticipant` in the Schemas appendix)_
+              - `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+              - `type` — object **(required)**
+                - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
       - `interaction` — ListConversationsItemInteraction
         - `talkRatio` — number — Percentage of the call duration during which the agent was speaking.
         - `wordsPerMinute` — number — Average words per minute spoken by the agent during their speaking time.
@@ -1466,7 +1571,7 @@ Insights API are currently in active development. All interfaces are subject to 
           - `brief` — string
         - `subject` — string
   - `lastEvaluatedKey` — string — A temporary parameter which would be removed in next updates.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/conversations/aggregations`
 
@@ -1542,6 +1647,8 @@ Lists multiple independent insights in parallel.
           - `location` — AggregationNoConfigurationDefinition **(required)**
         - **`language`**
           - `language` — AggregationNoConfigurationDefinition **(required)**
+        - **`broadcast`**
+          - `broadcast` — AggregationNoConfigurationDefinition **(required)**
         - **`entity`**
           - `entity` — AggregationNoConfigurationDefinition **(required)**
         - **`channel`**
@@ -1571,10 +1678,14 @@ Lists multiple independent insights in parallel.
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -1607,6 +1718,8 @@ Lists multiple independent insights in parallel.
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -1827,6 +1940,8 @@ Lists multiple independent insights in parallel.
             - `location` — AggregationNoConfigurationDefinition **(required)**
           - **`language`**
             - `language` — AggregationNoConfigurationDefinition **(required)**
+          - **`broadcast`**
+            - `broadcast` — AggregationNoConfigurationDefinition **(required)**
           - **`entity`**
             - `entity` — AggregationNoConfigurationDefinition **(required)**
           - **`channel`**
@@ -1847,6 +1962,7 @@ Lists multiple independent insights in parallel.
           - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
           - `count` — number **(required)** — Number of conversations falling into this bucket.
           - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+          - `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
           - `filter` — ListConversationsFilter
             - `id` — array
               - _(nesting depth limit — see `ConversationTarget` in the Schemas appendix)_
@@ -1863,6 +1979,8 @@ Lists multiple independent insights in parallel.
             - `voicebots` — array
               - _array of_ `string`
             - `service` — array
+              - _array of_ `string`
+            - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
               - _array of_ `string`
             - `group` — array
               - _array of_ `string`
@@ -1916,7 +2034,7 @@ Lists multiple independent insights in parallel.
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
             - `absent` — array
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/conversations/aggregations/nested`
 
@@ -1992,6 +2110,8 @@ Lists nested drill-down data showing relationships between dimensions.
           - `location` — AggregationNoConfigurationDefinition **(required)**
         - **`language`**
           - `language` — AggregationNoConfigurationDefinition **(required)**
+        - **`broadcast`**
+          - `broadcast` — AggregationNoConfigurationDefinition **(required)**
         - **`entity`**
           - `entity` — AggregationNoConfigurationDefinition **(required)**
         - **`channel`**
@@ -2021,10 +2141,14 @@ Lists nested drill-down data showing relationships between dimensions.
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -2057,6 +2181,8 @@ Lists nested drill-down data showing relationships between dimensions.
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -2282,6 +2408,8 @@ Lists nested drill-down data showing relationships between dimensions.
           - `location` — AggregationNoConfigurationDefinition **(required)**
         - **`language`**
           - `language` — AggregationNoConfigurationDefinition **(required)**
+        - **`broadcast`**
+          - `broadcast` — AggregationNoConfigurationDefinition **(required)**
         - **`entity`**
           - `entity` — AggregationNoConfigurationDefinition **(required)**
         - **`channel`**
@@ -2302,6 +2430,7 @@ Lists nested drill-down data showing relationships between dimensions.
         - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
         - `count` — number **(required)** — Number of conversations falling into this bucket.
         - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+        - `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
         - `filter` — ListConversationsFilter
           - `id` — array
             - _array of_ `ConversationTarget`
@@ -2310,6 +2439,7 @@ Lists nested drill-down data showing relationships between dimensions.
             - `call` — boolean
             - `conference` — boolean
             - `chat` — boolean
+            - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
           - `participants` — array
             - _array of_ `ListConversationsFilterParticipant`
               - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -2324,6 +2454,8 @@ Lists nested drill-down data showing relationships between dimensions.
           - `voicebots` — array
             - _array of_ `string`
           - `service` — array
+            - _array of_ `string`
+          - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
             - _array of_ `string`
           - `group` — array
             - _array of_ `string`
@@ -2409,7 +2541,7 @@ Lists nested drill-down data showing relationships between dimensions.
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
         - `aggregation` — AggregationResult
           - _(nesting depth limit — see `AggregationResult` in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/conversations/count`
 
@@ -2434,10 +2566,14 @@ Insights API are currently in active development. All interfaces are subject to 
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -2470,6 +2606,8 @@ Insights API are currently in active development. All interfaces are subject to 
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -2630,7 +2768,7 @@ Insights API are currently in active development. All interfaces are subject to 
               - `fieldId` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
 - **Response 200** (`QueryConversationsCountResponseContent`)
   - `count` — number **(required)** — Total number of conversations matching the filter.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/conversations/insights`
 
@@ -2708,6 +2846,8 @@ Lists multiple independent insights in parallel.
           - `location` — AggregationNoConfigurationDefinition **(required)**
         - **`language`**
           - `language` — AggregationNoConfigurationDefinition **(required)**
+        - **`broadcast`**
+          - `broadcast` — AggregationNoConfigurationDefinition **(required)**
         - **`entity`**
           - `entity` — AggregationNoConfigurationDefinition **(required)**
         - **`channel`**
@@ -2737,10 +2877,14 @@ Lists multiple independent insights in parallel.
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -2773,6 +2917,8 @@ Lists multiple independent insights in parallel.
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -2993,6 +3139,8 @@ Lists multiple independent insights in parallel.
             - `location` — AggregationNoConfigurationDefinition **(required)**
           - **`language`**
             - `language` — AggregationNoConfigurationDefinition **(required)**
+          - **`broadcast`**
+            - `broadcast` — AggregationNoConfigurationDefinition **(required)**
           - **`entity`**
             - `entity` — AggregationNoConfigurationDefinition **(required)**
           - **`channel`**
@@ -3028,6 +3176,8 @@ Lists multiple independent insights in parallel.
             - `voicebots` — array
               - _array of_ `string`
             - `service` — array
+              - _array of_ `string`
+            - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
               - _array of_ `string`
             - `group` — array
               - _array of_ `string`
@@ -3081,7 +3231,7 @@ Lists multiple independent insights in parallel.
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
             - `absent` — array
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/conversations/insights/aggregations`
 
@@ -3159,6 +3309,8 @@ Lists nested drill-down data showing relationships between dimensions.
           - `location` — AggregationNoConfigurationDefinition **(required)**
         - **`language`**
           - `language` — AggregationNoConfigurationDefinition **(required)**
+        - **`broadcast`**
+          - `broadcast` — AggregationNoConfigurationDefinition **(required)**
         - **`entity`**
           - `entity` — AggregationNoConfigurationDefinition **(required)**
         - **`channel`**
@@ -3188,10 +3340,14 @@ Lists nested drill-down data showing relationships between dimensions.
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -3224,6 +3380,8 @@ Lists nested drill-down data showing relationships between dimensions.
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -3449,6 +3607,8 @@ Lists nested drill-down data showing relationships between dimensions.
           - `location` — AggregationNoConfigurationDefinition **(required)**
         - **`language`**
           - `language` — AggregationNoConfigurationDefinition **(required)**
+        - **`broadcast`**
+          - `broadcast` — AggregationNoConfigurationDefinition **(required)**
         - **`entity`**
           - `entity` — AggregationNoConfigurationDefinition **(required)**
         - **`channel`**
@@ -3469,6 +3629,7 @@ Lists nested drill-down data showing relationships between dimensions.
         - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
         - `count` — number **(required)** — Number of conversations falling into this bucket.
         - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+        - `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
         - `filter` — ListConversationsFilter
           - `id` — array
             - _array of_ `ConversationTarget`
@@ -3477,6 +3638,7 @@ Lists nested drill-down data showing relationships between dimensions.
             - `call` — boolean
             - `conference` — boolean
             - `chat` — boolean
+            - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
           - `participants` — array
             - _array of_ `ListConversationsFilterParticipant`
               - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -3491,6 +3653,8 @@ Lists nested drill-down data showing relationships between dimensions.
           - `voicebots` — array
             - _array of_ `string`
           - `service` — array
+            - _array of_ `string`
+          - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
             - _array of_ `string`
           - `group` — array
             - _array of_ `string`
@@ -3576,7 +3740,7 @@ Lists nested drill-down data showing relationships between dimensions.
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
         - `aggregation` — AggregationResult
           - _(nesting depth limit — see `AggregationResult` in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/conversations/tags`
 
@@ -3591,11 +3755,11 @@ Lists raw tag values matching a case-sensitive prefix for conversations autocomp
 - **Response 200** (`ListConversationsTagsResponseContent`)
   - `tags` — array **(required)**
     - _array of_ `string`
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/dashboards`
 
-Lists all dashboard and pinned configurations available to the user. The built-in dashboards (metadata.predefined) are listed here and in ListPinnedDashboards only; GetDashboard does not return them.
+Lists all dashboard and pinned configurations available to the user. The built-in dashboards (metadata.predefined) are listed here and in ListPinnedDashboards only; GetDashboard does not return them. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `ListDashboards`
 - **Scopes**: `insights:ListDashboards`, `insights:read`
@@ -3603,6 +3767,7 @@ Lists all dashboard and pinned configurations available to the user. The built-i
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
   - `target` (query) — string — Where the dashboards to list belong. Absent: insights. _(enum: `insights`, `services`)_
+  - `storeIntelligence` (query) — boolean — Set by x-hoppers, whose Insights are Store Intelligence: a company with days of x-hoppers broadcasts is offered the Store Intelligence dashboard and the Store day analysis. Absent or false: neither is offered, whatever days the company has.
 - **Response 200** (`ListDashboardsResponseContent`)
   - `dashboards` — array **(required)**
     - _array of_ `Dashboard`
@@ -3642,6 +3807,7 @@ Lists all dashboard and pinned configurations available to the user. The built-i
             - `call` — boolean
             - `conference` — boolean
             - `chat` — boolean
+            - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
           - `participants` — array
             - _array of_ `ListConversationsFilterParticipant`
               - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -3656,6 +3822,8 @@ Lists all dashboard and pinned configurations available to the user. The built-i
           - `voicebots` — array
             - _array of_ `string`
           - `service` — array
+            - _array of_ `string`
+          - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
             - _array of_ `string`
           - `group` — array
             - _array of_ `string`
@@ -3739,11 +3907,11 @@ Lists all dashboard and pinned configurations available to the user. The built-i
           - `absent` — array
             - _array of_ `ListConversationsFilterField`
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`, `503`
 
 #### `POST` `/v2/insights/dashboards`
 
-Creates a new dashboard with specified configuration.
+Creates a new dashboard with specified configuration. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `CreateDashboard`
 - **Scopes**: `insights:CreateDashboard`
@@ -3786,6 +3954,7 @@ Creates a new dashboard with specified configuration.
             - `call` — boolean
             - `conference` — boolean
             - `chat` — boolean
+            - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
           - `participants` — array
             - _array of_ `ListConversationsFilterParticipant`
               - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -3800,6 +3969,8 @@ Creates a new dashboard with specified configuration.
           - `voicebots` — array
             - _array of_ `string`
           - `service` — array
+            - _array of_ `string`
+          - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
             - _array of_ `string`
           - `group` — array
             - _array of_ `string`
@@ -3896,10 +4067,14 @@ Creates a new dashboard with specified configuration.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -3932,6 +4107,8 @@ Creates a new dashboard with specified configuration.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -4138,6 +4315,8 @@ Creates a new dashboard with specified configuration.
               - _array of_ `string`
             - `service` — array
               - _array of_ `string`
+            - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
+              - _array of_ `string`
             - `group` — array
               - _array of_ `string`
             - `department` — array
@@ -4200,10 +4379,13 @@ Creates a new dashboard with specified configuration.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`chat`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - **`broadcast`**
+                - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `entity` — ListConversationsFilterEntity
           - `call` — boolean
           - `conference` — boolean
           - `chat` — boolean
+          - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
         - `participants` — array
           - _array of_ `ListConversationsFilterParticipant`
             - _oneOf_ — exactly one of:
@@ -4236,6 +4418,8 @@ Creates a new dashboard with specified configuration.
         - `voicebots` — array
           - _array of_ `string`
         - `service` — array
+          - _array of_ `string`
+        - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
           - _array of_ `string`
         - `group` — array
           - _array of_ `string`
@@ -4387,11 +4571,11 @@ Creates a new dashboard with specified configuration.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`projection`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`, `503`
 
 #### `GET` `/v2/insights/dashboards-pinned`
 
-Lists all pinned dashboards configurations available to the user.
+Lists all pinned dashboards configurations available to the user. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `ListPinnedDashboards`
 - **Scopes**: `insights:ListPinnedDashboards`, `insights:read`
@@ -4399,6 +4583,7 @@ Lists all pinned dashboards configurations available to the user.
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
   - `target` (query) — string — Where the pinned dashboards to list belong. Absent: insights. _(enum: `insights`, `services`)_
+  - `storeIntelligence` (query) — boolean — Set by x-hoppers, whose Insights are Store Intelligence: a company with days of x-hoppers broadcasts is offered the Store Intelligence dashboard and the Store day analysis. Absent or false: neither is offered, whatever days the company has.
 - **Response 200** (`ListPinnedDashboardsResponseContent`)
   - `pinnedDashboardsIds` — array **(required)**
     - _array of_ `string`
@@ -4440,6 +4625,7 @@ Lists all pinned dashboards configurations available to the user.
             - `call` — boolean
             - `conference` — boolean
             - `chat` — boolean
+            - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
           - `participants` — array
             - _array of_ `ListConversationsFilterParticipant`
               - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -4454,6 +4640,8 @@ Lists all pinned dashboards configurations available to the user.
           - `voicebots` — array
             - _array of_ `string`
           - `service` — array
+            - _array of_ `string`
+          - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
             - _array of_ `string`
           - `group` — array
             - _array of_ `string`
@@ -4537,11 +4725,11 @@ Lists all pinned dashboards configurations available to the user.
           - `absent` — array
             - _array of_ `ListConversationsFilterField`
               - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`, `503`
 
 #### `PUT` `/v2/insights/dashboards-pinned`
 
-Updates pinned dashboard's configuration.
+Updates pinned dashboard's configuration. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `UpdatePinnedDashboards`
 - **Scopes**: `insights:UpdatePinnedDashboards`
@@ -4552,11 +4740,11 @@ Updates pinned dashboard's configuration.
 - **Request body** (`application/json` — `UpdatePinnedDashboardsRequestContent`) **(required)**
   - `pinned` — array **(required)**
     - _array of_ `string`
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`, `503`
 
 #### `GET` `/v2/insights/dashboards/{id}`
 
-Gets a dashboard by its ID.
+Gets a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `GetDashboard`
 - **Scopes**: `insights:GetDashboard`, `insights:read`
@@ -4613,6 +4801,8 @@ Gets a dashboard by its ID.
             - `voicebots` — array
               - _array of_ `string`
             - `service` — array
+              - _array of_ `string`
+            - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
               - _array of_ `string`
             - `group` — array
               - _array of_ `string`
@@ -4676,10 +4866,13 @@ Gets a dashboard by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`chat`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - **`broadcast`**
+                - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `entity` — ListConversationsFilterEntity
           - `call` — boolean
           - `conference` — boolean
           - `chat` — boolean
+          - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
         - `participants` — array
           - _array of_ `ListConversationsFilterParticipant`
             - _oneOf_ — exactly one of:
@@ -4712,6 +4905,8 @@ Gets a dashboard by its ID.
         - `voicebots` — array
           - _array of_ `string`
         - `service` — array
+          - _array of_ `string`
+        - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
           - _array of_ `string`
         - `group` — array
           - _array of_ `string`
@@ -4863,11 +5058,11 @@ Gets a dashboard by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`projection`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`, `503`
 
 #### `PUT` `/v2/insights/dashboards/{id}`
 
-Updates an existing dashboard's configuration.
+Updates an existing dashboard's configuration. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `UpdateDashboard`
 - **Scopes**: `insights:UpdateDashboard`
@@ -4899,6 +5094,7 @@ Updates an existing dashboard's configuration.
             - `call` — boolean
             - `conference` — boolean
             - `chat` — boolean
+            - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
           - `participants` — array
             - _array of_ `ListConversationsFilterParticipant`
               - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -4913,6 +5109,8 @@ Updates an existing dashboard's configuration.
           - `voicebots` — array
             - _array of_ `string`
           - `service` — array
+            - _array of_ `string`
+          - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
             - _array of_ `string`
           - `group` — array
             - _array of_ `string`
@@ -5009,10 +5207,14 @@ Updates an existing dashboard's configuration.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -5045,6 +5247,8 @@ Updates an existing dashboard's configuration.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -5251,6 +5455,8 @@ Updates an existing dashboard's configuration.
               - _array of_ `string`
             - `service` — array
               - _array of_ `string`
+            - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
+              - _array of_ `string`
             - `group` — array
               - _array of_ `string`
             - `department` — array
@@ -5313,10 +5519,13 @@ Updates an existing dashboard's configuration.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`chat`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - **`broadcast`**
+                - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `entity` — ListConversationsFilterEntity
           - `call` — boolean
           - `conference` — boolean
           - `chat` — boolean
+          - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
         - `participants` — array
           - _array of_ `ListConversationsFilterParticipant`
             - _oneOf_ — exactly one of:
@@ -5349,6 +5558,8 @@ Updates an existing dashboard's configuration.
         - `voicebots` — array
           - _array of_ `string`
         - `service` — array
+          - _array of_ `string`
+        - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
           - _array of_ `string`
         - `group` — array
           - _array of_ `string`
@@ -5500,11 +5711,11 @@ Updates an existing dashboard's configuration.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`projection`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`, `404`, `503`
 
 #### `DELETE` `/v2/insights/dashboards/{id}`
 
-Deletes a dashboard by its ID.
+Deletes a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `DeleteDashboard`
 - **Scopes**: `insights:DeleteDashboard`
@@ -5512,11 +5723,11 @@ Deletes a dashboard by its ID.
   - `id` (path) — string **(required)** _(minLen=1; maxLen=32)_
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`, `503`
 
 #### `PATCH` `/v2/insights/dashboards/{id}/access`
 
-Enables a dashboard by its ID.
+Enables a dashboard by its ID. For a Services dashboard (target SERVICES) of a requesting user: 403 when the user lacks the premium licence, the ACL right "Can use x-caracal" or the PBX's x-caracal licence; 503 when that check could not be completed, and the request may be repeated (the generated clients repeat it on their own).
 
 - operationId: `UpdateDashboardAccess`
 - **Scopes**: `insights:UpdateDashboardAccess`
@@ -5590,6 +5801,8 @@ Enables a dashboard by its ID.
               - _array of_ `string`
             - `service` — array
               - _array of_ `string`
+            - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
+              - _array of_ `string`
             - `group` — array
               - _array of_ `string`
             - `department` — array
@@ -5652,10 +5865,13 @@ Enables a dashboard by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`chat`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - **`broadcast`**
+                - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `entity` — ListConversationsFilterEntity
           - `call` — boolean
           - `conference` — boolean
           - `chat` — boolean
+          - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
         - `participants` — array
           - _array of_ `ListConversationsFilterParticipant`
             - _oneOf_ — exactly one of:
@@ -5688,6 +5904,8 @@ Enables a dashboard by its ID.
         - `voicebots` — array
           - _array of_ `string`
         - `service` — array
+          - _array of_ `string`
+        - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
           - _array of_ `string`
         - `group` — array
           - _array of_ `string`
@@ -5839,7 +6057,7 @@ Enables a dashboard by its ID.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`projection`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`, `404`, `503`
 
 #### `GET` `/v2/insights/filters`
 
@@ -5858,7 +6076,7 @@ Lists all filters available for the user.
       - `body` — string **(required)** — A JSON payload that represents the filter's configuration. _(minLen=2; maxLen=38400)_
       - `createdAt` — string **(required)**
       - `updatedAt` — string **(required)**
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/filters`
 
@@ -5876,7 +6094,7 @@ Creates a new filter with specified name and configuration.
     - `body` — string **(required)** — A JSON payload that represents the filter's configuration. _(minLen=2; maxLen=38400)_
     - `createdAt` — string **(required)**
     - `updatedAt` — string **(required)**
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `PUT` `/v2/insights/filters/{id}`
 
@@ -5896,7 +6114,7 @@ Updates an existing filter's name and configuration.
     - `body` — string **(required)** — A JSON payload that represents the filter's configuration. _(minLen=2; maxLen=38400)_
     - `createdAt` — string **(required)**
     - `updatedAt` — string **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `DELETE` `/v2/insights/filters/{id}`
 
@@ -5906,7 +6124,7 @@ Deletes a filter by its ID.
 - **Scopes**: `insights:DeleteFilter`
 - **Parameters**
   - `id` (path) — string **(required)** — A unique identifier for the filter. _(minLen=12; maxLen=12)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/history`
 
@@ -5989,6 +6207,7 @@ Deletes a filter by its ID.
                 - _(nesting depth limit — see `License` in the Schemas appendix)_
               - `type` — object **(required)**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
           - **`conference`**
             - `conference` — ConferenceRecord **(required)**
               - `id` — string **(required)**
@@ -6042,6 +6261,25 @@ Deletes a filter by its ID.
                 - _(nesting depth limit — see `AnnotationsMap` in the Schemas appendix)_
               - `type` — object **(required)**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+          - **`broadcast`**
+            - `broadcast` — BroadcastRecord **(required)**
+              - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+              - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+              - `time` — number **(required)**
+              - `company` — string **(required)** _(minLen=3; maxLen=30)_
+              - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+              - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+              - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+              - `transcriptionLanguage` — string
+              - `pbx` — string
+              - `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+              - `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+              - `duration` — number **(required)**
+              - `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+                - _(nesting depth limit — see `ConferenceAnalyticsRecordParticipant` in the Schemas appendix)_
+              - `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+              - `type` — object **(required)**
+                - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
       - `interaction` — ListConversationsItemInteraction
         - `talkRatio` — number — Percentage of the call duration during which the agent was speaking.
         - `wordsPerMinute` — number — Average words per minute spoken by the agent during their speaking time.
@@ -6083,13 +6321,16 @@ Deletes a filter by its ID.
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
       - `playback` — ConversationPlaybackState
         - `position` — number
         - `duration` — number
       - `firstWatchedAt` — string **(required)**
       - `lastWatchedAt` — string **(required)**
   - `lastEvaluatedKey` — string
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/history`
 
@@ -6113,10 +6354,13 @@ Deletes a filter by its ID.
       - **`chat`**
         - `chat` — ChatConversationTarget **(required)**
           - `chatId` — string **(required)**
+      - **`broadcast`**
+        - `broadcast` — BroadcastConversationTarget **(required)**
+          - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
   - `playback` — ConversationPlaybackState
     - `position` — number
     - `duration` — number
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/playlists`
 
@@ -6145,7 +6389,7 @@ Lists all playlist and pinned configurations available to the user.
             - `principal` — union **(required)**
               - _(nesting depth limit — see `PlaylistPrincipal` in the Schemas appendix)_
       - `itemsCount` — number **(required)**
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/playlists`
 
@@ -6191,7 +6435,7 @@ Creates a new playlist with specified configuration.
               - **`groupId`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `itemsCount` — number **(required)**
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/playlists/{id}`
 
@@ -6224,7 +6468,7 @@ Gets a playlist by its ID.
               - **`groupId`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `itemsCount` — number **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `PUT` `/v2/insights/playlists/{id}`
 
@@ -6260,7 +6504,7 @@ Updates an existing playlist's configuration.
               - **`groupId`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `itemsCount` — number **(required)**
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `DELETE` `/v2/insights/playlists/{id}`
 
@@ -6272,7 +6516,7 @@ Deletes a playlist by its ID.
   - `id` (path) — string **(required)** _(minLen=1; maxLen=32)_
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `user` (query) — string — The unique identifier of the user when a service or tenant token is used. _(minLen=12; maxLen=12)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `PATCH` `/v2/insights/playlists/{id}/access`
 
@@ -6321,7 +6565,7 @@ Enables a playlist by its ID.
               - **`groupId`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `itemsCount` — number **(required)**
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/playlists/{playlistId}/items`
 
@@ -6349,6 +6593,9 @@ Lists all playlist and pinned configurations available to the user.
             - **`chat`**
               - `chat` — ChatRecord **(required)**
                 - _(nesting depth limit — see `ChatRecord` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastRecord **(required)**
+                - _(nesting depth limit — see `BroadcastRecord` in the Schemas appendix)_
         - `interaction` — ListConversationsItemInteraction
           - `talkRatio` — number — Percentage of the call duration during which the agent was speaking.
           - `wordsPerMinute` — number — Average words per minute spoken by the agent during their speaking time.
@@ -6379,7 +6626,7 @@ Lists all playlist and pinned configurations available to the user.
       - `addedByName` — string **(required)**
       - `updatedAt` — string
   - `lastEvaluatedKey` — string
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/playlists/{playlistId}/items/associate`
 
@@ -6404,8 +6651,11 @@ Adds an existing conversation to the specified playlist.
       - **`chat`**
         - `chat` — ChatConversationTarget **(required)**
           - `chatId` — string **(required)**
+      - **`broadcast`**
+        - `broadcast` — BroadcastConversationTarget **(required)**
+          - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
   - `note` — string
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/playlists/{playlistId}/items/delete`
 
@@ -6430,7 +6680,10 @@ Removes a conversation from the specified playlist.
       - **`chat`**
         - `chat` — ChatConversationTarget **(required)**
           - `chatId` — string **(required)**
-- Errors: `400`, `403`
+      - **`broadcast`**
+        - `broadcast` — BroadcastConversationTarget **(required)**
+          - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/projections`
 
@@ -6440,6 +6693,7 @@ Lists all projections and compatibility categories available for the tenant.
 - **Scopes**: `insights:ListProjections`, `insights:read`
 - **Parameters**
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+  - `storeIntelligence` (query) — boolean — Set by x-hoppers, whose Insights are Store Intelligence: a company with days of x-hoppers broadcasts is offered the Store Intelligence dashboard and the Store day analysis. Absent or false: neither is offered, whatever days the company has.
 - **Response 200** (`ListProjectionsResponseContent`)
   - `projections` — array **(required)**
     - _array of_ `Projection`
@@ -6473,10 +6727,13 @@ Lists all projections and compatibility categories available for the tenant.
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
               - **`chat`**
                 - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+              - **`broadcast`**
+                - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - `entity` — ListConversationsFilterEntity
           - `call` — boolean
           - `conference` — boolean
           - `chat` — boolean
+          - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
         - `participants` — array
           - _array of_ `ListConversationsFilterParticipant`
             - _oneOf_ — exactly one of:
@@ -6509,6 +6766,8 @@ Lists all projections and compatibility categories available for the tenant.
         - `voicebots` — array
           - _array of_ `string`
         - `service` — array
+          - _array of_ `string`
+        - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
           - _array of_ `string`
         - `group` — array
           - _array of_ `string`
@@ -6688,7 +6947,7 @@ Lists all projections and compatibility categories available for the tenant.
     - _array of_ `ProjectionsCategory`
       - `id` — string **(required)** _(minLen=1; maxLen=32)_
       - `name` — string **(required)** _(minLen=1; maxLen=128)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/projections`
 
@@ -6741,10 +7000,14 @@ Creates a new projection with specified configuration.
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -6777,6 +7040,8 @@ Creates a new projection with specified configuration.
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -7001,10 +7266,14 @@ Creates a new projection with specified configuration.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -7037,6 +7306,8 @@ Creates a new projection with specified configuration.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -7218,7 +7489,7 @@ Creates a new projection with specified configuration.
     - `metadata` — ProjectionMetadata
       - `predefined` — boolean
       - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `POST` `/v2/insights/projections-categories`
 
@@ -7237,7 +7508,7 @@ Deprecated compatibility endpoint. This operation is a no-op and does not modify
   - `category` — ProjectionsCategory **(required)**
     - `id` — string **(required)** _(minLen=1; maxLen=32)_
     - `name` — string **(required)** _(minLen=1; maxLen=128)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `PUT` `/v2/insights/projections-categories/{id}`
 
@@ -7256,7 +7527,7 @@ Deprecated compatibility endpoint. This operation is a no-op and does not modify
   - `category` — ProjectionsCategory **(required)**
     - `id` — string **(required)** _(minLen=1; maxLen=32)_
     - `name` — string **(required)** _(minLen=1; maxLen=128)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `DELETE` `/v2/insights/projections-categories/{id}`
 
@@ -7269,7 +7540,7 @@ Deprecated compatibility endpoint. This operation is a no-op and does not modify
 - **Parameters**
   - `id` (path) — string **(required)** _(minLen=1; maxLen=32)_
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `GET` `/v2/insights/projections/{id}`
 
@@ -7323,10 +7594,14 @@ Gets a projection by its ID.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -7359,6 +7634,8 @@ Gets a projection by its ID.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -7540,7 +7817,7 @@ Gets a projection by its ID.
     - `metadata` — ProjectionMetadata
       - `predefined` — boolean
       - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `PUT` `/v2/insights/projections/{id}`
 
@@ -7594,10 +7871,14 @@ Updates an existing projection's configuration.
           - **`chat`**
             - `chat` — ChatConversationTarget **(required)**
               - `chatId` — string **(required)**
+          - **`broadcast`**
+            - `broadcast` — BroadcastConversationTarget **(required)**
+              - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
     - `entity` — ListConversationsFilterEntity
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _oneOf_ — exactly one of:
@@ -7630,6 +7911,8 @@ Updates an existing projection's configuration.
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -7853,10 +8136,14 @@ Updates an existing projection's configuration.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -7889,6 +8176,8 @@ Updates an existing projection's configuration.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -8070,7 +8359,7 @@ Updates an existing projection's configuration.
     - `metadata` — ProjectionMetadata
       - `predefined` — boolean
       - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `DELETE` `/v2/insights/projections/{id}`
 
@@ -8081,7 +8370,7 @@ Deletes a projection by its ID.
 - **Parameters**
   - `id` (path) — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `PATCH` `/v2/insights/projections/{id}/disable`
 
@@ -8135,10 +8424,14 @@ Disables a projection by its ID.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -8171,6 +8464,8 @@ Disables a projection by its ID.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -8352,7 +8647,7 @@ Disables a projection by its ID.
     - `metadata` — ProjectionMetadata
       - `predefined` — boolean
       - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `PATCH` `/v2/insights/projections/{id}/enable`
 
@@ -8406,10 +8701,14 @@ Enables a projection by its ID.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -8442,6 +8741,8 @@ Enables a projection by its ID.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -8623,7 +8924,7 @@ Enables a projection by its ID.
     - `metadata` — ProjectionMetadata
       - `predefined` — boolean
       - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
 #### `PATCH` `/v2/insights/projections/{id}/pause`
 
@@ -8677,10 +8978,14 @@ Pauses a projection by its ID.
             - **`chat`**
               - `chat` — ChatConversationTarget **(required)**
                 - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+            - **`broadcast`**
+              - `broadcast` — BroadcastConversationTarget **(required)**
+                - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
       - `entity` — ListConversationsFilterEntity
         - `call` — boolean
         - `conference` — boolean
         - `chat` — boolean
+        - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
       - `participants` — array
         - _array of_ `ListConversationsFilterParticipant`
           - _oneOf_ — exactly one of:
@@ -8713,6 +9018,8 @@ Pauses a projection by its ID.
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -8894,9 +9201,9 @@ Pauses a projection by its ID.
     - `metadata` — ProjectionMetadata
       - `predefined` — boolean
       - `customized` — boolean — True when a predefined projection has tenant-specific overrides applied.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
-#### `GET` `/v2/insights/service-targets` 🆕
+#### `GET` `/v2/insights/service-targets`
 
 The service targets of one PBX: its defaults and one entry per queue, each with canEdit for the requester. Queues are those with stored targets plus the PBX's live services. With nothing stored the defaults are the built-in values. Any user of the company may read any of its PBXs, an x-bees user only the queues Live and the reports show them (the ACL groups of their "View calls of users" right; a queue without a group, or no longer live, only when that right covers every queue) and the queues they may edit; 403 when that right, or for a user limited to groups the live services, cannot be read. canEdit is true only for the user's own PBX, and false wherever the permission cannot be verified (the user's role unreadable: everywhere; wda-stream unreachable: the queues whose ACL group is needed; the ACL unreadable: queues as on a PBX without it, admins only). A PBX token reads its own PBX only.
 
@@ -8935,9 +9242,9 @@ The service targets of one PBX: its defaults and one entry per queue, each with 
       - `canEdit` — boolean **(required)** — Whether the requester may change this queue's targets (see PutQueueServiceTargets).
       - `updatedAt` — string — When the item was last written, ISO 8601.
       - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
-- Errors: `400`, `403`
+- Errors: `400`, `401`, `403`
 
-#### `PUT` `/v2/insights/service-targets/defaults` 🆕
+#### `PUT` `/v2/insights/service-targets/defaults`
 
 Replaces the PBX defaults. Allowed to a PBX admin of the user's own PBX (role from the PBX colleagues), to the PBX's own token and to API-key and service tokens; anyone else gets 403, as does a user of another PBX or a request whose permission cannot be verified. version must be the stored item's (absent for the first write); a stale or missing version is rejected with 409.
 
@@ -8970,9 +9277,9 @@ Replaces the PBX defaults. Allowed to a PBX admin of the user's own PBX (role fr
     - `canEdit` — boolean **(required)** — Whether the requester may change the defaults: a PBX admin (see PutServiceTargetDefaults).
     - `updatedAt` — string — When the item was last written, ISO 8601.
     - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
-- Errors: `400`, `403`, `409`
+- Errors: `400`, `401`, `403`, `409`
 
-#### `PUT` `/v2/insights/service-targets/queues/{serviceId}` 🆕
+#### `PUT` `/v2/insights/service-targets/queues/{serviceId}`
 
 Replaces one queue's own targets. Empty targets make the queue use the defaults again: its item is deleted (on the version sent, as a write) and the queue is returned without a version. A user may when they may manage the queue in Live: the MANAGE_CALLGROUP ACL of their group on the queue's ACL group, read on the server from wda-stream; a PBX admin when the PBX has no MANAGE_CALLGROUP ACL. Where the MANAGE_CALLGROUP rule is known, a queue without an ACL group, or unknown to wda-stream, is editable by no user, PBX admins included, as in x-bees; where it is not (a PBX without that ACL, the ACL unreadable, or a user whose PBX colleague record has no ACL group), a PBX admin may edit every queue, those included. One point differs from the x-bees rule (checkManageCallGroupPermission): a PBX without that ACL is told by the PBX's answer having no MANAGE_CALLGROUP entry (or the ACL being unreadable), not by its version. Also the PBX's own token and API-key and service tokens. Anyone else gets 403, as does a user of another PBX or a request whose permission cannot be verified (the user's role unreadable, or wda-stream unreachable when the queue's ACL group is needed). version must be the stored item's (absent for the first write); a stale or missing version is rejected with 409. At most 1000 queues per PBX have their own targets; the limit is soft, as first writes of different queues at the same moment can pass it together.
 
@@ -9007,17 +9314,18 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
     - `canEdit` — boolean **(required)** — Whether the requester may change this queue's targets (see PutQueueServiceTargets).
     - `updatedAt` — string — When the item was last written, ISO 8601.
     - `updatedBy` — string — Who last wrote it: the x-bees user id, or the kind of token for a PBX, API-key or service token.
-- Errors: `400`, `403`, `409`
+- Errors: `400`, `401`, `403`, `409`
 
 ### Schemas appendix — Insights API
 
-<details><summary>254 component schemas</summary>
+<details><summary>262 component schemas</summary>
 
 **`AggregationBucket`**
 
 - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
 - `count` — number **(required)** — Number of conversations falling into this bucket.
 - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+- `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
 - `filter` — ListConversationsFilter
   - `id` — array
     - _array of_ `ConversationTarget`
@@ -9028,10 +9336,13 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -9064,6 +9375,8 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -9267,6 +9580,8 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
         - `location` — AggregationNoConfigurationDefinition **(required)**
       - **`language`**
         - `language` — AggregationNoConfigurationDefinition **(required)**
+      - **`broadcast`**
+        - `broadcast` — AggregationNoConfigurationDefinition **(required)**
       - **`entity`**
         - `entity` — AggregationNoConfigurationDefinition **(required)**
       - **`channel`**
@@ -9363,6 +9678,8 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
     - `location` — AggregationNoConfigurationDefinition **(required)**
   - **`language`**
     - `language` — AggregationNoConfigurationDefinition **(required)**
+  - **`broadcast`**
+    - `broadcast` — AggregationNoConfigurationDefinition **(required)**
   - **`entity`**
     - `entity` — AggregationNoConfigurationDefinition **(required)**
   - **`channel`**
@@ -9460,6 +9777,8 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
       - `location` — AggregationNoConfigurationDefinition **(required)**
     - **`language`**
       - `language` — AggregationNoConfigurationDefinition **(required)**
+    - **`broadcast`**
+      - `broadcast` — AggregationNoConfigurationDefinition **(required)**
     - **`entity`**
       - `entity` — AggregationNoConfigurationDefinition **(required)**
     - **`channel`**
@@ -9480,6 +9799,7 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
     - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
     - `count` — number **(required)** — Number of conversations falling into this bucket.
     - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+    - `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
     - `filter` — ListConversationsFilter
       - `id` — array
         - _(nesting depth limit — see `ConversationTarget` in the Schemas appendix)_
@@ -9496,6 +9816,8 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -9566,10 +9888,13 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -9602,6 +9927,8 @@ Replaces one queue's own targets. Empty targets make the queue use the defaults 
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -9864,6 +10191,47 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 **`AnnotationsStatus`**
 
 - string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
+
+**`BroadcastConversationTarget`**
+
+- `broadcastDayId` — string **(required)** — The id of the broadcast's day.
+
+**`BroadcastRecord`**
+
+- `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+- `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+- `time` — number **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+- `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+- `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+- `transcriptionLanguage` — string
+- `pbx` — string
+- `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+- `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+- `duration` — number **(required)**
+- `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+  - _array of_ `ConferenceAnalyticsRecordParticipant`
+    - `jid` — string **(required)**
+    - `info` — ConferenceParticipant **(required)**
+      - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+      - `role` — string _(enum: `CLIENT`, `AGENT`)_
+      - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+      - `name` — string
+      - `email` — string
+      - `phone` — string
+      - `department` — string
+      - `company` — string _(minLen=3; maxLen=30)_
+      - `pbxSerial` — string
+      - `pbxExtension` — string
+      - `pbxGroupId` — string
+      - `xbsId` — string
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+    - `totalDuration` — number **(required)**
+    - `totalSpeakDuration` — number **(required)**
+    - `joinTime` — number **(required)**
+- `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+- `type` — object **(required)**
 
 **`CallConversationTarget`**
 
@@ -10175,6 +10543,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `licenses` — array **(required)**
   - _array of_ `License`
 - `type` — object **(required)**
+- `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`CallRecordOwner`**
 
@@ -10190,13 +10559,17 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 - string _(enum: `pause`, `hold`)_
 
+**`CallStatusForCallee`**
+
+- string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
+
 **`Channel`**
 
 - `subject` — string
 - `description` — string
 - `picture` — string — Picture URL
 - `pictureColor` — string — Picture dominant color represented by a hex value.
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `company` — string
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -10244,7 +10617,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `mms` — boolean
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string
 - `messagingReplyUntil` — number
@@ -10263,7 +10636,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 **`ChannelAccess`**
 
-- string _(enum: `private`, `public`)_
+- string _(enum: `private`, `company`, `public`)_
 
 **`ChannelContext`**
 
@@ -10411,7 +10784,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -10453,7 +10826,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -10710,6 +11083,9 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
   - **`chat`**
     - `chat` — ChatConversationTarget **(required)**
       - `chatId` — string **(required)**
+  - **`broadcast`**
+    - `broadcast` — BroadcastConversationTarget **(required)**
+      - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
 
 **`CreateDashboardRequestContent`**
 
@@ -10740,6 +11116,7 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -10754,6 +11131,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -10878,6 +11257,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -11007,10 +11388,13 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -11043,6 +11427,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -11239,6 +11625,7 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -11253,6 +11640,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -11404,6 +11793,7 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -11418,6 +11808,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -11547,6 +11939,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
         - _array of_ `string`
       - `service` — array
         - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
+        - _array of_ `string`
       - `group` — array
         - _array of_ `string`
       - `department` — array
@@ -11609,10 +12003,13 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -11645,6 +12042,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -11855,6 +12254,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
         - _array of_ `string`
       - `service` — array
         - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
+        - _array of_ `string`
       - `group` — array
         - _array of_ `string`
       - `department` — array
@@ -11917,10 +12318,13 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -11953,6 +12357,8 @@ _The request conflicts with the current state of the resource, e.g. a duplicate 
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -12134,10 +12540,13 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -12170,6 +12579,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -12329,6 +12740,10 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
 - `w` — number
 - `h` — number
 
+**`DeleteBroadcastDayAssetsResponseContent`**
+
+- `deletedAt` — string **(required)** — ISO 8601 time of the first deletion request for this day.
+
 **`DeleteCallAssetsResponseContent`**
 
 - `flowIndexes` — array **(required)** — The flows of the call that were deleted.
@@ -12353,6 +12768,9 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
     - **`chat`**
       - `chat` — ChatConversationTarget **(required)**
         - `chatId` — string **(required)**
+    - **`broadcast`**
+      - `broadcast` — BroadcastConversationTarget **(required)**
+        - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
 
 **`DisableProjectionResponseContent`**
 
@@ -12381,6 +12799,7 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -12395,6 +12814,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -12534,6 +12955,7 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -12548,6 +12970,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -12663,6 +13087,7 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
 - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
 - `count` — number **(required)** — Number of conversations falling into this bucket.
 - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+- `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
 - `filter` — ListConversationsFilter
   - `id` — array
     - _array of_ `ConversationTarget`
@@ -12673,10 +13098,13 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -12709,6 +13137,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -12921,6 +13351,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
       - `location` — AggregationNoConfigurationDefinition **(required)**
     - **`language`**
       - `language` — AggregationNoConfigurationDefinition **(required)**
+    - **`broadcast`**
+      - `broadcast` — AggregationNoConfigurationDefinition **(required)**
     - **`entity`**
       - `entity` — AggregationNoConfigurationDefinition **(required)**
     - **`channel`**
@@ -12941,6 +13373,7 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
     - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
     - `count` — number **(required)** — Number of conversations falling into this bucket.
     - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+    - `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
     - `filter` — ListConversationsFilter
       - `id` — array
         - _(nesting depth limit — see `ConversationTarget` in the Schemas appendix)_
@@ -12957,6 +13390,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -13028,6 +13463,7 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -13042,6 +13478,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -13126,6 +13564,32 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
       - _array of_ `ListConversationsFilterField`
         - _(nesting depth limit — see `ListConversationsFilterField` in the Schemas appendix)_
   - `deleteAssetsAfterSuccess` — boolean — True to delete raw transcript and recording assets after a successful initial analysis run.
+
+**`GetBroadcastDayInsightsResponseContent`**
+
+- `status` — string **(required)** _(enum: `NONE`, `UNAVAILABLE`, `SCHEDULED`, `STARTED`, `SUCCEEDED`, `FAILED`)_
+- `insights` — array
+  - _array of_ `ProjectionInsights`
+    - `id` — string **(required)** _(pattern=^[a-zA-Z0-9_]+$; minLen=1; maxLen=32)_
+    - `version` — number **(required)** — A version of projection that was used to generate the insights.
+    - `name` — string **(required)** _(minLen=1; maxLen=128)_
+    - `status` — string **(required)** _(enum: `NONE`, `UNAVAILABLE`, `SCHEDULED`, `STARTED`, `SUCCEEDED`, `FAILED`)_
+    - `reason` — string _(enum: `TRANSCRIPTION_TOO_SMALL`, `CONDITIONS_NOT_MATCH`, `INTERNAL_ERROR`)_
+    - `fields` — array **(required)**
+      - _array of_ `ProjectionInsightsField`
+        - _(nesting depth limit — see `ProjectionInsightsField` in the Schemas appendix)_
+
+**`GetBroadcastDayStateResponseContent`**
+
+- `state` — ConversationState **(required)**
+  - `playlists` — array
+    - _array of_ `string`
+  - `playback` — ConversationPlaybackState
+    - `position` — number
+    - `duration` — number
+  - `firstWatchedAt` — string
+  - `lastWatchedAt` — string
+  - `canDelete` — boolean — True when the requester may delete the conversation from Revenue Intelligence (DeleteCallAssets / DeleteConferenceAssets).
 
 **`GetCallCharacteristicsResponseContent`**
 
@@ -13418,6 +13882,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
         - _array of_ `string`
       - `service` — array
         - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
+        - _array of_ `string`
       - `group` — array
         - _array of_ `string`
       - `department` — array
@@ -13515,6 +13981,7 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -13529,6 +13996,8 @@ _Where a dashboard belongs: insights (Revenue Intelligence) or services (the Ser
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -13725,6 +14194,8 @@ _This shape is deprecated._
       - `location` — AggregationNoConfigurationDefinition **(required)**
     - **`language`**
       - `language` — AggregationNoConfigurationDefinition **(required)**
+    - **`broadcast`**
+      - `broadcast` — AggregationNoConfigurationDefinition **(required)**
     - **`entity`**
       - `entity` — AggregationNoConfigurationDefinition **(required)**
     - **`channel`**
@@ -13760,6 +14231,8 @@ _This shape is deprecated._
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -13830,10 +14303,13 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -13866,6 +14342,8 @@ _This shape is deprecated._
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -14206,6 +14684,8 @@ _This shape is deprecated._
         - `location` — AggregationNoConfigurationDefinition **(required)**
       - **`language`**
         - `language` — AggregationNoConfigurationDefinition **(required)**
+      - **`broadcast`**
+        - `broadcast` — AggregationNoConfigurationDefinition **(required)**
       - **`entity`**
         - `entity` — AggregationNoConfigurationDefinition **(required)**
       - **`channel`**
@@ -14231,10 +14711,13 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -14267,6 +14750,8 @@ _This shape is deprecated._
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -14468,6 +14953,8 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`language`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`entity`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`channel`**
@@ -14498,10 +14985,14 @@ _This shape is deprecated._
       - **`chat`**
         - `chat` — ChatConversationTarget **(required)**
           - _(nesting depth limit — see `ChatConversationTarget` in the Schemas appendix)_
+      - **`broadcast`**
+        - `broadcast` — BroadcastConversationTarget **(required)**
+          - _(nesting depth limit — see `BroadcastConversationTarget` in the Schemas appendix)_
 - `entity` — ListConversationsFilterEntity
   - `call` — boolean
   - `conference` — boolean
   - `chat` — boolean
+  - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
 - `participants` — array
   - _array of_ `ListConversationsFilterParticipant`
     - _oneOf_ — exactly one of:
@@ -14534,6 +15025,8 @@ _This shape is deprecated._
 - `voicebots` — array
   - _array of_ `string`
 - `service` — array
+  - _array of_ `string`
+- `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
   - _array of_ `string`
 - `group` — array
   - _array of_ `string`
@@ -14732,6 +15225,7 @@ _This shape is deprecated._
 - `call` — boolean
 - `conference` — boolean
 - `chat` — boolean
+- `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
 
 **`ListConversationsFilterField`**
 
@@ -14884,6 +15378,8 @@ _This shape is deprecated._
         - `location` — AggregationNoConfigurationDefinition **(required)**
       - **`language`**
         - `language` — AggregationNoConfigurationDefinition **(required)**
+      - **`broadcast`**
+        - `broadcast` — AggregationNoConfigurationDefinition **(required)**
       - **`entity`**
         - `entity` — AggregationNoConfigurationDefinition **(required)**
       - **`channel`**
@@ -14909,10 +15405,13 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -14945,6 +15444,8 @@ _This shape is deprecated._
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -15152,6 +15653,8 @@ _This shape is deprecated._
         - `location` — AggregationNoConfigurationDefinition **(required)**
       - **`language`**
         - `language` — AggregationNoConfigurationDefinition **(required)**
+      - **`broadcast`**
+        - `broadcast` — AggregationNoConfigurationDefinition **(required)**
       - **`entity`**
         - `entity` — AggregationNoConfigurationDefinition **(required)**
       - **`channel`**
@@ -15172,6 +15675,7 @@ _This shape is deprecated._
       - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
       - `count` — number **(required)** — Number of conversations falling into this bucket.
       - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+      - `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
       - `filter` — ListConversationsFilter
         - _(nesting depth limit — see `ListConversationsFilter` in the Schemas appendix)_
       - `aggregation` — AggregationResult
@@ -15231,6 +15735,8 @@ _This shape is deprecated._
         - `location` — AggregationNoConfigurationDefinition **(required)**
       - **`language`**
         - `language` — AggregationNoConfigurationDefinition **(required)**
+      - **`broadcast`**
+        - `broadcast` — AggregationNoConfigurationDefinition **(required)**
       - **`entity`**
         - `entity` — AggregationNoConfigurationDefinition **(required)**
       - **`channel`**
@@ -15256,10 +15762,13 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -15292,6 +15801,8 @@ _This shape is deprecated._
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -15493,6 +16004,8 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`language`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`entity`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`channel`**
@@ -15579,6 +16092,7 @@ _This shape is deprecated._
           - _(nesting depth limit — see `License` in the Schemas appendix)_
         - `type` — object **(required)**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
     - **`conference`**
       - `conference` — ConferenceRecord **(required)**
         - `id` — string **(required)**
@@ -15630,6 +16144,25 @@ _This shape is deprecated._
         - `annotationsStatus` — string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
         - `annotationsByKey` — AnnotationsMap — The newest annotation per `AnnotationKey`: the current value of everything the conversation tracks, without reading the history. Keyed annotations only — a one-off annotation appears solely in `annotations`.
           - _(nesting depth limit — see `AnnotationsMap` in the Schemas appendix)_
+        - `type` — object **(required)**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+    - **`broadcast`**
+      - `broadcast` — BroadcastRecord **(required)**
+        - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+        - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+        - `time` — number **(required)**
+        - `company` — string **(required)** _(minLen=3; maxLen=30)_
+        - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+        - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+        - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+        - `transcriptionLanguage` — string
+        - `pbx` — string
+        - `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+        - `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+        - `duration` — number **(required)**
+        - `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+          - _(nesting depth limit — see `ConferenceAnalyticsRecordParticipant` in the Schemas appendix)_
+        - `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
         - `type` — object **(required)**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
 - `interaction` — ListConversationsItemInteraction
@@ -15769,6 +16302,7 @@ _This shape is deprecated._
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `type` — object **(required)**
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - **`conference`**
     - `conference` — ConferenceRecord **(required)**
       - `id` — string **(required)**
@@ -15819,7 +16353,7 @@ _This shape is deprecated._
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -15839,7 +16373,7 @@ _This shape is deprecated._
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -15863,6 +16397,25 @@ _This shape is deprecated._
       - `annotationsByKey` — AnnotationsMap — The newest annotation per `AnnotationKey`: the current value of everything the conversation tracks, without reading the history. Keyed annotations only — a one-off annotation appears solely in `annotations`.
         - _map of_ `Annotation`
           - _(nesting depth limit — see `Annotation` in the Schemas appendix)_
+      - `type` — object **(required)**
+  - **`broadcast`**
+    - `broadcast` — BroadcastRecord **(required)**
+      - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+      - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+      - `time` — number **(required)**
+      - `company` — string **(required)** _(minLen=3; maxLen=30)_
+      - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+      - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+      - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+      - `transcriptionLanguage` — string
+      - `pbx` — string
+      - `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+      - `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+      - `duration` — number **(required)**
+      - `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+        - _array of_ `ConferenceAnalyticsRecordParticipant`
+          - _(nesting depth limit — see `ConferenceAnalyticsRecordParticipant` in the Schemas appendix)_
+      - `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
       - `type` — object **(required)**
 
 **`ListConversationsItemHighlight`**
@@ -15969,6 +16522,8 @@ _This shape is deprecated._
         - `location` — AggregationNoConfigurationDefinition **(required)**
       - **`language`**
         - `language` — AggregationNoConfigurationDefinition **(required)**
+      - **`broadcast`**
+        - `broadcast` — AggregationNoConfigurationDefinition **(required)**
       - **`entity`**
         - `entity` — AggregationNoConfigurationDefinition **(required)**
       - **`channel`**
@@ -15994,10 +16549,13 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -16030,6 +16588,8 @@ _This shape is deprecated._
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -16237,6 +16797,8 @@ _This shape is deprecated._
         - `location` — AggregationNoConfigurationDefinition **(required)**
       - **`language`**
         - `language` — AggregationNoConfigurationDefinition **(required)**
+      - **`broadcast`**
+        - `broadcast` — AggregationNoConfigurationDefinition **(required)**
       - **`entity`**
         - `entity` — AggregationNoConfigurationDefinition **(required)**
       - **`channel`**
@@ -16257,6 +16819,7 @@ _This shape is deprecated._
       - `key` — string **(required)** — The value for this bucket. For example, 'INBOUND' if grouping by direction, or '0-5min' if grouping by duration.
       - `count` — number **(required)** — Number of conversations falling into this bucket.
       - `interval` — string _(enum: `month`, `week`, `day`, `hour`, `minute`)_
+      - `label` — string — A display label for the key when the key is an id, e.g. the broadcast name of a broadcast bucket.
       - `filter` — ListConversationsFilter
         - _(nesting depth limit — see `ListConversationsFilter` in the Schemas appendix)_
       - `aggregation` — AggregationResult
@@ -16274,10 +16837,13 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -16310,6 +16876,8 @@ _This shape is deprecated._
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -16474,6 +17042,8 @@ _This shape is deprecated._
         - **`conference`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `interaction` — ListConversationsItemInteraction
       - `talkRatio` — number — Percentage of the call duration during which the agent was speaking.
@@ -16641,6 +17211,8 @@ _This shape is deprecated._
         - _array of_ `string`
       - `service` — array
         - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
+        - _array of_ `string`
       - `group` — array
         - _array of_ `string`
       - `department` — array
@@ -16723,6 +17295,8 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `interaction` — ListConversationsItemInteraction
       - `talkRatio` — number — Percentage of the call duration during which the agent was speaking.
       - `wordsPerMinute` — number — Average words per minute spoken by the agent during their speaking time.
@@ -16753,6 +17327,8 @@ _This shape is deprecated._
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `playback` — ConversationPlaybackState
       - `position` — number
       - `duration` — number
@@ -16762,7 +17338,7 @@ _This shape is deprecated._
 
 **`MessagingChannel`**
 
-_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
+_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
 
 - string _(enum: `messenger`, `instagram`, `rcs`)_
 
@@ -16797,6 +17373,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -16811,6 +17388,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -16978,6 +17557,9 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - **`chat`**
         - `chat` — ChatRecord **(required)**
           - _(nesting depth limit — see `ChatRecord` in the Schemas appendix)_
+      - **`broadcast`**
+        - `broadcast` — BroadcastRecord **(required)**
+          - _(nesting depth limit — see `BroadcastRecord` in the Schemas appendix)_
   - `interaction` — ListConversationsItemInteraction
     - `talkRatio` — number — Percentage of the call duration during which the agent was speaking.
     - `wordsPerMinute` — number — Average words per minute spoken by the agent during their speaking time.
@@ -17060,10 +17642,13 @@ _A customer messaging channel that reaches x-bees through classound and is not S
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -17096,6 +17681,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -17313,7 +17900,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 
 **`ProjectionEntityConditionValue`**
 
-- string _(enum: `call`, `conference`, `chat`)_
+- string _(enum: `call`, `conference`, `chat`, `broadcast`)_
 
 **`ProjectionField`**
 
@@ -17425,10 +18012,13 @@ _A customer messaging channel that reaches x-bees through classound and is not S
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -17461,6 +18051,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -17627,6 +18219,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -17641,6 +18234,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -17740,6 +18335,9 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - **`chat`**
       - `chat` — ChatConversationTarget **(required)**
         - `chatId` — string **(required)**
+    - **`broadcast`**
+      - `broadcast` — BroadcastConversationTarget **(required)**
+        - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
 - `note` — string
 
 **`PutQueueServiceTargetsRequestContent`**
@@ -17811,10 +18409,13 @@ _A customer messaging channel that reaches x-bees through classound and is not S
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -17847,6 +18448,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -18023,7 +18626,7 @@ _One queue's own targets._
 
 **`RecordType`**
 
-- string _(enum: `call`, `call_transcription`, `call_annotations`, `conference`, `conference_transcription`, `conference_annotations`, `chat`, `chat_transcription`, `chat_annotations`)_
+- string _(enum: `call`, `call_transcription`, `call_annotations`, `conference`, `conference_transcription`, `conference_annotations`, `chat`, `chat_transcription`, `chat_annotations`, `broadcast`, `broadcast_transcription`)_
 
 **`ServiceTargetDefaults`**
 
@@ -18053,6 +18656,12 @@ _The targets and limits of the x-caracal service reports and live views. Every m
 - `lostPercentOfReceived` — number — Lost conversations, at most: a whole percentage of the received ones, 10 means 10 %; held against 100 times lostRateOfReceived of the queue report. _(min=0; max=100)_
 - `abandonedPercent` — number — Abandoned conversations, at most: a whole percentage of the offered ones, 5 means 5 %; held against 100 times abandonedRate of the queue report. _(min=0; max=100)_
 - `avgWaitSeconds` — number — Average wait maximum in seconds. _(min=1; max=86400)_
+
+**`ServiceUnavailableExceptionResponseContent`**
+
+_The service is temporarily unable to handle the request; retry later._
+
+- `message` — string **(required)**
 
 **`TranscriptionSummary`**
 
@@ -18138,6 +18747,10 @@ _The targets and limits of the x-caracal service reports and live views. Every m
 - `tags` — array
   - _array of_ `string`
 
+**`UnauthorizedExceptionResponseContent`**
+
+- `message` — string **(required)**
+
 **`UpdateDashboardAccessRequestContent`**
 
 - `access` — DashboardAccess **(required)**
@@ -18192,6 +18805,8 @@ _The targets and limits of the x-caracal service reports and live views. Every m
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -18267,6 +18882,7 @@ _The targets and limits of the x-caracal service reports and live views. Every m
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -18281,6 +18897,8 @@ _The targets and limits of the x-caracal service reports and live views. Every m
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -18405,6 +19023,8 @@ _The targets and limits of the x-caracal service reports and live views. Every m
       - `voicebots` — array
         - _array of_ `string`
       - `service` — array
+        - _array of_ `string`
+      - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
         - _array of_ `string`
       - `group` — array
         - _array of_ `string`
@@ -18563,10 +19183,13 @@ _The targets and limits of the x-caracal service reports and live views. Every m
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
         - **`chat`**
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
+        - **`broadcast`**
+          - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
   - `entity` — ListConversationsFilterEntity
     - `call` — boolean
     - `conference` — boolean
     - `chat` — boolean
+    - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
   - `participants` — array
     - _array of_ `ListConversationsFilterParticipant`
       - _oneOf_ — exactly one of:
@@ -18599,6 +19222,8 @@ _The targets and limits of the x-caracal service reports and live views. Every m
   - `voicebots` — array
     - _array of_ `string`
   - `service` — array
+    - _array of_ `string`
+  - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
     - _array of_ `string`
   - `group` — array
     - _array of_ `string`
@@ -18794,6 +19419,7 @@ _The targets and limits of the x-caracal service reports and live views. Every m
       - `call` — boolean
       - `conference` — boolean
       - `chat` — boolean
+      - `broadcast` — boolean — Days of x-hoppers broadcasts. Unlike the other kinds they are never listed by default: only when this is true, or when `broadcast` names broadcasts.
     - `participants` — array
       - _array of_ `ListConversationsFilterParticipant`
         - _(nesting depth limit — see `ListConversationsFilterParticipant` in the Schemas appendix)_
@@ -18808,6 +19434,8 @@ _The targets and limits of the x-caracal service reports and live views. Every m
     - `voicebots` — array
       - _array of_ `string`
     - `service` — array
+      - _array of_ `string`
+    - `broadcast` — array — x-hoppers broadcast ids: only the days of these broadcasts. `*` is All broadcasts: the days of every broadcast and nothing else.
       - _array of_ `string`
     - `group` — array
       - _array of_ `string`
@@ -18958,6 +19586,9 @@ _The targets and limits of the x-caracal service reports and live views. Every m
     - **`chat`**
       - `chat` — ChatConversationTarget **(required)**
         - `chatId` — string **(required)**
+    - **`broadcast`**
+      - `broadcast` — BroadcastConversationTarget **(required)**
+        - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
 - `playback` — ConversationPlaybackState
   - `position` — number
   - `duration` — number
@@ -18978,6 +19609,9 @@ _The targets and limits of the x-caracal service reports and live views. Every m
     - **`chat`**
       - `chat` — ChatConversationTarget **(required)**
         - `chatId` — string **(required)**
+    - **`broadcast`**
+      - `broadcast` — BroadcastConversationTarget **(required)**
+        - `broadcastDayId` — string **(required)** — The id of the broadcast's day.
 - `playback` — ConversationPlaybackState
   - `position` — number
   - `duration` — number

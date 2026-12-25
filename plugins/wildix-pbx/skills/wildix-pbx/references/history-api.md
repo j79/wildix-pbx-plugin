@@ -10,6 +10,160 @@ _OpenAPI: WDA History service — version v2_
 
 ### Other
 
+#### `GET` `/v2/history/broadcasts/{broadcastDayId}` 🆕
+
+Gets a day of an x-hoppers broadcast by the id of the day.
+
+- operationId: `GetBroadcastDay`
+- **Scopes**: `history:GetBroadcastDay`, `history:read`
+- **Parameters**
+  - `broadcastDayId` (path) — string **(required)** — The id of the broadcast's day: `id` of its record.
+  - `company` (query) — string
+- **Response 200** (`GetBroadcastDayResponseContent`)
+  - `broadcast` — BroadcastRecord **(required)**
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+    - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+    - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+    - `transcriptionLanguage` — string
+    - `pbx` — string
+    - `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+    - `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+    - `duration` — number **(required)**
+    - `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+      - _array of_ `ConferenceAnalyticsRecordParticipant`
+        - `jid` — string **(required)**
+        - `info` — ConferenceParticipant **(required)**
+          - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+          - `role` — string _(enum: `CLIENT`, `AGENT`)_
+          - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+          - `name` — string
+          - `email` — string
+          - `phone` — string
+          - `department` — string
+          - `company` — string _(minLen=3; maxLen=30)_
+          - `pbxSerial` — string
+          - `pbxExtension` — string
+          - `pbxGroupId` — string
+          - `xbsId` — string
+          - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+        - `totalDuration` — number **(required)**
+        - `totalSpeakDuration` — number **(required)**
+        - `joinTime` — number **(required)**
+    - `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+    - `type` — object **(required)**
+- Errors: `400`, `401`, `403`, `404`
+
+#### `GET` `/v2/history/broadcasts/{broadcastDayId}/transcription` 🆕
+
+Gets the transcription of a day of an x-hoppers broadcast.
+
+- operationId: `GetBroadcastDayTranscription`
+- **Scopes**: `history:GetBroadcastDayTranscription`, `history:read`
+- **Parameters**
+  - `broadcastDayId` (path) — string **(required)**
+  - `company` (query) — string
+- **Response 200** (`GetBroadcastDayTranscriptionResponseContent`)
+  - `transcription` — BroadcastTranscriptionRecord **(required)**
+    - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+    - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+    - `time` — number **(required)**
+    - `company` — string **(required)** _(minLen=3; maxLen=30)_
+    - `type` — object **(required)**
+    - `transcriptions` — array **(required)** — The words of the day, in the shape of a conference transcription.
+      - _array of_ `ConferenceTranscription`
+        - `start` — number **(required)**
+        - `end` — number **(required)**
+        - `chunks` — array **(required)**
+          - _array of_ `ConferenceTranscriptionChunk`
+            - `id` — string **(required)**
+            - `time` — number **(required)**
+            - `jid` — string **(required)**
+            - `text` — string **(required)**
+            - `language` — string
+            - `isFinal` — boolean **(required)**
+            - `start` — number **(required)**
+            - `end` — number **(required)**
+            - `sentiment` — string — Sentiment label for a transcription chunk. Shared between calls and conferences. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`)_
+- Errors: `400`, `401`, `403`, `404`
+
+#### `GET` `/v2/history/broadcasts/{broadcastDayId}/transcription/text` 🆕
+
+Gets the transcription text and chunks of a day of an x-hoppers broadcast.
+
+- operationId: `GetBroadcastDayTranscriptionText`
+- **Scopes**: `history:GetBroadcastDayTranscriptionText`, `history:read`
+- **Parameters**
+  - `broadcastDayId` (path) — string **(required)**
+  - `company` (query) — string
+- **Response 200** (`GetBroadcastDayTranscriptionTextResponseContent`)
+  - `filename` — string **(required)**
+  - `text` — string **(required)**
+  - `chunks` — array **(required)**
+    - _array of_ `TranscriptionTextChunk`
+      - `id` — string **(required)**
+      - `name` — string **(required)**
+      - `text` — string **(required)**
+      - `time` — string **(required)**
+      - `offset` — number **(required)**
+- Errors: `400`, `401`, `403`, `404`
+
+#### `POST` `/v2/history/calls/aggregations` 🆕
+
+Counts the calls of a company by call status, as one total or one bucket per value of groupBy. A call counts once, with the status of the whole call (see CallStatus). Only service tokens are accepted. A request the database cannot finish in time fails with ReportTimeoutException: ask for a shorter period.
+
+- operationId: `ListCallsAggregations`
+- **Scopes**: `history:ListCallsAggregations`, `history:read`
+- **Parameters**
+  - `company` (query) — string — The company whose calls are counted. _(minLen=3; maxLen=30)_
+- **Request body** (`application/json` — `ListCallsAggregationsRequestContent`) **(required)**
+  - `filter` — CallsFilter **(required)** — Which calls are counted. A call is in the window when its first flow starts in it. The department and extension of a call are the ones of its last flow. An omitted list means no restriction; an empty list is refused.
+    - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day; toTime may end the last day early. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400. A period always starts at 00:00 of its first day, in the report's time zone; a start time within the first day is not supported. To report on part of a single day, use a one-day period with toTime.
+      - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+      - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+      - `toTime` — string — Time of day the last day (to) ends at, exclusive, HH:MM in timeZone; the days before it stay whole. In the service-conversation reports a conversation of the last day counts only when it entered the service's queue before this time, the moment the window's dates are judged on; in the ListServiceUsers operations the period ends at this time (ServiceUsersFilter.date). Lets a window that includes today be compared with the same span of an earlier one: Monday 00:00 to Thursday 10:15 of this week against the same of the previous week. Omitted or 24:00: the last day is whole. 00:00 is rejected with 400 (send the day before as to), and so is a one-day window whose hourRange starts at or after toTime, which could hold no conversation. In the service-conversation reports, SLOW PATH for the last day only: the earlier days are still answered from the daily rows. _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+      - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+    - `pbx` — string — Serial of the PBX. Absent: every PBX of the company. _(minLen=1)_
+    - `directions` — array — Direction of the call: the direction of its first flow. _(minItems=1; maxItems=3)_
+      - _array of_ `ConversationDirection`
+    - `callStatuses` — array _(minItems=1; maxItems=3)_
+      - _array of_ `CallStatus`
+    - `departments` — array — Departments, by name: the department of the user that the last flow rang (an inbound or internal flow) or that made it (an outbound flow). "" selects the calls of the "" bucket of groupBy department. _(minItems=1; maxItems=100)_
+      - _array of_ `string`
+    - `extensions` — array — Users, by extension: the user of the last flow, the same as for departments. "" selects the calls of the "" bucket of groupBy extension. _(minItems=1; maxItems=100)_
+      - _array of_ `string`
+  - `groupBy` — union — The dimension of the buckets.
+    - _oneOf_ — exactly one of:
+      - **`department`**
+        - `department` — Unit **(required)**
+      - **`extension`**
+        - `extension` — Unit **(required)**
+      - **`direction`**
+        - `direction` — Unit **(required)**
+      - **`period`**
+        - `period` — string **(required)** _(enum: `day`, `week`, `month`)_
+- **Response 200** (`ListCallsAggregationsResponseContent`)
+  - `counts` — CallStatusCounts **(required)**
+    - `calls` — number **(required)** — Every call. A call stored without a status counts here, and in none of the three others.
+    - `completed` — number **(required)**
+    - `missed` — number **(required)**
+    - `corrupted` — number **(required)**
+  - `buckets` — array — Set with groupBy: one bucket per value, the largest first. Period buckets come in time order; a period without calls has no bucket.
+    - _array of_ `CallsBucket`
+      - `key` — string **(required)** — The department name, extension or direction; for a period, its local start as YYYY-MM-DD.
+      - `label` — string — The user name of an extension bucket.
+      - `counts` — CallStatusCounts **(required)**
+        - `calls` — number **(required)** — Every call. A call stored without a status counts here, and in none of the three others.
+        - `completed` — number **(required)**
+        - `missed` — number **(required)**
+        - `corrupted` — number **(required)**
+  - `truncated` — boolean — True when there were more than 1000 buckets: the smallest are left out of buckets, but not out of counts.
+  - `toTime` — string — The cut of the last day this response applied: filter.date.toTime, HH:MM. Absent when the request sent none or 24:00.
+- Errors: `400`, `401`, `403`, `422`
+
 #### `GET` `/v2/history/calls/{callId}/flows/{flowIndex}`
 
 Gets a call by callId and flowIndex.
@@ -20,6 +174,7 @@ Gets a call by callId and flowIndex.
   - `callId` (path) — string **(required)**
   - `flowIndex` (path) — number **(required)**
   - `company` (query) — string
+  - `user` (query) — string — With a service token: the user on whose behalf the call is read; that user's company must equal `company`, and the call is opened only if that user could open it with their own token (a participant, or the analytics ACL over the participants). Rejected with any other token. _(minLen=12; maxLen=12)_
 - **Response 200** (`GetCallResponseContent`)
   - `call` — CallRecord **(required)**
     - `flowIndex` — number **(required)**
@@ -194,7 +349,8 @@ Gets a call by callId and flowIndex.
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
-- Errors: `400`, `403`, `404`
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
+- Errors: `400`, `401`, `403`, `404`
 
 #### `PUT` `/v2/history/calls/{callId}/flows/{flowIndex}`
 
@@ -383,7 +539,8 @@ Updates a call by callId and flowIndex. Allows modifying call metadata such as t
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
-- Errors: `400`, `403`, `404`
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/calls/{callId}/flows/{flowIndex}/annotations`
 
@@ -431,7 +588,7 @@ Gets annotations for a call by callId and flowIndex.
           - `type` — string **(required)** _(enum: `chatbot`, `voicebot`, `user`, `system`, `copilot`)_
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/calls/{callId}/flows/{flowIndex}/transcription`
 
@@ -484,7 +641,7 @@ Gets the transcription for a call by callId and flowIndex.
             - `time` — number **(required)** — Time in milliseconds from the start of the call (e.g., flowStartTime) when the interruption occurred.
             - `chunks` — array **(required)** — IDs of the chunks involved in the interruption — including the interrupting speaker and the chunk that was interrupted.
               - _array of_ `string`
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/calls/{callId}/flows/{flowIndex}/transcription/text`
 
@@ -506,7 +663,7 @@ Gets the transcription text and chunks for a call by callId and flowIndex.
       - `text` — string **(required)**
       - `time` — string **(required)**
       - `offset` — number **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/chats/{chatId}`
 
@@ -539,7 +696,7 @@ Gets a chat by chatId.
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - `source` — string _(enum: `kite`)_
@@ -587,7 +744,7 @@ Gets a chat by chatId.
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -653,7 +810,7 @@ Gets a chat by chatId.
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
     - `type` — object **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/chats/{chatId}/annotations`
 
@@ -695,7 +852,7 @@ Gets annotations for a chat by chatId.
           - `type` — string **(required)** _(enum: `chatbot`, `voicebot`, `user`, `system`, `copilot`)_
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/chats/{chatId}/transcription`
 
@@ -787,8 +944,8 @@ Gets the transcription for a chat by chatId.
           - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
         - `sms` — boolean
         - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
         - `markdown` — boolean
@@ -852,7 +1009,7 @@ Gets the transcription for a chat by chatId.
           - _map of_ `number`
         - `createdAt` — string **(required)**
         - `updatedAt` — string
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/chats/{chatId}/transcription/text`
 
@@ -966,8 +1123,8 @@ Gets the transcription text and chunks for a chat by chatId.
         - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -1047,7 +1204,7 @@ Gets the transcription text and chunks for a chat by chatId.
         - _map of_ `number`
       - `createdAt` — string **(required)**
       - `updatedAt` — string
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/conferences/{conferenceId}`
 
@@ -1126,7 +1283,7 @@ Gets a conference by conferenceId.
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
     - `type` — object **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/conferences/{conferenceId}/annotations`
 
@@ -1167,7 +1324,7 @@ Gets annotations for a conference by conferenceId.
           - `type` — string **(required)** _(enum: `chatbot`, `voicebot`, `user`, `system`, `copilot`)_
           - `id` — string — Stable identifier of the producer (e.g. tool id, user id, copilot session id).
           - `name` — string — Human-readable name of the producer (e.g. tool name, user display name).
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/conferences/{conferenceId}/transcription`
 
@@ -1216,7 +1373,7 @@ Gets the transcription for a conference by conferenceId.
             - `time` — number **(required)** — Time in milliseconds from the start of the call (e.g., flowStartTime) when the interruption occurred.
             - `chunks` — array **(required)** — IDs of the conversation chunks involved in the interruption, including both the interrupting and interrupted speakers.
               - _array of_ `string`
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `GET` `/v2/history/conferences/{conferenceId}/transcription/text`
 
@@ -1237,7 +1394,7 @@ Gets the transcription text and chunks for a conference by conferenceId.
       - `text` — string **(required)**
       - `time` — string **(required)**
       - `offset` — number **(required)**
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `401`, `403`, `404`
 
 #### `POST` `/v2/history/conversations`
 
@@ -1372,6 +1529,7 @@ Retrieves list of conversations using filters.
             - `licenses` — array **(required)**
               - _array of_ `License`
             - `type` — object **(required)**
+            - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
         - **`conference`**
           - `conference` — ConferenceRecord **(required)**
             - `id` — string **(required)**
@@ -1400,16 +1558,17 @@ Retrieves list of conversations using filters.
               - _map of_ `Annotation`
                 - _(nesting depth limit — see `Annotation` in the Schemas appendix)_
             - `type` — object **(required)**
-- Errors: `400`
+- Errors: `400`, `401`
 
 #### `POST` `/v2/history/services/conversations`
 
-The service conversations themselves: one row per stay of a conversation in one service, newest first, keyset-paginated. Cheap: one page read through an index, however long the window; pages are requested one at a time. Each page reads at most a fixed number of the window's rows, so a value that matches few conversations can give a page with fewer items than the limit, or none, that still carries nextCursor: follow the cursor until it is absent. Conversations whose outcome could not be determined are listed with outcome unknown. A user token needs a premium licence. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller.
+The service conversations themselves: one row per stay of a conversation in one service, newest first, keyset-paginated. Cheap: one page read through an index, however long the window; pages are requested one at a time. Each page reads at most a fixed number of the window's rows, so a value that matches few conversations can give a page with fewer items than the limit, or none, that still carries nextCursor: follow the cursor until it is absent. Conversations whose outcome could not be determined are listed with outcome unknown. A user token needs a premium licence. A service token together with user is bound by that user's licence, as a user token is. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller.
 
 - operationId: `ListServiceConversations`
 - **Scopes**: `history:ListServiceConversations`, `history:read`
 - **Parameters**
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+  - `user` (query) — string — With a service token: the user on whose behalf the report is read; that user's company must equal `company`, and the user's licence (and, when added, rights and queue ACL) apply. Rejected with any other token. _(minLen=12; maxLen=12)_
 - **Request body** (`application/json` — `ListServiceConversationsRequestContent`) **(required)**
   - `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
     - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
@@ -1492,16 +1651,17 @@ The service conversations themselves: one row per stay of a conversation in one 
       - `serviceConversationsCount` — number **(required)** — How many service conversations the same conversation has, services outside the filter included.
   - `nextCursor` — string — Cursor for the next page; absent on the last page.
   - `scannedUntil` — string — How far a page read when its scan budget cut it: the enteredAt of the last conversation it read, whether or not the filter kept it. Such a page may hold fewer items than the limit, or none, and still carry a nextCursor; the next page goes on from there. Absent when the page was not cut. _(format=date-time)_
-- Errors: `400`, `403`, `422`, `503`
+- Errors: `400`, `401`, `403`, `422`, `503`
 
 #### `POST` `/v2/history/services/conversations/aggregations`
 
-Figures over the service conversations of one PBX: one metrics block for the whole filter, or one bucket per value of groupBy. Every bucket carries the filter that lists its conversations with ListServiceConversations. Cost: without groupBy, and with groupBy service (without a base) or period (except granularity hour), closed days come from pre-computed daily rows, and the individual conversations are read only for today, for yesterday until its daily rows exist (early each morning in the PBX's zone), and whenever the filter names extensions, outcomes (except a selection answered as no filter or a selection of refused callers answered from the daily rows, see ServiceConversationsFilter.outcomes), disconnect reasons, an hour range, days of week or a band of wait or of talk and hold; suitable for a page's first request. The other groupings read every conversation of the window on each request; request them when the user asks for them, not on page open. More than 1000 buckets is rejected with 400. A report reads one stored figure set per service per day. A request that would read more than 90,000 of them one by one is refused before it runs (ReportTimeoutException). A user token needs a premium licence; PBX, API-key and service tokens are not limited by licence. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller. Figures without data: a count is always present where it applies, also where its type is optional; 0 means none was counted. A count that applies only to one grouping, base or requested option names it at the start of its description and is absent elsewhere. Any other figure the type requires is 0 when nothing happened. An optional average, share, percentile, longest or shortest value, or sum is absent when the conversations, rings or sessions it rests on are none, never 0 for that reason. A value the PBX did not report (a hold time, a ring length, a talk time) is left out of every figure and never counted as 0: a count says how many values a figure rests on (conversationsWithHoldData, answeredLastRingCount, answeredRingCount), and the averages and sums over them are absent when that count is 0. Where a member's description says otherwise, its description holds.
+Figures over the service conversations of one PBX: one metrics block for the whole filter, or one bucket per value of groupBy. Every bucket carries the filter that lists its conversations with ListServiceConversations. Cost: without groupBy, and with groupBy service (without a base) or period (except granularity hour), closed days come from pre-computed daily rows, and the individual conversations are read only for today, for yesterday until its daily rows exist (early each morning in the PBX's zone), and whenever the filter names extensions, outcomes (except a selection answered as no filter or a selection of refused callers answered from the daily rows, see ServiceConversationsFilter.outcomes), disconnect reasons, an hour range, days of week or a band of wait or of talk and hold; suitable for a page's first request. The other groupings read every conversation of the window on each request; request them when the user asks for them, not on page open. More than 1000 buckets is rejected with 400. A report reads one stored figure set per service per day. A request that would read more than 90,000 of them one by one is refused before it runs (ReportTimeoutException). A user token needs a premium licence; PBX, API-key and service tokens are not limited by licence. A service token together with user is bound by that user's licence, as a user token is. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller. Figures without data: a count is always present where it applies, also where its type is optional; 0 means none was counted. A count that applies only to one grouping, base or requested option names it at the start of its description and is absent elsewhere. Any other figure the type requires is 0 when nothing happened. An optional average, share, percentile, longest or shortest value, or sum is absent when the conversations, rings or sessions it rests on are none, never 0 for that reason. A value the PBX did not report (a hold time, a ring length, a talk time) is left out of every figure and never counted as 0: a count says how many values a figure rests on (conversationsWithHoldData, answeredLastRingCount, answeredRingCount), and the averages and sums over them are absent when that count is 0. Where a member's description says otherwise, its description holds.
 
 - operationId: `ListServiceConversationsAggregations`
 - **Scopes**: `history:ListServiceConversationsAggregations`, `history:read`
 - **Parameters**
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+  - `user` (query) — string — With a service token: the user on whose behalf the report is read; that user's company must equal `company`, and the user's licence (and, when added, rights and queue ACL) apply. Rejected with any other token. _(minLen=12; maxLen=12)_
 - **Request body** (`application/json` — `ListServiceConversationsAggregationsRequestContent`) **(required)**
   - `filter` — ServiceConversationsFilter **(required)** — What the figures and the list are computed over: the window, the scope and the SLA thresholds. An omitted or empty list means no restriction. Members marked SLOW PATH cannot be answered from the daily pre-computed rows, so a request carrying one is computed from the individual conversations of the whole window; the list stays an index page.
     - `entity` — string **(required)** — The kinds of conversation a service handles. _(enum: `call`)_
@@ -1854,16 +2014,17 @@ Figures over the service conversations of one PBX: one metrics block for the who
           - _array of_ `ServiceSlaSeconds`
             - `serviceId` — string **(required)**
             - `slaSeconds` — number **(required)** — This service's SLA threshold, seconds; the same rules as filter.slaSeconds. _(min=5; max=120)_
-- Errors: `400`, `403`, `422`, `503`
+- Errors: `400`, `401`, `403`, `422`, `503`
 
 #### `POST` `/v2/history/services/conversations/get`
 
-One service conversation, looked up by key: its row, and with includeEvents also the steps of its life (INIT, WAIT, RING, REJECT, CANCEL, ANSWER, END) in time order, whole, never paged, with the agents they name. A step that concerns several agents is one event naming them all. Cheap. 404 when the conversation does not exist for the company. A user token needs a premium licence. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller.
+One service conversation, looked up by key: its row, and with includeEvents also the steps of its life (INIT, WAIT, RING, REJECT, CANCEL, ANSWER, END) in time order, whole, never paged, with the agents they name. A step that concerns several agents is one event naming them all. Cheap. 404 when the conversation does not exist for the company. A user token needs a premium licence. A service token together with user is bound by that user's licence, as a user token is. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller.
 
 - operationId: `GetServiceConversation`
 - **Scopes**: `history:GetServiceConversation`, `history:read`
 - **Parameters**
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
+  - `user` (query) — string — With a service token: the user on whose behalf the report is read; that user's company must equal `company`, and the user's licence (and, when added, rights and queue ACL) apply. Rejected with any other token. _(minLen=12; maxLen=12)_
 - **Request body** (`application/json` — `GetServiceConversationRequestContent`) **(required)**
   - `target` — union **(required)** — Which service conversation: the member names the kind.
     - _oneOf_ — exactly one of:
@@ -1927,9 +2088,9 @@ One service conversation, looked up by key: its row, and with includeEvents also
       - `id` — string **(required)** — The agent's id: the user as a member of this service.
       - `name` — string — The user's display name.
       - `userExtension` — string — The user's extension. An agent has no extension of its own; the same user has the same one in every service.
-- Errors: `400`, `403`, `404`, `422`, `503`
+- Errors: `400`, `401`, `403`, `404`, `422`, `503`
 
-#### `POST` `/v2/history/services/users/aggregations` 🆕
+#### `POST` `/v2/history/services/users/aggregations`
 
 Figures per user over the period: sessions, pauses, partial pauses, wrap-ups, talk and hold, idle time, answered conversations and the rings the user did not answer, with a totals block over the users of the request. A user here is a PBX user who works in the services (call groups, queues); an agent is that user in one service. Sessions and every time figure are computed on each request from the users' status changes with the two session timers of the filter, so the cost grows with the number of users and the length of the period, and a page should ask for the users it shows. figureGroups chooses what is computed: the ring figures alone are cheap, and can be split per day with groupBy. Unlike the buckets of ListServiceConversationsAggregations, the rows carry no ready-made filter. To list the rings behind a ring figure, call ListServiceUsersRings with the same filter and thresholds and the figure's name (a value of ServiceUserRingFigure) in figures; for one row, narrow filter.extensions to that row's user, and for one day's bucket, also set filter.date from and to to that day, keeping filter.date.toTime only when it is the period's last day. ringsMissed is listed with ringsFailed and ringsRejected together. A user token needs a premium licence. A service token together with `user` (the requesting user) is bound by that user's licence, the ACL right "Can use x-caracal" and the queue ACL, as a user token is. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller. Figures without data: a count is always present where it applies, also where its type is optional; 0 means none was counted. A count that applies only to one grouping, base or requested option names it at the start of its description and is absent elsewhere. Any other figure the type requires is 0 when nothing happened. An optional average, share, percentile, longest or shortest value, or sum is absent when the conversations, rings or sessions it rests on are none, never 0 for that reason. A value the PBX did not report (a hold time, a ring length, a talk time) is left out of every figure and never counted as 0: a count says how many values a figure rests on (conversationsWithHoldData, answeredLastRingCount, answeredRingCount), and the averages and sums over them are absent when that count is 0. Where a member's description says otherwise, its description holds.
 
@@ -2268,9 +2429,9 @@ Figures per user over the period: sessions, pauses, partial pauses, wrap-ups, ta
   - `shortConversationSeconds` — number — Present when the request's include has talkStats: the short-conversation threshold that applied, seconds: shortConversationSeconds, or its default.
   - `quickTransferSeconds` — number — Present when the request's include has talkStats: the quick-transfer threshold that applied, seconds: quickTransferSeconds, or its default.
   - `perUserMinimumAnswered` — number — Present with totals.perUser: the minimum of answered conversations that applied: perUserMinimumAnswered, or its default.
-- Errors: `400`, `403`, `422`, `503`
+- Errors: `400`, `401`, `403`, `422`, `503`
 
-#### `POST` `/v2/history/services/users/events` 🆕
+#### `POST` `/v2/history/services/users/events`
 
 The users' timeline over the period: session starts and ends, pause, partial pause and wrap-up starts and ends, answered conversations with their ends, and the rings the user did not answer, in time order, keyset-paginated. One user gives the drill-down of that user; several give one list in time order, each row naming its user. A user here is a PBX user who works in the services (call groups, queues); an agent is that user in one service. Every page computes the period again, so a deep page costs what the first one does. A user token needs a premium licence. A service token together with `user` (the requesting user) is bound by that user's licence, the ACL right "Can use x-caracal" and the queue ACL, as a user token is. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller.
 
@@ -2335,9 +2496,9 @@ The users' timeline over the period: session starts and ends, pause, partial pau
       - `disconnectReason` — string — conversationEnd only: the reason the conversation left the service, as in ServiceConversation.disconnectReason: HANGUP, TRANSFER, FORWARD, PICKUP and the others listed there. Absent when the end carried none.
       - `durationMs` — number — sessionEnd, pauseEnd, partialPauseEnd, wrapUpEnd and otherServicesTalkEnd: the length of what ended, its part inside the period. On pauseEnd, partialPauseEnd and wrapUpEnd it is the whole stretch, the moments of a conversation included, so these durations do not add up to pauseMs or partialPauseMs when a conversation overlaps a pause, nor for a pause that outlasted the inactivity timeout. On ring: the ring's length, from its start to its end; absent when its start is not reported. Absent on the other events.
   - `nextCursor` — string — Cursor for the next page; absent on the last page.
-- Errors: `400`, `403`, `422`, `503`
+- Errors: `400`, `401`, `403`, `422`, `503`
 
-#### `POST` `/v2/history/services/users/pauses` 🆕
+#### `POST` `/v2/history/services/users/pauses`
 
 The users' pauses per pause reason over the period: how many and how long. The same pauses as the pauses and pauseMs of ListServiceUsersAggregations, split by reason, so the rows of a user add up to the user's figures. A user here is a PBX user who works in the services (call groups, queues); an agent is that user in one service. Each row is split again by the pause's message (messages). Computed on each request, like ListServiceUsersAggregations. A user token needs a premium licence. A service token together with `user` (the requesting user) is bound by that user's licence, the ACL right "Can use x-caracal" and the queue ACL, as a user token is. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller.
 
@@ -2381,9 +2542,9 @@ The users' pauses per pause reason over the period: how many and how long. The s
           - `otherMessages` — boolean **(required)** — True on the one entry that gathers the messages beyond the first 10.
           - `pauses` — number **(required)** — Pauses with this message, counted as in ServiceUserTimeFigures.pauses.
           - `pauseMs` — number **(required)** — Their time, as in ServiceUserTimeFigures.pauseMs.
-- Errors: `400`, `403`, `422`, `503`
+- Errors: `400`, `401`, `403`, `422`, `503`
 
-#### `POST` `/v2/history/services/users/rings` 🆕
+#### `POST` `/v2/history/services/users/rings`
 
 The users' rings one at a time: one row per ring, newest first by the time the ring ended, keyset-paginated. One figure of ListServiceUsersAggregations named alone in figures, with the same filter and thresholds, lists exactly the rings that figure counts, so the list's length equals the figure; the one exception is a ring stored between the two requests while the period reaches today. Cheap for one user: read from the stored rings alone, without computing sessions, newest first through an index until the page is full. The cost grows with the number of users, each read up to a page, and, for a figure that matches few rings, with the length of the period. A user here is a PBX user who works in the services (call groups, queues); an agent is that user in one service. Each row carries the call, the flow and the service that open its queue visit with GetServiceConversation. A user token needs a premium licence. A service token together with `user` (the requesting user) is bound by that user's licence, the ACL right "Can use x-caracal" and the queue ACL, as a user token is. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller.
 
@@ -2443,9 +2604,9 @@ The users' rings one at a time: one row per ring, newest first by the time the r
     - _array of_ `string`
   - `shortConversationSeconds` — number — Present when figures has shortConversations: the short-conversation threshold that applied, seconds, sent or defaulted.
   - `quickTransferSeconds` — number — Present when figures has quickTransfers: the quick-transfer threshold that applied, seconds, sent or defaulted.
-- Errors: `400`, `403`, `422`, `503`
+- Errors: `400`, `401`, `403`, `422`, `503`
 
-#### `POST` `/v2/history/services/users/sessions` 🆕
+#### `POST` `/v2/history/services/users/sessions`
 
 The users' sessions with time inside the period, each with how it started and ended, oldest first, keyset-paginated. A session is the user's working time in the services, not a login. A user here is a PBX user who works in the services (call groups, queues); an agent is that user in one service. Every page computes the sessions of the whole period again, so a deep page costs what the first one does. A user token needs a premium licence. A service token together with `user` (the requesting user) is bound by that user's licence, the ACL right "Can use x-caracal" and the queue ACL, as a user token is. 503 when the permission check could not be completed; the request may be repeated. The generated clients repeat it on their own: with their default settings they make up to three attempts in all, with a short back-off between them, before the error reaches the caller.
 
@@ -2491,7 +2652,7 @@ The users' sessions with time inside the period, each with how it started and en
       - `durationMs` — number **(required)** — endedAt - startedAt.
       - `pauseMs` — number **(required)** — Time paused in every service inside this session, as in ServiceUserTimeFigures.pauseMs.
   - `nextCursor` — string — Cursor for the next page; absent on the last page.
-- Errors: `400`, `403`, `422`, `503`
+- Errors: `400`, `401`, `403`, `422`, `503`
 
 #### `POST` `/v2/history/user/calls`
 
@@ -2517,6 +2678,7 @@ Retrieves list of user calls using filters.
     - `search` — string _(maxLen=64)_
     - `hasAttachment` — boolean
     - `userDirection` — string _(enum: `INCOMING`, `OUTGOING`)_
+    - `archived` — string — How QueryUserCalls treats the calls the user archived. _(enum: `exclude`, `only`, `all`)_
 - **Response 200** (`QueryUserCallsResponseContent`)
   - `calls` — array **(required)**
     - _array of_ `CallRecord`
@@ -2673,11 +2835,30 @@ Retrieves list of user calls using filters.
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `type` — object **(required)**
-- Errors: `400`
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
+- Errors: `400`, `401`
+
+#### `POST` `/v2/history/user/calls/archive`
+
+Archives or unarchives whole calls in the requesting user's own call history. Archive hides a call only for this user and can be undone; nothing else changes. Calls that are not in the user's own call history are skipped silently and are not listed in the output. Only x-bees user tokens may call it; service, pbx and API key tokens are refused with 403.
+
+- operationId: `ArchiveUserCalls`
+- **Scopes**: `history:ArchiveUserCalls`
+- **Parameters**
+  - `company` (query) — string — Company id. Not accepted: the company comes from the x-bees token, and a value here is refused with 400.
+  - `user` (query) — string — User id. Optional: the user comes from the x-bees token, and a different value is refused with 403.
+- **Request body** (`application/json` — `ArchiveUserCallsRequestContent`) **(required)**
+  - `archived` — boolean **(required)** — true archives the calls, false unarchives them.
+  - `calls` — array **(required)** — Call ids (conversations.session_id) of whole calls, every flow included. 1 to 100 per request. _(minItems=1; maxItems=100)_
+    - _array of_ `string`
+- **Response 200** (`ArchiveUserCallsResponseContent`)
+  - `calls` — array **(required)** — Call ids that are now in the requested state for this user, including calls that already were. Skipped calls are not listed.
+    - _array of_ `string`
+- Errors: `400`, `401`, `403`
 
 ### Schemas appendix — History API
 
-<details><summary>233 component schemas</summary>
+<details><summary>254 component schemas</summary>
 
 **`ActionElement`**
 
@@ -2805,6 +2986,83 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 **`AnnotationsStatus`**
 
 - string _(enum: `AVAILABLE`, `UNAVAILABLE`)_
+
+**`ArchiveUserCallsRequestContent`**
+
+- `archived` — boolean **(required)** — true archives the calls, false unarchives them.
+- `calls` — array **(required)** — Call ids (conversations.session_id) of whole calls, every flow included. 1 to 100 per request. _(minItems=1; maxItems=100)_
+  - _array of_ `string`
+
+**`ArchiveUserCallsResponseContent`**
+
+- `calls` — array **(required)** — Call ids that are now in the requested state for this user, including calls that already were. Skipped calls are not listed.
+  - _array of_ `string`
+
+**`ArchivedCallsFilter`**
+
+_How QueryUserCalls treats the calls the user archived._
+
+- string _(enum: `exclude`, `only`, `all`)_
+
+**`BroadcastNotFoundExceptionResponseContent`**
+
+- `message` — string
+
+**`BroadcastRecord`**
+
+- `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+- `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+- `time` — number **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+- `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+- `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+- `transcriptionLanguage` — string
+- `pbx` — string
+- `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+- `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+- `duration` — number **(required)**
+- `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+  - _array of_ `ConferenceAnalyticsRecordParticipant`
+    - `jid` — string **(required)**
+    - `info` — ConferenceParticipant **(required)**
+      - `type` — string **(required)** _(enum: `EXTERNAL`, `EXTERNAL_DIAL_IN`, `PBX`, `PBX_SIP`, `XBS`)_
+      - `role` — string _(enum: `CLIENT`, `AGENT`)_
+      - `jid` — string — A unique identifier to avoid duplicates if user re-connect from different devices.
+      - `name` — string
+      - `email` — string
+      - `phone` — string
+      - `department` — string
+      - `company` — string _(minLen=3; maxLen=30)_
+      - `pbxSerial` — string
+      - `pbxExtension` — string
+      - `pbxGroupId` — string
+      - `xbsId` — string
+      - `license` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
+    - `totalDuration` — number **(required)**
+    - `totalSpeakDuration` — number **(required)**
+    - `joinTime` — number **(required)**
+- `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+- `type` — object **(required)**
+
+**`BroadcastTranscriptionNotFoundExceptionResponseContent`**
+
+- `message` — string
+
+**`BroadcastTranscriptionRecord`**
+
+- `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+- `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+- `time` — number **(required)**
+- `company` — string **(required)** _(minLen=3; maxLen=30)_
+- `type` — object **(required)**
+- `transcriptions` — array **(required)** — The words of the day, in the shape of a conference transcription.
+  - _array of_ `ConferenceTranscription`
+    - `start` — number **(required)**
+    - `end` — number **(required)**
+    - `chunks` — array **(required)**
+      - _array of_ `ConferenceTranscriptionChunk`
+        - _(nesting depth limit — see `ConferenceTranscriptionChunk` in the Schemas appendix)_
 
 **`ButtonActionHandler`**
 
@@ -3199,6 +3457,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `licenses` — array **(required)**
   - _array of_ `License`
 - `type` — object **(required)**
+- `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`CallRecordOwner`**
 
@@ -3213,6 +3472,23 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 **`CallRecordPauseReason`**
 
 - string _(enum: `pause`, `hold`)_
+
+**`CallStatus`**
+
+_The status of a whole call: COMPLETED when a flow was answered, else CORRUPTED when a flow has timings that could not be stored, else MISSED._
+
+- string _(enum: `COMPLETED`, `MISSED`, `CORRUPTED`)_
+
+**`CallStatusCounts`**
+
+- `calls` — number **(required)** — Every call. A call stored without a status counts here, and in none of the three others.
+- `completed` — number **(required)**
+- `missed` — number **(required)**
+- `corrupted` — number **(required)**
+
+**`CallStatusForCallee`**
+
+- string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`CallTranscriptionChunk`**
 
@@ -3294,13 +3570,60 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 - string _(enum: `callee`, `caller`)_
 
+**`CallsBucket`**
+
+- `key` — string **(required)** — The department name, extension or direction; for a period, its local start as YYYY-MM-DD.
+- `label` — string — The user name of an extension bucket.
+- `counts` — CallStatusCounts **(required)**
+  - `calls` — number **(required)** — Every call. A call stored without a status counts here, and in none of the three others.
+  - `completed` — number **(required)**
+  - `missed` — number **(required)**
+  - `corrupted` — number **(required)**
+
+**`CallsFilter`**
+
+_Which calls are counted. A call is in the window when its first flow starts in it. The department and extension of a call are the ones of its last flow. An omitted list means no restriction; an empty list is refused._
+
+- `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day; toTime may end the last day early. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400. A period always starts at 00:00 of its first day, in the report's time zone; a start time within the first day is not supported. To report on part of a single day, use a one-day period with toTime.
+  - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+  - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+  - `toTime` — string — Time of day the last day (to) ends at, exclusive, HH:MM in timeZone; the days before it stay whole. In the service-conversation reports a conversation of the last day counts only when it entered the service's queue before this time, the moment the window's dates are judged on; in the ListServiceUsers operations the period ends at this time (ServiceUsersFilter.date). Lets a window that includes today be compared with the same span of an earlier one: Monday 00:00 to Thursday 10:15 of this week against the same of the previous week. Omitted or 24:00: the last day is whole. 00:00 is rejected with 400 (send the day before as to), and so is a one-day window whose hourRange starts at or after toTime, which could hold no conversation. In the service-conversation reports, SLOW PATH for the last day only: the earlier days are still answered from the daily rows. _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+  - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+- `pbx` — string — Serial of the PBX. Absent: every PBX of the company. _(minLen=1)_
+- `directions` — array — Direction of the call: the direction of its first flow. _(minItems=1; maxItems=3)_
+  - _array of_ `ConversationDirection`
+- `callStatuses` — array _(minItems=1; maxItems=3)_
+  - _array of_ `CallStatus`
+- `departments` — array — Departments, by name: the department of the user that the last flow rang (an inbound or internal flow) or that made it (an outbound flow). "" selects the calls of the "" bucket of groupBy department. _(minItems=1; maxItems=100)_
+  - _array of_ `string`
+- `extensions` — array — Users, by extension: the user of the last flow, the same as for departments. "" selects the calls of the "" bucket of groupBy extension. _(minItems=1; maxItems=100)_
+  - _array of_ `string`
+
+**`CallsGroupBy`**
+
+_The dimension of the buckets._
+
+- _oneOf_ — exactly one of:
+  - **`department`**
+    - `department` — Unit **(required)**
+  - **`extension`**
+    - `extension` — Unit **(required)**
+  - **`direction`**
+    - `direction` — Unit **(required)**
+  - **`period`**
+    - `period` — string **(required)** _(enum: `day`, `week`, `month`)_
+
+**`CallsPeriod`**
+
+- string _(enum: `day`, `week`, `month`)_
+
 **`Channel`**
 
 - `subject` — string
 - `description` — string
 - `picture` — string — Picture URL
 - `pictureColor` — string — Picture dominant color represented by a hex value.
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `company` — string
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -3348,7 +3671,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 - `mms` — boolean
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string
 - `messagingReplyUntil` — number
@@ -3367,7 +3690,7 @@ _The newest annotation per `AnnotationKey`: the current value of everything the 
 
 **`ChannelAccess`**
 
-- string _(enum: `private`, `public`)_
+- string _(enum: `private`, `company`, `public`)_
 
 **`ChannelContext`**
 
@@ -3548,7 +3871,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -3590,7 +3913,7 @@ _Set when classound refused a reply because the person's messaging window is clo
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -3707,8 +4030,8 @@ _Set when classound refused a reply because the person's messaging window is clo
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -4109,6 +4432,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `licenses` — array **(required)**
         - _array of_ `License`
       - `type` — object **(required)**
+      - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
   - **`conference`**
     - `conference` — ConferenceRecord **(required)**
       - `id` — string **(required)**
@@ -4188,6 +4512,59 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 **`ForbiddenExceptionResponseContent`**
 
 - `message` — string **(required)**
+
+**`GetBroadcastDayResponseContent`**
+
+- `broadcast` — BroadcastRecord **(required)**
+  - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+  - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+  - `time` — number **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `subject` — string **(required)** — The broadcast's name in the PBX broadcast list.
+  - `date` — string **(required)** — The store's date of the day, `yyyy-MM-dd`, in `timeZone`.
+  - `timeZone` — string **(required)** — IANA time zone the day was cut by: the zone of the PBX when the day opened. It describes this day and does not change within it.
+  - `transcriptionLanguage` — string
+  - `pbx` — string
+  - `startTime` — number **(required)** — The start of the day's first line; on a day without speech (`hasSpeech` false), the first join counted in the day.
+  - `endTime` — number **(required)** — The end of the day's last phrase or announcement. On a day without speech (`hasSpeech` false), the last LEAVE, or the day's close when someone was still in the broadcast then.
+  - `duration` — number **(required)**
+  - `participants` — array **(required)** — Everyone who was in the broadcast during the day, with the time in it and the time speaking. A member's time in the day is counted up to the day's end.
+    - _array of_ `ConferenceAnalyticsRecordParticipant`
+      - `jid` — string **(required)**
+      - `info` — ConferenceParticipant **(required)**
+        - _(nesting depth limit — see `ConferenceParticipant` in the Schemas appendix)_
+      - `totalDuration` — number **(required)**
+      - `totalSpeakDuration` — number **(required)**
+      - `joinTime` — number **(required)**
+  - `hasSpeech` — boolean — False when nobody on the team spoke during the day, so its lines, if any, are announcements; absent on days stored before it existed, which all had speech.
+  - `type` — object **(required)**
+
+**`GetBroadcastDayTranscriptionResponseContent`**
+
+- `transcription` — BroadcastTranscriptionRecord **(required)**
+  - `id` — string **(required)** — The day of the broadcast: a session id made by wda-flink, the same for every event of the day.
+  - `broadcastId` — string **(required)** — The broadcast itself, as the channel of a chat: every day of one broadcast carries the same id.
+  - `time` — number **(required)**
+  - `company` — string **(required)** _(minLen=3; maxLen=30)_
+  - `type` — object **(required)**
+  - `transcriptions` — array **(required)** — The words of the day, in the shape of a conference transcription.
+    - _array of_ `ConferenceTranscription`
+      - `start` — number **(required)**
+      - `end` — number **(required)**
+      - `chunks` — array **(required)**
+        - _(nesting depth limit — see `ConferenceTranscriptionChunk` in the Schemas appendix)_
+
+**`GetBroadcastDayTranscriptionTextResponseContent`**
+
+- `filename` — string **(required)**
+- `text` — string **(required)**
+- `chunks` — array **(required)**
+  - _array of_ `TranscriptionTextChunk`
+    - `id` — string **(required)**
+    - `name` — string **(required)**
+    - `text` — string **(required)**
+    - `time` — string **(required)**
+    - `offset` — number **(required)**
 
 **`GetCallAnnotationsResponseContent`**
 
@@ -4345,6 +4722,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
+  - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`GetCallTranscriptionResponseContent`**
 
@@ -4439,7 +4817,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -4480,7 +4858,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -4535,8 +4913,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -4597,8 +4975,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -4805,6 +5183,53 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 **`License`**
 
 - string _(enum: `x-bees`, `uc`)_
+
+**`ListCallsAggregationsRequestContent`**
+
+- `filter` — CallsFilter **(required)** — Which calls are counted. A call is in the window when its first flow starts in it. The department and extension of a call are the ones of its last flow. An omitted list means no restriction; an empty list is refused.
+  - `date` — ServiceConversationsDate **(required)** — The window. Both dates are inclusive calendar days in timeZone; from == to is one day; toTime may end the last day early. Windows longer than 90 days, and dates before 1970-01-01, are rejected with 400. A period always starts at 00:00 of its first day, in the report's time zone; a start time within the first day is not supported. To report on part of a single day, use a one-day period with toTime.
+    - `from` — string **(required)** — First day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+    - `to` — string **(required)** — Last day of the window, YYYY-MM-DD, inclusive. _(pattern=^\d{4}-\d{2}-\d{2}$)_
+    - `toTime` — string — Time of day the last day (to) ends at, exclusive, HH:MM in timeZone; the days before it stay whole. In the service-conversation reports a conversation of the last day counts only when it entered the service's queue before this time, the moment the window's dates are judged on; in the ListServiceUsers operations the period ends at this time (ServiceUsersFilter.date). Lets a window that includes today be compared with the same span of an earlier one: Monday 00:00 to Thursday 10:15 of this week against the same of the previous week. Omitted or 24:00: the last day is whole. 00:00 is rejected with 400 (send the day before as to), and so is a one-day window whose hourRange starts at or after toTime, which could hold no conversation. In the service-conversation reports, SLOW PATH for the last day only: the earlier days are still answered from the daily rows. _(pattern=^(([01]\d|2[0-3]):[0-5]\d|24:00)$)_
+    - `timeZone` — string — IANA timezone the dates and buckets are interpreted in. Defaults to the PBX's own zone. Must be a zone the PBX has stamped on its calls and one the database knows; any other zone is rejected with 400 naming the accepted ones.
+  - `pbx` — string — Serial of the PBX. Absent: every PBX of the company. _(minLen=1)_
+  - `directions` — array — Direction of the call: the direction of its first flow. _(minItems=1; maxItems=3)_
+    - _array of_ `ConversationDirection`
+  - `callStatuses` — array _(minItems=1; maxItems=3)_
+    - _array of_ `CallStatus`
+  - `departments` — array — Departments, by name: the department of the user that the last flow rang (an inbound or internal flow) or that made it (an outbound flow). "" selects the calls of the "" bucket of groupBy department. _(minItems=1; maxItems=100)_
+    - _array of_ `string`
+  - `extensions` — array — Users, by extension: the user of the last flow, the same as for departments. "" selects the calls of the "" bucket of groupBy extension. _(minItems=1; maxItems=100)_
+    - _array of_ `string`
+- `groupBy` — union — The dimension of the buckets.
+  - _oneOf_ — exactly one of:
+    - **`department`**
+      - `department` — Unit **(required)**
+    - **`extension`**
+      - `extension` — Unit **(required)**
+    - **`direction`**
+      - `direction` — Unit **(required)**
+    - **`period`**
+      - `period` — string **(required)** _(enum: `day`, `week`, `month`)_
+
+**`ListCallsAggregationsResponseContent`**
+
+- `counts` — CallStatusCounts **(required)**
+  - `calls` — number **(required)** — Every call. A call stored without a status counts here, and in none of the three others.
+  - `completed` — number **(required)**
+  - `missed` — number **(required)**
+  - `corrupted` — number **(required)**
+- `buckets` — array — Set with groupBy: one bucket per value, the largest first. Period buckets come in time order; a period without calls has no bucket.
+  - _array of_ `CallsBucket`
+    - `key` — string **(required)** — The department name, extension or direction; for a period, its local start as YYYY-MM-DD.
+    - `label` — string — The user name of an extension bucket.
+    - `counts` — CallStatusCounts **(required)**
+      - `calls` — number **(required)** — Every call. A call stored without a status counts here, and in none of the three others.
+      - `completed` — number **(required)**
+      - `missed` — number **(required)**
+      - `corrupted` — number **(required)**
+- `truncated` — boolean — True when there were more than 1000 buckets: the smallest are left out of buckets, but not out of counts.
+- `toTime` — string — The cut of the last day this response applied: filter.date.toTime, HH:MM. Absent when the request sent none or 24:00.
 
 **`ListServiceConversationsAggregationsRequestContent`**
 
@@ -5660,8 +6085,8 @@ _Fields every response over a window carries besides its figures. Figures lag th
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
@@ -5772,7 +6197,7 @@ _Fields every response over a window carries besides its figures. Figures lag th
 
 **`MessageMessagingStatus`**
 
-_The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier._
+_The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier._
 
 - string _(enum: `trying`, `sent`, `error`, `delivered`)_
 
@@ -5867,7 +6292,7 @@ _The delivery state of a message an x-bees user sent over a customer messaging c
 
 **`MessagingChannel`**
 
-_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
+_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
 
 - string _(enum: `messenger`, `instagram`, `rcs`)_
 
@@ -5929,6 +6354,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 - `search` — string _(maxLen=64)_
 - `hasAttachment` — boolean
 - `userDirection` — string _(enum: `INCOMING`, `OUTGOING`)_
+- `archived` — string — How QueryUserCalls treats the calls the user archived. _(enum: `exclude`, `only`, `all`)_
 
 **`QueryUserCallsRequestContent`**
 
@@ -5946,6 +6372,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `search` — string _(maxLen=64)_
   - `hasAttachment` — boolean
   - `userDirection` — string _(enum: `INCOMING`, `OUTGOING`)_
+  - `archived` — string — How QueryUserCalls treats the calls the user archived. _(enum: `exclude`, `only`, `all`)_
 
 **`QueryUserCallsResponseContent`**
 
@@ -6055,6 +6482,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `licenses` — array **(required)**
       - _array of_ `License`
     - `type` — object **(required)**
+    - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`Reaction`**
 
@@ -6086,7 +6514,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 
 **`RecordType`**
 
-- string _(enum: `call`, `call_transcription`, `call_annotations`, `conference`, `conference_transcription`, `conference_annotations`, `chat`, `chat_transcription`, `chat_annotations`)_
+- string _(enum: `call`, `call_transcription`, `call_annotations`, `conference`, `conference_transcription`, `conference_annotations`, `chat`, `chat_transcription`, `chat_annotations`, `broadcast`, `broadcast_transcription`)_
 
 **`ReportTimeoutExceptionResponseContent`**
 
@@ -7767,6 +8195,14 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
 - `time` — string **(required)**
 - `offset` — number **(required)**
 
+**`UnauthorizedExceptionResponseContent`**
+
+- `message` — string **(required)**
+
+**`Unit`**
+
+- Unit
+
 **`UpdateCallRequestContent`**
 
 - `tags` — array
@@ -7905,6 +8341,7 @@ _Sentiment label for a transcription chunk. Shared between calls and conferences
   - `licenses` — array **(required)**
     - _array of_ `License`
   - `type` — object **(required)**
+  - `callStatusForCallee` — string _(enum: `ANSWERED`, `ANSWERED_LATER`, `MISSED`, `MISSED_LATER`, `VOICEMAIL_DUPLICATE`, `PENDING`)_
 
 **`User`**
 

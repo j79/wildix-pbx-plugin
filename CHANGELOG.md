@@ -7,6 +7,88 @@ Toutes les évolutions notables du plugin sont consignées ici, la plus récente
 - Les révisions sans route ajoutée sont notées dans la section « Révisions sans publication », sans changement de version ; leurs écarts sont intégrés à la version suivante.
 - Le détail complet de chaque révision figure dans le rapport des écarts du dossier [`reports/`](reports/).
 
+## [0.3.6] — 2026-12-25
+
+Révision de la référence API du 2026-12-25, comparée à celle du 2026-12-18. Rapport : [`reports/rapport-ecarts-20261225.md`](reports/rapport-ecarts-20261225.md).
+
+### Synthèse
+
+- 954 routes publiées dans 49 services.
+- 9 routes nouvelles, 103 routes modifiées, aucune route retirée de la documentation.
+- 22 routes publiées mais marquées `deprecated` par Wildix ; 29 routes retirées conservées au total.
+- La spécification de l'**x-caracal API** demeure introuvable sur docs.wildix.com (erreur 404) : sa section est conservée telle quelle.
+
+### Ajouté
+
+- **History API** (4 routes) : historique des diffusions (*broadcasts*) — `GET /v2/history/broadcasts/{broadcastDayId}`, sa transcription (`/transcription`, `/transcription/text`) — et agrégations d'appels, `POST /v2/history/calls/aggregations`.
+- **Insights API** (3 routes) : analyses des diffusions — `GET /v2/insights/broadcasts/{broadcastDayId}/insights`, `GET /v2/insights/broadcasts/{broadcastDayId}/state` et `DELETE /v2/insights/broadcasts/{broadcastDayId}/assets`.
+- **Stream API** : transcription en flux des diffusions, `GET /v2/stream/broadcasts/{broadcastDayId}/transcription`.
+- **Wilma Audit API** : `POST /v2/audit/references/batch`.
+
+### Modifié
+
+- **Insights API** (62 routes) : code `401` ajouté sur l'ensemble des routes ; champs `broadcast` et `broadcastDayId` sur les conversations, agrégations, projections, listes de lecture, tableaux de bord et réglages d'analyse ; paramètre `storeIntelligence` sur les listes de tableaux de bord et de projections ; `calleeStatus` remplacé par `callStatusForCallee`, et champs `hasSpeech`, `date`, `timeZone` sur l'historique.
+- **History API** (24 routes) : code `401` ajouté sur l'ensemble des routes ; `calleeStatus` remplacé par `callStatusForCallee` sur les flux d'appel, les conversations et l'historique utilisateur.
+- **Stream API** (16 routes) : code `401` ajouté (et `403` sur les transcriptions et conférences) ; nouveaux événements de diffusion (`BroadcastAnalytics*`, `BroadcastEventType`) et nombreux champs sur `POST /v2/stream/events/consume` ; champs `broadcastId`, `broadcasts` et `date` sur les conversations ; `calleeStatus` remplacé par `callStatusForCallee`.
+- **Wilma Traces API** : paramètres `duration` et `status` sur `GET /v2/traces/metrics`.
+
+### Marqué `deprecated` par Wildix
+
+- Inchangé depuis la version 0.3.2 : 22 routes (Wilma Assistant, Integrations, Insights, Conversations, Users & ChatBots, WNS Email).
+
+### Conservé
+
+- 29 routes retirées conservées, sans changement : PBX API (21), WMP Info API (3), STT Service (2), TTS Service (2), URL-Preview Service (1).
+- Section **x-caracal API** reprise de la version précédente, faute de spécification disponible.
+- Section **Webhooks** reprise sans modification.
+
+## [0.3.5] — 2026-12-18
+
+Révision de la référence API du 2026-12-18, comparée à celle du 2026-12-11. Rapport : [`reports/rapport-ecarts-20261218.md`](reports/rapport-ecarts-20261218.md).
+
+### Synthèse
+
+- 945 routes publiées dans 49 services.
+- 11 routes nouvelles, 78 routes modifiées, 21 routes retirées de la documentation (toutes conservées en *deprecated (non publiée)*).
+- 22 routes publiées mais marquées `deprecated` par Wildix ; 29 routes retirées conservées au total.
+- La spécification de l'**x-caracal API** demeure introuvable sur docs.wildix.com (erreur 404) : sa section est conservée telle quelle.
+
+### Ajouté
+
+- **Classound API** (5 routes) : médias (`POST /v1/a2s/media`, `POST /v1/s2s/media`, `GET /v1/s2s/media/{mediaId}`) et Instagram (`GET /v1/s2s/instagram/accounts`, `POST /v1/s2s/instagram/send`).
+- **Cloud PBX Server API** (3 routes) : `GET /api/v1/Contacts/`, `GET /api/v1/Phonebooks/` et `GET /api/v1/pbx/zohocrm/`.
+- **Cloud PBX API (Permissions)** : `POST /v1/permissions/use_campaigns/check`.
+- **History API** : archivage d'appels, `POST /v2/history/user/calls/archive`.
+- **Wilma Agents API** : `GET /v2/agents/agents/{agentId}/references`.
+
+### Modifié
+
+- **PBX API** (37 routes) : retrait quasi général du code `403` introduit en 0.3.3 ; champs retirés sur `GET /PBX/settings/` (`features`, `database`, `partnerLogo`, `user`, etc.), sur les trunks SIP (`kernelLevelMedia`) et sur les réglages généraux du plan de numérotation (`personalRecordType`) ; `POST /notifications/` gagne `conferenceId` et perd `broadcastId`, `extension`, `skills` et `skipTranscribe` ; paramètre `transferRnaChats` retiré de `PUT /PBX/Colleagues/{id}/` ; champ `wizyWebinar` sur la licence.
+- **Insights API** (10 routes) : code `503` sur les tableaux de bord (et `404` sur la modification de leurs accès) ; champ `calleeStatus` sur l'historique et les conversations.
+- **Wilma Tools API** (8 routes) : brouillons d'outils (`hasUnpublishedChanges`, `draft`, `revision`), filtre `id` sur `GET /v2/tools`, code `409` sur l'exécution.
+- **History API** (7 routes) : champ `calleeStatus` sur les flux d'appel et les conversations, champ `archived` sur l'historique utilisateur, paramètre `user` sur les routes `/v2/history/services/conversations*`.
+- **Stream API** (5 routes) : événements Instagram (`instagramInbound`, `instagramStatus`), champ `source` sur la présence, agents des services (`agents`, `includeAgents`, `userExtension`, `userLicense`).
+- **WNS Email API** (4 routes) : code `409` ; `POST /api/v2/mail/template` gagne pièces jointes, images en ligne, clé d'idempotence, langue et lien de désinscription.
+- **Cloud PBX Server API** (2 routes) : champ `source` sur la présence.
+- **Wilma Chat API** (2 routes) : `useDrafts` sur les simulations, `context` sur leurs messages.
+- **Wilma Assistant API** : `useDrafts` sur `POST /v2/assistant/sessions`.
+- **Wilma Agents API** : code `503` sur la création de versions.
+- **Classound API** : champ `media` sur `POST /v1/a2s/whatsapp/template`.
+
+### Retiré de la documentation (conservé en *deprecated*)
+
+- **PBX API** (21 routes) : l'ensemble du contrôle d'appel `/call-control/*` (appel, réponse, raccrochage, mise en attente, transferts, DTMF, liste des appels et des postes, poste actif, informations de contact), les fonctions personnelles `/api/v2/personal/features` (désormais documentées dans la Cloud PBX Server API depuis 0.3.4), les membres dynamiques et le renvoi des groupes d'appel, `POST /broadcasts/reload/` et `PUT /PBX/settings/`.
+
+### Marqué `deprecated` par Wildix
+
+- Inchangé depuis la version 0.3.2 : 22 routes (Wilma Assistant, Integrations, Insights, Conversations, Users & ChatBots, WNS Email).
+
+### Conservé
+
+- 29 routes retirées conservées : les 21 routes PBX API de cette révision et 8 routes retirées antérieurement — WMP Info API (3), STT Service (2), TTS Service (2), URL-Preview Service (1).
+- Section **x-caracal API** reprise de la version précédente, faute de spécification disponible.
+- Section **Webhooks** reprise sans modification.
+
 ## [0.3.4] — 2026-12-11
 
 Révision de la référence API du 2026-12-11, comparée à celle du 2026-12-02. Rapport : [`reports/rapport-ecarts-20261211.md`](reports/rapport-ecarts-20261211.md).

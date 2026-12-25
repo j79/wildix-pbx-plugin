@@ -101,9 +101,35 @@ Returns the resources that reference the given entity — where it is used. Only
   - `nextCursor` — string — Opaque cursor returned by a previous page; pass it back to fetch the next page. _(minLen=1; maxLen=2048)_
 - Errors: `400`
 
+#### `POST` `/v2/audit/references/batch` 🆕
+
+QueryReferences for several entities in one call, e.g. the "used by" column of a list page.
+    Each entry carries the total number of referrers and the first page of them; page further with
+    QueryReferences for one uri. Same visibility as QueryReferences. An entity nothing references,
+    or an unknown uri, yields an entry with count 0.
+
+- operationId: `BatchQueryReferences`
+- **Scopes**: `wilma-audit:QueryReferences`, `wilma-audit:read`
+- **Parameters**
+  - `company` (query) — string _(minLen=3; maxLen=30)_
+- **Request body** (`application/json` — `BatchQueryReferencesRequestContent`) **(required)**
+  - `uris` — array **(required)** — The entities to find references to. Duplicates are answered once. _(minItems=1; maxItems=100)_
+    - _array of_ `string`
+  - `limit` — number — Most referrers returned per entity; `count` is not capped. Defaults to the QueryReferences page size. _(min=1; max=100)_
+- **Response 200** (`BatchQueryReferencesResponseContent`)
+  - `results` — array **(required)** — One entry per distinct requested uri, in the order requested.
+    - _array of_ `EntityReferences`
+      - `uri` — string **(required)** — The queried entity. _(pattern=^[a-z][a-z0-9+.-]*://.+$; minLen=1; maxLen=512)_
+      - `count` — number **(required)** — Total number of referrers, draft-only ones included.
+      - `references` — array **(required)** — The first referrers, at most the requested limit, in QueryReferences order.
+        - _array of_ `Reference`
+          - `uri` — string **(required)** — Canonical URI of the referencing resource, e.g. 'wilma://agents/UXDT1W9fI3sj'. Carries '?draft' when the reference exists only in the referrer's draft. _(pattern=^[a-z][a-z0-9+.-]*://.+$; minLen=1; maxLen=512)_
+          - `label` — string **(required)** — Human-readable name of the referencing resource at query time, e.g. the agent name. Postfixed with ' (Draft)' for draft-only references.
+- Errors: `400`
+
 ### Schemas appendix — Wilma Audit API
 
-<details><summary>11 component schemas</summary>
+<details><summary>14 component schemas</summary>
 
 **`Actor`**
 
@@ -149,6 +175,33 @@ _Immutable audit event describing one change to one Wilma resource._
     - `path` — string **(required)** — JSON pointer of the changed field within the resource definition, e.g. '/engine/ai/instructions'.
     - `before` — any — Value before the change. Absent when the field was added.
     - `after` — any — Value after the change. Absent when the field was removed.
+
+**`BatchQueryReferencesRequestContent`**
+
+- `uris` — array **(required)** — The entities to find references to. Duplicates are answered once. _(minItems=1; maxItems=100)_
+  - _array of_ `string`
+- `limit` — number — Most referrers returned per entity; `count` is not capped. Defaults to the QueryReferences page size. _(min=1; max=100)_
+
+**`BatchQueryReferencesResponseContent`**
+
+- `results` — array **(required)** — One entry per distinct requested uri, in the order requested.
+  - _array of_ `EntityReferences`
+    - `uri` — string **(required)** — The queried entity. _(pattern=^[a-z][a-z0-9+.-]*://.+$; minLen=1; maxLen=512)_
+    - `count` — number **(required)** — Total number of referrers, draft-only ones included.
+    - `references` — array **(required)** — The first referrers, at most the requested limit, in QueryReferences order.
+      - _array of_ `Reference`
+        - _(nesting depth limit — see `Reference` in the Schemas appendix)_
+
+**`EntityReferences`**
+
+_The referrers of one entity, as BatchQueryReferences answers them._
+
+- `uri` — string **(required)** — The queried entity. _(pattern=^[a-z][a-z0-9+.-]*://.+$; minLen=1; maxLen=512)_
+- `count` — number **(required)** — Total number of referrers, draft-only ones included.
+- `references` — array **(required)** — The first referrers, at most the requested limit, in QueryReferences order.
+  - _array of_ `Reference`
+    - `uri` — string **(required)** — Canonical URI of the referencing resource, e.g. 'wilma://agents/UXDT1W9fI3sj'. Carries '?draft' when the reference exists only in the referrer's draft. _(pattern=^[a-z][a-z0-9+.-]*://.+$; minLen=1; maxLen=512)_
+    - `label` — string **(required)** — Human-readable name of the referencing resource at query time, e.g. the agent name. Postfixed with ' (Draft)' for draft-only references.
 
 **`GetAuditEventResponseContent`**
 

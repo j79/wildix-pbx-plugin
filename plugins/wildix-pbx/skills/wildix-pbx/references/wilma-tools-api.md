@@ -20,6 +20,7 @@ List all tools for the current company.
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
   - `status` (query) — string — Only tools with this version state. _(enum: `draft`, `active`)_
   - `search` (query) — string — Filter by name, category or description.
+  - `id` (query) — array — Only these tools. Ids that match no tool are left out of the result. _(minItems=1; maxItems=100)_
   - `limit` (query) — number _(min=1; max=100)_
   - `cursor` (query) — string — Opaque cursor returned by a previous page; pass it back to fetch the next page. _(minLen=1; maxLen=2048)_
 - **Response 200** (`ListToolsResponseContent`)
@@ -67,12 +68,13 @@ List all tools for the current company.
       - `status` — string **(required)** _(enum: `draft`, `active`)_
       - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
       - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+      - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
   - `nextCursor` — string — Opaque cursor returned by a previous page; pass it back to fetch the next page. _(minLen=1; maxLen=2048)_
 - Errors: `400`, `401`, `403`, `404`, `500`
 
 #### `POST` `/v2/tools`
 
-Create a new tool draft. The tool is offered to no model until PublishToolVersion snapshots the draft into its first version.
+Create a new tool draft. Until PublishToolVersion snapshots the draft into its first version, only a session that runs drafts (`useDrafts`) is offered the tool.
 
 - operationId: `CreateTool`
 - **Scopes**: `tools:CreateTool`
@@ -180,6 +182,7 @@ Create a new tool draft. The tool is offered to no model until PublishToolVersio
     - `status` — string **(required)** _(enum: `draft`, `active`)_
     - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
     - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+    - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 - Errors: `400`, `401`, `403`, `404`, `500`
 
 #### `POST` `/v2/tools/capabilities/describe`
@@ -199,6 +202,7 @@ Connectors — in a single request; callers pass only `companyId` and capability
           - `tool` — ToolRef **(required)** — Reference to one tool, optionally pinned to a published version. When `version` is omitted the tool's latestVersion is resolved.
             - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
             - `version` — number — Pin a specific published tool version. When omitted, latestVersion is resolved. _(min=1)_
+            - `draft` — boolean — Describe the tool's draft instead of a published version, for a session that runs drafts. Mutually exclusive with `version`. A draft that fails the checks a publish runs is unresolvable.
         - **`connector`**
           - `connector` — string **(required)** — Configured connector instance identifier. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
 - **Response 200** (`DescribeCapabilitiesResponseContent`)
@@ -208,7 +212,8 @@ Connectors — in a single request; callers pass only `companyId` and capability
         - **`tool`**
           - `tool` — ToolDescription **(required)**
             - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-            - `version` — number **(required)** — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. _(min=1)_
+            - `version` — number — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. Absent when the draft was described; `revision` is set instead. _(min=1)_
+            - `revision` — number — Draft revision this description was resolved from, when the reference asked for the draft. Pass it back on ExecuteTool with `draft: true`.
             - `name` — string **(required)** — Name of the tool, e.g.: 'send_email' _(pattern=^[a-zA-Z0-9_-]+$; minLen=1; maxLen=128)_
             - `description` — string — Description of the tool for people and AI. Optional; can be overridden per agent via AgentTool.description. _(minLen=1; maxLen=4096)_
             - `schema` — any — JSON Schema (2020-12) of the tool arguments, matching Tool.input.schema. Absent for tools that take no arguments.
@@ -650,7 +655,7 @@ Executes a connector with the invocation payload supplied by the model or agent.
 
 #### `POST` `/v2/tools/describe`
 
-Describe multiple tools for agent load. Each reference either pins a published version or resolves the tool's latestVersion; the resolved version is reported on every description. A tool with no published version is not describable.
+Describe multiple tools for agent load. Each reference pins a published version, resolves the tool's latestVersion, or asks for the draft; a description reports the resolved version, or the draft `revision`. A tool with no published version is describable only as a draft.
 
 - operationId: `DescribeTools`
 - **Scopes**: `tools:DescribeTools`, `tools:read`
@@ -661,11 +666,13 @@ Describe multiple tools for agent load. Each reference either pins a published v
     - _array of_ `ToolRef`
       - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
       - `version` — number — Pin a specific published tool version. When omitted, latestVersion is resolved. _(min=1)_
+      - `draft` — boolean — Describe the tool's draft instead of a published version, for a session that runs drafts. Mutually exclusive with `version`. A draft that fails the checks a publish runs is unresolvable.
 - **Response 200** (`DescribeToolsResponseContent`)
   - `descriptions` — array **(required)** — Tool descriptions, corresponding positionally to the requested `tools`.
     - _array of_ `ToolDescription`
       - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-      - `version` — number **(required)** — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. _(min=1)_
+      - `version` — number — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. Absent when the draft was described; `revision` is set instead. _(min=1)_
+      - `revision` — number — Draft revision this description was resolved from, when the reference asked for the draft. Pass it back on ExecuteTool with `draft: true`.
       - `name` — string **(required)** — Name of the tool, e.g.: 'send_email' _(pattern=^[a-zA-Z0-9_-]+$; minLen=1; maxLen=128)_
       - `description` — string — Description of the tool for people and AI. Optional; can be overridden per agent via AgentTool.description. _(minLen=1; maxLen=4096)_
       - `schema` — any — JSON Schema (2020-12) of the tool arguments, matching Tool.input.schema. Absent for tools that take no arguments.
@@ -716,7 +723,8 @@ Execute a tool with the provided input.
 - **Request body** (`application/json` — `ExecuteToolRequestContent`) **(required)**
   - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
   - `version` — number — Published tool version to execute. Mutually exclusive with draft. Pass the `version` reported by DescribeTools so the call runs against the definition the model was shown; when omitted, latestVersion is resolved at execution time. _(min=1)_
-  - `draft` — boolean — Run the tool's current draft (for testing). Mutually exclusive with version. The draft is still never *offered* to a model — DescribeTools reports a tool with no published version as unresolvable either way — so only a caller that names this flag can reach one. It selects which definition executes and nothing else: a draft run of a write or destructive tool has exactly the effect a published run would, and is audited the same.
+  - `draft` — boolean — Run the tool's current draft (for testing). Mutually exclusive with version. A model is offered a draft only in a session that runs drafts, through a draft reference on DescribeTools; any other caller reaches one only by naming this flag. It selects which definition executes and nothing else: a draft run of a write or destructive tool has exactly the effect a published run would, and is audited the same.
+  - `revision` — number — With `draft: true`, the draft revision the caller was shown (DescribeTools `revision`). When the draft has changed since, the call fails with RevisionConflictException instead of running a definition the model was not shown.
   - `input` — any **(required)** — Tool arguments, validated against the input schema of the executed version.
   - `service` — string — Service executing the tool, e.g. 'chatbots'. _(minLen=1; maxLen=256)_
   - `user` — string — User for whom the tool is executed, e.g. 'john.doe@example.com'. _(minLen=1; maxLen=256)_
@@ -727,7 +735,7 @@ Execute a tool with the provided input.
     - `version` — number — Published tool version that executed: the pinned version when the call carried one, otherwise the latestVersion resolved at execution time. Absent when draft is true, because a draft has no version. _(min=1)_
     - `draft` — boolean — True when the call executed the tool's mutable draft (draft on ExecuteTool).
     - `revision` — number — Draft revision that executed when draft is true; correlates a run with the exact draft state, which `version` cannot because a draft moves under its own name.
-- Errors: `400`, `401`, `403`, `404`, `500`, `503`
+- Errors: `400`, `401`, `403`, `404`, `409`, `500`, `503`
 
 #### `GET` `/v2/tools/items/{toolId}`
 
@@ -795,11 +803,12 @@ Get a tool's draft by its ID, including its version state. Use GetToolVersion to
     - `status` — string **(required)** _(enum: `draft`, `active`)_
     - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
     - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+    - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 - Errors: `400`, `401`, `403`, `404`, `500`
 
 #### `PUT` `/v2/tools/items/{toolId}`
 
-Update the draft definition of a tool. Published versions are never affected, so nothing the model sees changes until the draft is published.
+Update the draft definition of a tool. Published versions are never affected, so only a session that runs drafts sees the change before the draft is published.
 
 - operationId: `UpdateTool`
 - **Scopes**: `tools:UpdateTool`
@@ -909,6 +918,7 @@ Update the draft definition of a tool. Published versions are never affected, so
     - `status` — string **(required)** _(enum: `draft`, `active`)_
     - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
     - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+    - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 - Errors: `400`, `401`, `403`, `404`, `409`, `500`
 
 #### `DELETE` `/v2/tools/items/{toolId}`
@@ -1142,11 +1152,12 @@ Replaces the mutable draft with a published version's definition. The draft revi
     - `status` — string **(required)** _(enum: `draft`, `active`)_
     - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
     - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+    - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 - Errors: `400`, `401`, `403`, `404`, `409`, `500`
 
 ### Migrations
 
-#### `POST` `/v2/tools/legacy-migrations/apply` 🆕
+#### `POST` `/v2/tools/legacy-migrations/apply`
 
 Applies a migration plan. When a write fails, the operation deletes the resources it created and restores the resources it updated. Fails with `ConflictException` when the current plan hash differs from `planHash`, or a name or revision changed during the writes; `ValidationException` when the plan has a blocking warning or a tool is refused as not valid; `NotFoundException` when no legacy bot has the given identifier; and `ServiceUnavailableException` when a read or a write gets no answer and a later call may succeed.
 
@@ -1168,7 +1179,7 @@ Applies a migration plan. When a write fails, the operation deletes the resource
       - `resourceId` — string **(required)**
 - Errors: `400`, `401`, `403`, `404`, `409`, `500`, `503`
 
-#### `POST` `/v2/tools/legacy-migrations/preview` 🆕
+#### `POST` `/v2/tools/legacy-migrations/preview`
 
 Computes the plan that migrates a legacy bot into Wilma agent resources, and changes nothing. `items` lists every resource that the migration creates or updates. Fails with `NotFoundException` when no legacy bot has the given identifier, and `ServiceUnavailableException` when the legacy bot cannot be read and a later call may succeed.
 
@@ -1269,7 +1280,8 @@ _Description of one wilma-tools-backed capability, tagged by kind. Entries corre
   - **`tool`**
     - `tool` — ToolDescription **(required)**
       - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-      - `version` — number **(required)** — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. _(min=1)_
+      - `version` — number — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. Absent when the draft was described; `revision` is set instead. _(min=1)_
+      - `revision` — number — Draft revision this description was resolved from, when the reference asked for the draft. Pass it back on ExecuteTool with `draft: true`.
       - `name` — string **(required)** — Name of the tool, e.g.: 'send_email' _(pattern=^[a-zA-Z0-9_-]+$; minLen=1; maxLen=128)_
       - `description` — string — Description of the tool for people and AI. Optional; can be overridden per agent via AgentTool.description. _(minLen=1; maxLen=4096)_
       - `schema` — any — JSON Schema (2020-12) of the tool arguments, matching Tool.input.schema. Absent for tools that take no arguments.
@@ -1288,6 +1300,7 @@ _Reference to one wilma-tools-backed agent capability to describe: either a stan
     - `tool` — ToolRef **(required)** — Reference to one tool, optionally pinned to a published version. When `version` is omitted the tool's latestVersion is resolved.
       - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
       - `version` — number — Pin a specific published tool version. When omitted, latestVersion is resolved. _(min=1)_
+      - `draft` — boolean — Describe the tool's draft instead of a published version, for a session that runs drafts. Mutually exclusive with `version`. A draft that fails the checks a publish runs is unresolvable.
   - **`connector`**
     - `connector` — string **(required)** — Configured connector instance identifier. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
 
@@ -1676,6 +1689,7 @@ _The complete, versionable configuration of a tool. This is what gets snapshotte
   - `status` — string **(required)** _(enum: `draft`, `active`)_
   - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
   - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+  - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 
 **`DescribeCapabilitiesRequestContent`**
 
@@ -1719,13 +1733,15 @@ _The complete, versionable configuration of a tool. This is what gets snapshotte
   - _array of_ `ToolRef`
     - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
     - `version` — number — Pin a specific published tool version. When omitted, latestVersion is resolved. _(min=1)_
+    - `draft` — boolean — Describe the tool's draft instead of a published version, for a session that runs drafts. Mutually exclusive with `version`. A draft that fails the checks a publish runs is unresolvable.
 
 **`DescribeToolsResponseContent`**
 
 - `descriptions` — array **(required)** — Tool descriptions, corresponding positionally to the requested `tools`.
   - _array of_ `ToolDescription`
     - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-    - `version` — number **(required)** — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. _(min=1)_
+    - `version` — number — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. Absent when the draft was described; `revision` is set instead. _(min=1)_
+    - `revision` — number — Draft revision this description was resolved from, when the reference asked for the draft. Pass it back on ExecuteTool with `draft: true`.
     - `name` — string **(required)** — Name of the tool, e.g.: 'send_email' _(pattern=^[a-zA-Z0-9_-]+$; minLen=1; maxLen=128)_
     - `description` — string — Description of the tool for people and AI. Optional; can be overridden per agent via AgentTool.description. _(minLen=1; maxLen=4096)_
     - `schema` — any — JSON Schema (2020-12) of the tool arguments, matching Tool.input.schema. Absent for tools that take no arguments.
@@ -1782,7 +1798,8 @@ _The complete, versionable configuration of a tool. This is what gets snapshotte
 
 - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
 - `version` — number — Published tool version to execute. Mutually exclusive with draft. Pass the `version` reported by DescribeTools so the call runs against the definition the model was shown; when omitted, latestVersion is resolved at execution time. _(min=1)_
-- `draft` — boolean — Run the tool's current draft (for testing). Mutually exclusive with version. The draft is still never *offered* to a model — DescribeTools reports a tool with no published version as unresolvable either way — so only a caller that names this flag can reach one. It selects which definition executes and nothing else: a draft run of a write or destructive tool has exactly the effect a published run would, and is audited the same.
+- `draft` — boolean — Run the tool's current draft (for testing). Mutually exclusive with version. A model is offered a draft only in a session that runs drafts, through a draft reference on DescribeTools; any other caller reaches one only by naming this flag. It selects which definition executes and nothing else: a draft run of a write or destructive tool has exactly the effect a published run would, and is audited the same.
+- `revision` — number — With `draft: true`, the draft revision the caller was shown (DescribeTools `revision`). When the draft has changed since, the call fails with RevisionConflictException instead of running a definition the model was not shown.
 - `input` — any **(required)** — Tool arguments, validated against the input schema of the executed version.
 - `service` — string — Service executing the tool, e.g. 'chatbots'. _(minLen=1; maxLen=256)_
 - `user` — string — User for whom the tool is executed, e.g. 'john.doe@example.com'. _(minLen=1; maxLen=256)_
@@ -1916,6 +1933,7 @@ _The complete, versionable configuration of a tool. This is what gets snapshotte
   - `status` — string **(required)** _(enum: `draft`, `active`)_
   - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
   - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+  - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 
 **`GetToolVersionResponseContent`**
 
@@ -2116,6 +2134,7 @@ _A condition that the migration found in the legacy bot._
     - `status` — string **(required)** _(enum: `draft`, `active`)_
     - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
     - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+    - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 - `nextCursor` — string — Opaque cursor returned by a previous page; pass it back to fetch the next page. _(minLen=1; maxLen=2048)_
 
 **`NotFoundExceptionResponseContent`**
@@ -2249,6 +2268,7 @@ _A condition that the migration found in the legacy bot._
   - `status` — string **(required)** _(enum: `draft`, `active`)_
   - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
   - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+  - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 
 **`RevisionConflictExceptionResponseContent`**
 
@@ -2316,6 +2336,7 @@ _A company-owned tool. UpdateTool edits the mutable draft; PublishToolVersion sn
 - `status` — string **(required)** _(enum: `draft`, `active`)_
 - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
 - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+- `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 
 **`ToolConnectorHandler`**
 
@@ -2371,7 +2392,8 @@ _Immutable tool definition snapshot captured at publish time. A connector-backed
 **`ToolDescription`**
 
 - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-- `version` — number **(required)** — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. _(min=1)_
+- `version` — number — Published tool version this description was resolved from: the pinned version when the request carried one, otherwise the latestVersion at resolution time. Pass it back on ExecuteTool so the call runs against the same definition the model was shown. Absent when the draft was described; `revision` is set instead. _(min=1)_
+- `revision` — number — Draft revision this description was resolved from, when the reference asked for the draft. Pass it back on ExecuteTool with `draft: true`.
 - `name` — string **(required)** — Name of the tool, e.g.: 'send_email' _(pattern=^[a-zA-Z0-9_-]+$; minLen=1; maxLen=128)_
 - `description` — string — Description of the tool for people and AI. Optional; can be overridden per agent via AgentTool.description. _(minLen=1; maxLen=4096)_
 - `schema` — any — JSON Schema (2020-12) of the tool arguments, matching Tool.input.schema. Absent for tools that take no arguments.
@@ -2509,6 +2531,7 @@ _Reference to one tool, optionally pinned to a published version. When `version`
 
 - `id` — string **(required)** — Unique identifier of the tool using nanoid format _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
 - `version` — number — Pin a specific published tool version. When omitted, latestVersion is resolved. _(min=1)_
+- `draft` — boolean — Describe the tool's draft instead of a published version, for a session that runs drafts. Mutually exclusive with `version`. A draft that fails the checks a publish runs is unresolvable.
 
 **`ToolStatus`**
 
@@ -2699,5 +2722,6 @@ _The complete, versionable configuration of a tool. This is what gets snapshotte
   - `status` — string **(required)** _(enum: `draft`, `active`)_
   - `revision` — number **(required)** — Monotonic revision of the draft, incremented on every update. Pass it back on update for optimistic locking.
   - `latestVersion` — number — Latest published version number, resolved by capabilities that omit a version pin. Absent while the tool is still a draft. _(min=1)_
+  - `hasUnpublishedChanges` — boolean **(required)** — True when the draft differs from latestVersion, so capabilities that omit a version pin run an older definition than the draft. False for a tool that was never published.
 
 </details>
