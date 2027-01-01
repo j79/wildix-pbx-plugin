@@ -10,7 +10,7 @@ _OpenAPI: WDA Stream service — version v2_
 
 ### Other
 
-#### `GET` `/v2/stream/broadcasts/{broadcastDayId}/transcription` 🆕
+#### `GET` `/v2/stream/broadcasts/{broadcastDayId}/transcription`
 
 Retrieves information and transcription for the open day of an x-hoppers broadcast.
 

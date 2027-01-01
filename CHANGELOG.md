@@ -7,6 +7,42 @@ Toutes les évolutions notables du plugin sont consignées ici, la plus récente
 - Les révisions sans route ajoutée sont notées dans la section « Révisions sans publication », sans changement de version ; leurs écarts sont intégrés à la version suivante.
 - Le détail complet de chaque révision figure dans le rapport des écarts du dossier [`reports/`](reports/).
 
+## [0.3.7] — 2027-01-01
+
+Révision de la référence API du 2027-01-01, comparée à celle du 2026-12-25. Rapport : [`reports/rapport-ecarts-20270101.md`](reports/rapport-ecarts-20270101.md).
+
+### Synthèse
+
+- 982 routes publiées dans 49 services.
+- 8 routes nouvelles, 21 routes de nouveau publiées, 76 routes modifiées, 1 route retirée de la documentation (conservée en *deprecated (non publiée)*).
+- 24 routes publiées mais marquées `deprecated` par Wildix ; 9 routes retirées conservées au total.
+- La spécification de l'**x-caracal API** demeure introuvable sur docs.wildix.com (erreur 404) : sa section est conservée telle quelle.
+
+### Ajouté
+
+- **PBX API** (5 routes) : consultation des fichiers du spool — `GET /spoolview/recordings/{path}`, `GET /spoolview/voicemail/{path}`, `GET /spoolview/{folder}/{path}` — et réveils, `GET /originate/AlarmClocks/` et `PUT /originate/AlarmClocks/{id}`.
+- **Kite API** (3 routes) : adresse électronique de l'appelant pour le calendrier — `GET /v2/kite/calendar/caller-email` et sa vérification (`POST …/caller-email/verification`, `POST …/caller-email/verification/confirm`).
+- **PBX API — de nouveau publiées** (21 routes) : les routes retirées lors de la révision du 2026-12-18 réapparaissent dans la documentation — contrôle d'appel (`/call-control/*` : décrocher, raccrocher, mise en attente, transferts, DTMF, numérotation, appareil actif, listes d'appels et d'appareils), membres dynamiques et renvoi des groupes d'appel, fonctions personnelles (`/api/v2/personal/features`), `POST /broadcasts/reload/` et `PUT /PBX/settings/`. Elles quittent le statut *deprecated (non publiée)*.
+
+### Modifié
+
+- **PBX API** (65 routes) : code `403` ajouté sur la quasi-totalité des routes ; champs supplémentaires sur `GET /PBX/settings/` (`allowCustomTags`, `features`, `partnerLogo`, etc.) ; `wizyWebinar` retiré de la licence ; `kernelLevelMedia` sur les trunks SIP ; `personalRecordType` sur les réglages généraux du plan de numérotation ; `broadcastId`, `extension`, `skills` et `skipTranscribe` sur `POST /notifications/` (`conferenceId` retiré) ; paramètre `transferRnaChats` sur `PUT /PBX/Colleagues/{id}/`.
+- **Wilma Secrets API** (6 routes) : champ `account` sur les connexions.
+- **Wilma Assistant API** (3 routes) : paramètre `connectorId` et code `409` sur l'autorisation des connecteurs.
+- **Kite API** (2 routes) : champ `callerEmail` sur les événements du calendrier et les widgets.
+
+### Marqué `deprecated` par Wildix
+
+- 2 routes nouvellement marquées dans la **PBX API** : `POST /PBX/Applications/SimpleToken/` et `POST /PBX/Applications/s2s/`.
+- 22 routes inchangées depuis la version 0.3.2 (Wilma Assistant, Integrations, Insights, Conversations, Users & ChatBots, WNS Email).
+
+### Conservé
+
+- Nouvellement retirée et conservée : `GET /originate/AlarmClocks/{id}/` (PBX API).
+- 8 routes retirées lors de révisions antérieures, sans changement : WMP Info API (3), STT Service (2), TTS Service (2), URL-Preview Service (1).
+- Section **x-caracal API** reprise de la version précédente, faute de spécification disponible.
+- Section **Webhooks** reprise sans modification.
+
 ## [0.3.6] — 2026-12-25
 
 Révision de la référence API du 2026-12-25, comparée à celle du 2026-12-18. Rapport : [`reports/rapport-ecarts-20261225.md`](reports/rapport-ecarts-20261225.md).

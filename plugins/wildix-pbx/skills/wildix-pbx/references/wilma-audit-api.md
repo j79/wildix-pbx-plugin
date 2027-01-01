@@ -101,7 +101,7 @@ Returns the resources that reference the given entity — where it is used. Only
   - `nextCursor` — string — Opaque cursor returned by a previous page; pass it back to fetch the next page. _(minLen=1; maxLen=2048)_
 - Errors: `400`
 
-#### `POST` `/v2/audit/references/batch` 🆕
+#### `POST` `/v2/audit/references/batch`
 
 QueryReferences for several entities in one call, e.g. the "used by" column of a list page.
     Each entry carries the total number of referrers and the first page of them; page further with

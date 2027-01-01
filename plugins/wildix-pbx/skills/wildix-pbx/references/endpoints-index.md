@@ -3,7 +3,7 @@
 Une ligne par route : `MÉTHODE chemin — résumé`. ⚠️ = route deprecated (retirée de la documentation, ou marquée deprecated par Wildix) — encore utilisable jusqu'à son décommissionnement. 🆕 = nouvelle route ou nouveau service.
 Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 
-## PBX API — alias `pbx-api` — https://{subdomain}.wildixin.com:{port}/api/v1 (218 routes)
+## PBX API — alias `pbx-api` — https://{subdomain}.wildixin.com:{port}/api/v1 (223 routes)
 - `GET /Colleagues/` — Get colleagues
 - `GET /Colleagues/{id}/` — Get colleague
 - `GET /PBX/Colleagues/` — Get colleagues (with ACL)
@@ -14,11 +14,11 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /PBX/presence/` — Set batch presence for colleagues
 - `PUT /PBX/Colleagues/{id}/preferences/` — Copy preferences from user
 - `GET /PBX/Applications/SimpleToken/` — Get simple token applications list
-- `POST /PBX/Applications/SimpleToken/` — Add new application
+- ⚠️ `POST /PBX/Applications/SimpleToken/` — Add new application (creation disabled)
 - `PUT /PBX/Applications/SimpleToken/{id}/` — Update application
 - `DELETE /PBX/Applications/SimpleToken/{id}/` — Delete application
 - `GET /PBX/Applications/s2s/` — Get applications list
-- `POST /PBX/Applications/s2s/` — Add a new application
+- ⚠️ `POST /PBX/Applications/s2s/` — Add a new application (creation disabled)
 - `PUT /PBX/Applications/s2s/{id}/` — Update application.
 - `DELETE /PBX/Applications/s2s/{id}/` — Delete application
 - `GET /PBX/Applications/OAuth2/` — Get OAuth2.0 applications list
@@ -38,6 +38,10 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /PBX/Ports/Status/` — Get status of PBX open ports
 - `GET /PBX/version/` — Get PBX version
 - `GET /PBX/settings/` — Get PBX settings
+- `PUT /PBX/settings/` — Update PBX Feature settings
+- 🆕 `GET /spoolview/recordings/{path}` — Download a call recording file
+- 🆕 `GET /spoolview/voicemail/{path}` — Download a voicemail message file
+- 🆕 `GET /spoolview/{folder}/{path}` — Download a fax file
 - `GET /PBX/recordings/` — Get list of all call recordings
 - `GET /PBX/recordings/download/{id}` — Get status of download recordings task
 - `POST /PBX/recordings/download/` — Create task to download batch of recordings
@@ -59,6 +63,9 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /PBX/settings/CallQueues/{id}/` — Get call Queue
 - `POST /PBX/settings/CallQueues/{id}/members/dynamic/` — Add a dynamic member to call Queue
 - `DELETE /PBX/settings/CallQueues/{id}/members/dynamic/{member}` — Delete a dynamic member from call Queue
+- `POST /api/v2/call-groups/{id}/members/dynamic/` — Add a dynamic member to a Call Group
+- `POST /api/v2/call-groups/{id}/forward/` — Forward a call in a Call Group queue
+- `DELETE /api/v2/call-groups/{id}/members/dynamic/{member}` — Delete a dynamic member from a Call Group
 - `POST /Device/ResetToken/` — Reset a device token
 - `GET /Devices/` — Get devices
 - `POST /Devices/` — Add devices
@@ -151,8 +158,9 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /videoConference/Rooms/` — Update the room
 - `DELETE /videoConference/Rooms/` — Delete the room
 - `POST /videoConference/invite/` — Invite user to conference
-- `GET /originate/AlarmClocks/{id}/` — Get an alarm clock
+- 🆕 `GET /originate/AlarmClocks/` — List alarm clocks
 - `POST /originate/AlarmClocks/` — Make an alarm clock
+- 🆕 `PUT /originate/AlarmClocks/{id}` — Update an alarm clock
 - `DELETE /originate/AlarmClocks/{id}` — Remove an alarm clock
 - `POST /Originate/` — Make an originate request
 - `POST /Originate/Call/` — Make a call
@@ -180,6 +188,8 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /personal/roster/` — Update a personal roster
 - `POST /personal/login/` — User authentication
 - `GET /personal/logout/` — User logout
+- `GET /api/v2/personal/features/` — Get personal features
+- `POST /api/v2/personal/features/` — Update personal features
 - `GET /personal/locations/` — Get list of locations
 - `DELETE /personal/locations/{ip}` — Remove location
 - `GET /Trunks/Groups/` — Get trunk groups
@@ -201,27 +211,22 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `DELETE /Trunks/Prices/{ID}/` — Delete trunk price list by ID
 - `GET /Departments/` — Get departments
 - `GET /PBX/settings/license/` — Get licenses info
-- ⚠️ `DELETE /api/v2/call-groups/{id}/members/dynamic/{member}` — Delete a dynamic member from a Call Group
-- ⚠️ `GET /api/v2/personal/features` — Get user personal features
-- ⚠️ `GET /api/v2/personal/features/` — Get personal features
-- ⚠️ `GET /call-control/list-calls/` — List active calls
-- ⚠️ `GET /call-control/list-devices/` — List registered devices
-- ⚠️ `POST /api/v2/call-groups/{id}/forward/` — Forward a call in a Call Group queue
-- ⚠️ `POST /api/v2/call-groups/{id}/members/dynamic/` — Add a dynamic member to a Call Group
-- ⚠️ `POST /api/v2/personal/features` — Update user personal features
-- ⚠️ `POST /api/v2/personal/features/` — Update personal features
-- ⚠️ `POST /broadcasts/reload/` — Reload broadcasts
-- ⚠️ `POST /call-control/answer/` — Answer an incoming call
-- ⚠️ `POST /call-control/attendant-transfer/` — Perform an attendant transfer
-- ⚠️ `POST /call-control/blind-transfer/` — Perform a blind transfer
-- ⚠️ `POST /call-control/dtmf/` — Send DTMF to a call
-- ⚠️ `POST /call-control/hangup/` — End a call
-- ⚠️ `POST /call-control/hold/` — Put a call on hold
-- ⚠️ `POST /call-control/make-call/` — Initiate a new call
-- ⚠️ `POST /call-control/unhold/` — Resume a call from hold
-- ⚠️ `POST /call-control/update-contact-info/` — Update contact information for an active call
-- ⚠️ `PUT /PBX/settings/` — Update PBX Feature settings
-- ⚠️ `PUT /call-control/set-active-device/` — Set active device for calling
+- `POST /broadcasts/reload/` — Reload broadcasts
+- `POST /call-control/make-call/` — Initiate a new call
+- `POST /call-control/answer/` — Answer an incoming call
+- `POST /call-control/hold/` — Put a call on hold
+- `POST /call-control/unhold/` — Resume a call from hold
+- `POST /call-control/blind-transfer/` — Perform a blind transfer
+- `POST /call-control/attendant-transfer/` — Perform an attendant transfer
+- `POST /call-control/dtmf/` — Send DTMF to a call
+- `POST /call-control/hangup/` — End a call
+- `GET /call-control/list-devices/` — List registered devices
+- `PUT /call-control/set-active-device/` — Set active device for calling
+- `GET /call-control/list-calls/` — List active calls
+- `POST /call-control/update-contact-info/` — Update contact information for an active call
+- `GET /api/v2/personal/features` — Get user personal features
+- `POST /api/v2/personal/features` — Update user personal features
+- ⚠️ `GET /originate/AlarmClocks/{id}/` — Get an alarm clock
 
 ## Cloud PBX API (Permissions) — alias `cloud-pbx-api` — https://wms-api.wildix.com (16 routes)
 - `POST /v1/permissions/ai_data_boost/check` — Checks whether a user can access AI and Data Boost settings for the target PBX.
@@ -372,8 +377,11 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /v2/assistant/settings/command/{id}` — 
 - `DELETE /v2/assistant/settings/command/{id}` — 
 
-## Kite API — alias `kite-api` — https://api.x-bees.com (25 routes)
+## Kite API — alias `kite-api` — https://api.x-bees.com (28 routes)
 - `POST /v2/kite/agents` — Retrieves a list of agents available for Kite-based conversations, filtered by service, extensions, or emails.
+- 🆕 `GET /v2/kite/calendar/caller-email` — Returns the caller's verified booking e-mail while it is remembered (1 hour from ConfirmCallerEmailVerificatio
+- 🆕 `POST /v2/kite/calendar/caller-email/verification` — Sends a one-time code to the given e-mail so that the caller can book a meeting with it. Only for callers whos
+- 🆕 `POST /v2/kite/calendar/caller-email/verification/confirm` — Confirms the one-time code sent by StartCallerEmailVerification. On success the address is remembered as the c
 - `PATCH /v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}` — Reschedules an existing calendar event, updating its time, duration, attendees, or other details. Requires an 
 - `DELETE /v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}` — Cancels an existing calendar event, optionally providing a reason for cancellation. Requires an x-bees user to
 - `POST /v2/kite/calendar/widgets/{targetId}` — Schedules a new calendar event for a specific Kite widget or agent, creating a conversation channel. Requires 
@@ -475,7 +483,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v1/companies` — Check fetch statistic status
 - `POST /v1/refresh` — Refresh statistic usage
 - `GET /v1/usage` — Get space usage
-- `PUT /v1/usage` — Update usage data period
+- `PUT /v1/usage` — Update usage data period. Files older than the new period are deleted.
 
 ## CDS PBX API — alias `cds-pbx-api` — https://cds-pbx.wildix.com (7 routes)
 - `GET /api/v1/{type}` — Get items by type
@@ -733,10 +741,10 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `POST /v1/s2s/whatsapp/templates` — Sends one approved WhatsApp template to one recipient. With campaignId and clientMessageId, a clientMessageId 
 
 ## History API — alias `history-api` — https://wda.wildix.com (28 routes)
-- 🆕 `GET /v2/history/broadcasts/{broadcastDayId}` — Gets a day of an x-hoppers broadcast by the id of the day.
-- 🆕 `GET /v2/history/broadcasts/{broadcastDayId}/transcription` — Gets the transcription of a day of an x-hoppers broadcast.
-- 🆕 `GET /v2/history/broadcasts/{broadcastDayId}/transcription/text` — Gets the transcription text and chunks of a day of an x-hoppers broadcast.
-- 🆕 `POST /v2/history/calls/aggregations` — Counts the calls of a company by call status, as one total or one bucket per value of groupBy. A call counts o
+- `GET /v2/history/broadcasts/{broadcastDayId}` — Gets a day of an x-hoppers broadcast by the id of the day.
+- `GET /v2/history/broadcasts/{broadcastDayId}/transcription` — Gets the transcription of a day of an x-hoppers broadcast.
+- `GET /v2/history/broadcasts/{broadcastDayId}/transcription/text` — Gets the transcription text and chunks of a day of an x-hoppers broadcast.
+- `POST /v2/history/calls/aggregations` — Counts the calls of a company by call status, as one total or one bucket per value of groupBy. A call counts o
 - `GET /v2/history/calls/{callId}/flows/{flowIndex}` — Gets a call by callId and flowIndex.
 - `PUT /v2/history/calls/{callId}/flows/{flowIndex}` — Updates a call by callId and flowIndex. Allows modifying call metadata such as tags.
 - `GET /v2/history/calls/{callId}/flows/{flowIndex}/annotations` — Gets annotations for a call by callId and flowIndex.
@@ -765,9 +773,9 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 ## Insights API — alias `insights-api` — https://wda.wildix.com (65 routes)
 - `GET /v2/insights/analysis/settings` — Gets default analysis settings used for projections.
 - `PUT /v2/insights/analysis/settings` — Updates default analysis settings used for projections.
-- 🆕 `DELETE /v2/insights/broadcasts/{broadcastDayId}/assets` — Irreversibly deletes a day of an x-hoppers broadcast from Store Intelligence: the transcription and all insigh
-- 🆕 `GET /v2/insights/broadcasts/{broadcastDayId}/insights` — Gets the insights for a day of an x-hoppers broadcast.
-- 🆕 `GET /v2/insights/broadcasts/{broadcastDayId}/state` — Gets the user's state for a day of an x-hoppers broadcast.
+- `DELETE /v2/insights/broadcasts/{broadcastDayId}/assets` — Irreversibly deletes a day of an x-hoppers broadcast from Store Intelligence: the transcription and all insigh
+- `GET /v2/insights/broadcasts/{broadcastDayId}/insights` — Gets the insights for a day of an x-hoppers broadcast.
+- `GET /v2/insights/broadcasts/{broadcastDayId}/state` — Gets the user's state for a day of an x-hoppers broadcast.
 - `DELETE /v2/insights/calls/{callId}/assets` — Irreversibly deletes a call from Revenue Intelligence: the recordings, the transcription and all insights of e
 - `GET /v2/insights/calls/{callId}/flows/{flowIndex}/characteristics` — Gets the characteristics for a call by callId and flowIndex.
 - `GET /v2/insights/calls/{callId}/flows/{flowIndex}/insights` — Gets the insights for a call by callId and flowIndex.
@@ -830,7 +838,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `PUT /v2/insights/service-targets/queues/{serviceId}` — Replaces one queue's own targets. Empty targets make the queue use the defaults again: its item is deleted (on
 
 ## Stream API — alias `stream-api` — https://wda.wildix.com (17 routes)
-- 🆕 `GET /v2/stream/broadcasts/{broadcastDayId}/transcription` — Retrieves information and transcription for the open day of an x-hoppers broadcast.
+- `GET /v2/stream/broadcasts/{broadcastDayId}/transcription` — Retrieves information and transcription for the open day of an x-hoppers broadcast.
 - `GET /v2/stream/calls/{callId}` — Retrieves information for ongoing call.
 - `GET /v2/stream/calls/{callId}/annotations` — Retrieves information and annotations for ongoing call.
 - `GET /v2/stream/calls/{callId}/transcription` — Retrieves information and transcription for ongoing call.
@@ -923,7 +931,7 @@ Pour le détail d'une route : `wildix.py doc show <api> <MÉTHODE> <chemin>`.
 - `GET /v2/audit/events` — Queries immutable audit events newest first. Filter by resource URI (exact
 - `GET /v2/audit/events/{eventId}` — Returns a single audit event by id.
 - `GET /v2/audit/references` — Returns the resources that reference the given entity — where it is used. Only the current
-- 🆕 `POST /v2/audit/references/batch` — QueryReferences for several entities in one call, e.g. the "used by" column of a list page.
+- `POST /v2/audit/references/batch` — QueryReferences for several entities in one call, e.g. the "used by" column of a list page.
 
 ## Wilma Chat API — alias `wilma-chat-api` — https://api.wilma.wildix.com (7 routes)
 - `GET /v2/chat/sessions` — Lists chat sessions in the company (administration and debugging).

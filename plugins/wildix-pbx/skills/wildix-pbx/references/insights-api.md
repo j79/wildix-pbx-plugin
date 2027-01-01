@@ -680,7 +680,7 @@ Updates default analysis settings used for projections.
     - `deleteAssetsAfterSuccess` — boolean — True to delete raw transcript and recording assets after a successful initial analysis run.
 - Errors: `400`, `401`, `403`
 
-#### `DELETE` `/v2/insights/broadcasts/{broadcastDayId}/assets` 🆕
+#### `DELETE` `/v2/insights/broadcasts/{broadcastDayId}/assets`
 
 Irreversibly deletes a day of an x-hoppers broadcast from Store Intelligence: the transcription and all insights. The day stays in the history without them. A user needs the `Can delete call recordings` ACL for at least one participant of the day; taking part in the broadcast gives no right to delete it. A repeated request answers 404 once the day was completely deleted; a repeat after a deletion that failed part-way finishes it.
 
@@ -694,7 +694,7 @@ Irreversibly deletes a day of an x-hoppers broadcast from Store Intelligence: th
   - `deletedAt` — string **(required)** — ISO 8601 time of the first deletion request for this day.
 - Errors: `400`, `401`, `403`, `404`
 
-#### `GET` `/v2/insights/broadcasts/{broadcastDayId}/insights` 🆕
+#### `GET` `/v2/insights/broadcasts/{broadcastDayId}/insights`
 
 Gets the insights for a day of an x-hoppers broadcast.
 
@@ -719,7 +719,7 @@ Gets the insights for a day of an x-hoppers broadcast.
           - `value` — any **(required)**
 - Errors: `400`, `401`, `403`, `404`
 
-#### `GET` `/v2/insights/broadcasts/{broadcastDayId}/state` 🆕
+#### `GET` `/v2/insights/broadcasts/{broadcastDayId}/state`
 
 Gets the user's state for a day of an x-hoppers broadcast.
 

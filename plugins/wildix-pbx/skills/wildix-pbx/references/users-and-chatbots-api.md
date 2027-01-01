@@ -1328,15 +1328,19 @@ Search user in the directory using AI. Result is sorted by relevance.
 **Rate Limits**
 | Authorization Type | Period (seconds) | Requests by period |
 | --- | :---: | :---: |
+| XBS | 60 | 20 |
+| XBS | 3600 | 600 |
 | PBX | 10 | 30 |
 | PBX | 3600 | 600 |
+| XBS_BOT | 10 | 30 |
+| XBS_BOT | 3600 | 600 |
 | API_KEY | 10 | 30 |
 | API_KEY | 3600 | 600 |
 
 - operationId: `IntelligenceSearch`
 - **Scopes**: `users:IntelligenceSearch`, `users:read`
 - **Parameters**
-  - `company` (query) — string — The unique identifier of the tenant when a service token is used. Only for s2s auth _(minLen=3; maxLen=30)_
+  - `company` (query) — string — The unique identifier of the tenant when a service token is used. Other tokens search the directory of their own company, and naming another one is refused. _(minLen=3; maxLen=30)_
   - `search` (query) — string **(required)**
   - `excludeExtension` (query) — string — Optional extension to exclude from search results. Used to prevent returning the caller's own record when searching. _(minLen=2; maxLen=50)_
 - **Response 200** (`IntelligenceSearchResponseContent`)

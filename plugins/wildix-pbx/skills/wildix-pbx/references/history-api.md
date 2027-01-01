@@ -10,7 +10,7 @@ _OpenAPI: WDA History service — version v2_
 
 ### Other
 
-#### `GET` `/v2/history/broadcasts/{broadcastDayId}` 🆕
+#### `GET` `/v2/history/broadcasts/{broadcastDayId}`
 
 Gets a day of an x-hoppers broadcast by the id of the day.
 
@@ -57,7 +57,7 @@ Gets a day of an x-hoppers broadcast by the id of the day.
     - `type` — object **(required)**
 - Errors: `400`, `401`, `403`, `404`
 
-#### `GET` `/v2/history/broadcasts/{broadcastDayId}/transcription` 🆕
+#### `GET` `/v2/history/broadcasts/{broadcastDayId}/transcription`
 
 Gets the transcription of a day of an x-hoppers broadcast.
 
@@ -90,7 +90,7 @@ Gets the transcription of a day of an x-hoppers broadcast.
             - `sentiment` — string — Sentiment label for a transcription chunk. Shared between calls and conferences. _(enum: `POSITIVE`, `NEGATIVE`, `MIXED`, `NEUTRAL`)_
 - Errors: `400`, `401`, `403`, `404`
 
-#### `GET` `/v2/history/broadcasts/{broadcastDayId}/transcription/text` 🆕
+#### `GET` `/v2/history/broadcasts/{broadcastDayId}/transcription/text`
 
 Gets the transcription text and chunks of a day of an x-hoppers broadcast.
 
@@ -111,7 +111,7 @@ Gets the transcription text and chunks of a day of an x-hoppers broadcast.
       - `offset` — number **(required)**
 - Errors: `400`, `401`, `403`, `404`
 
-#### `POST` `/v2/history/calls/aggregations` 🆕
+#### `POST` `/v2/history/calls/aggregations`
 
 Counts the calls of a company by call status, as one total or one bucket per value of groupBy. A call counts once, with the status of the whole call (see CallStatus). Only service tokens are accepted. A request the database cannot finish in time fails with ReportTimeoutException: ask for a shorter period.
 

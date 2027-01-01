@@ -63,6 +63,77 @@ Retrieves a list of agents available for Kite-based conversations, filtered by s
       - `updatedAt` — string
 - Errors: `400`, `403`, `404`, `429`
 
+#### `GET` `/v2/kite/calendar/caller-email` 🆕
+
+Returns the caller's verified booking e-mail while it is remembered (1 hour from ConfirmCallerEmailVerification); the e-mail is absent otherwise. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
+- operationId: `GetCallerEmail`
+- **Scopes**: `kite:GetCallerEmail`, `kite:read`
+- **Response 200** (`GetCallerEmailResponseContent`)
+  - `email` — string — The verified booking e-mail; absent when none is remembered.
+- Errors: `400`, `403`, `404`, `429`
+
+#### `POST` `/v2/kite/calendar/caller-email/verification` 🆕
+
+Sends a one-time code to the given e-mail so that the caller can book a meeting with it. Only for callers whose own x-bees e-mail is not deliverable (an account signed in by phone); other callers get ValidationException. The code is valid for 10 minutes and allows 5 attempts; a new code may be requested after 60 seconds. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 3 |
+| XBS | 3600 | 10 |
+| XBS_BOT | 60 | 3 |
+| XBS_BOT | 3600 | 10 |
+| PBX | 60 | 3 |
+| PBX | 3600 | 10 |
+| API_KEY | 60 | 3 |
+| API_KEY | 3600 | 10 |
+
+- operationId: `StartCallerEmailVerification`
+- **Scopes**: `kite:StartCallerEmailVerification`
+- **Request body** (`application/json` — `StartCallerEmailVerificationRequestContent`) **(required)**
+  - `email` — string **(required)** — The e-mail to send the one-time code to.
+  - `language` — string — The language of the e-mail (example: en or it).
+- **Response 200** (`StartCallerEmailVerificationResponseContent`)
+  - `resendAfter` — number **(required)** — Seconds until a new code may be requested.
+  - `expiresIn` — number **(required)** — Seconds the code is valid.
+- Errors: `400`, `403`, `404`, `429`
+
+#### `POST` `/v2/kite/calendar/caller-email/verification/confirm` 🆕
+
+Confirms the one-time code sent by StartCallerEmailVerification. On success the address is remembered as the caller's verified booking e-mail for 1 hour. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 10 |
+| XBS | 3600 | 30 |
+| XBS_BOT | 60 | 10 |
+| XBS_BOT | 3600 | 30 |
+| PBX | 60 | 10 |
+| PBX | 3600 | 30 |
+| API_KEY | 60 | 10 |
+| API_KEY | 3600 | 30 |
+
+- operationId: `ConfirmCallerEmailVerification`
+- **Scopes**: `kite:ConfirmCallerEmailVerification`
+- **Request body** (`application/json` — `ConfirmCallerEmailVerificationRequestContent`) **(required)**
+  - `email` — string **(required)** — The e-mail the code was sent to.
+  - `code` — string **(required)** — The one-time code from the e-mail.
+- Errors: `400`, `403`, `404`, `429`
+
 #### `PATCH` `/v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}`
 
 Reschedules an existing calendar event, updating its time, duration, attendees, or other details. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused. The caller must be a member of the channel; a non-member gets ChannelNotFoundException.
@@ -94,6 +165,7 @@ Reschedules an existing calendar event, updating its time, duration, attendees, 
     - _array of_ `string`
   - `changed` — array
     - _array of_ `string`
+  - `callerEmail` — string — E-mail at which the caller receives the meeting invitation and confirmation when the caller's own x-bees e-mail is not deliverable (an account signed in by phone). It must be an address the caller verified with StartCallerEmailVerification and ConfirmCallerEmailVerification in the last hour; otherwise the request fails with ValidationException. Ignored when the caller's own e-mail is deliverable. An e-mail is not deliverable when it matches ^[0-9]{8,15}@phone\.wildix\.com$ (phone sign-in) or ^anonymous-[0-9A-Za-z]{12}@anonymous\.wildix\.com$ (anonymous visitor).
 - **Response 200** (`RescheduleCalendarEventResponseContent`)
   - `channel` — Channel **(required)**
     - `subject` — string
@@ -314,6 +386,7 @@ Schedules a new calendar event for a specific Kite widget or agent, creating a c
   - `summary` — string — Event title _(maxLen=255)_
   - `language` — string
   - `timeZone` — string
+  - `callerEmail` — string — E-mail at which the caller receives the meeting invitation and confirmation when the caller's own x-bees e-mail is not deliverable (an account signed in by phone). It must be an address the caller verified with StartCallerEmailVerification and ConfirmCallerEmailVerification in the last hour; otherwise the request fails with ValidationException. Ignored when the caller's own e-mail is deliverable. An e-mail is not deliverable when it matches ^[0-9]{8,15}@phone\.wildix\.com$ (phone sign-in) or ^anonymous-[0-9A-Za-z]{12}@anonymous\.wildix\.com$ (anonymous visitor).
 - **Response 200** (`ScheduleCalendarEventResponseContent`)
   - `channel` — Channel **(required)**
     - `subject` — string
@@ -2991,7 +3064,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 
 ### Schemas appendix — Kite API
 
-<details><summary>137 component schemas</summary>
+<details><summary>143 component schemas</summary>
 
 **`ActionElement`**
 
@@ -3115,6 +3188,18 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 **`CalendarSlot`**
 
 - `startTime` — string
+
+**`CallerEmailVerificationExceptionResponseContent`**
+
+_The caller e-mail verification failed; reason tells why._
+
+- `message` — string **(required)**
+- `reason` — string **(required)** _(enum: `invalid_code`, `code_expired`, `attempts_exceeded`, `resend_too_early`, `daily_limit_exceeded`)_
+- `retryAfter` — number — Seconds until the request may be repeated.
+
+**`CallerEmailVerificationReason`**
+
+- string _(enum: `invalid_code`, `code_expired`, `attempts_exceeded`, `resend_too_early`, `daily_limit_exceeded`)_
 
 **`CancelCalendarEventResponseContent`**
 
@@ -3372,6 +3457,11 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 **`ComponentType`**
 
 - string _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
+
+**`ConfirmCallerEmailVerificationRequestContent`**
+
+- `email` — string **(required)** — The e-mail the code was sent to.
+- `code` — string **(required)** — The one-time code from the e-mail.
 
 **`CreateOrUpdateWidgetPreviewRequestContent`**
 
@@ -3752,6 +3842,10 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `settings` — CalendarAvailabilitySettings
     - `duration` — array
       - _array of_ `number`
+
+**`GetCallerEmailResponseContent`**
+
+- `email` — string — The verified booking e-mail; absent when none is remembered.
 
 **`GetConfigResponseContent`**
 
@@ -4748,6 +4842,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - _array of_ `string`
 - `changed` — array
   - _array of_ `string`
+- `callerEmail` — string — E-mail at which the caller receives the meeting invitation and confirmation when the caller's own x-bees e-mail is not deliverable (an account signed in by phone). It must be an address the caller verified with StartCallerEmailVerification and ConfirmCallerEmailVerification in the last hour; otherwise the request fails with ValidationException. Ignored when the caller's own e-mail is deliverable. An e-mail is not deliverable when it matches ^[0-9]{8,15}@phone\.wildix\.com$ (phone sign-in) or ^anonymous-[0-9A-Za-z]{12}@anonymous\.wildix\.com$ (anonymous visitor).
 
 **`RescheduleCalendarEventResponseContent`**
 
@@ -5029,6 +5124,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
 - `summary` — string — Event title _(maxLen=255)_
 - `language` — string
 - `timeZone` — string
+- `callerEmail` — string — E-mail at which the caller receives the meeting invitation and confirmation when the caller's own x-bees e-mail is not deliverable (an account signed in by phone). It must be an address the caller verified with StartCallerEmailVerification and ConfirmCallerEmailVerification in the last hour; otherwise the request fails with ValidationException. Ignored when the caller's own e-mail is deliverable. An e-mail is not deliverable when it matches ^[0-9]{8,15}@phone\.wildix\.com$ (phone sign-in) or ^anonymous-[0-9A-Za-z]{12}@anonymous\.wildix\.com$ (anonymous visitor).
 
 **`ScheduleCalendarEventResponseContent`**
 
@@ -5243,6 +5339,16 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - `pbx` — ServicePbx **(required)**
     - `domain` — string **(required)**
     - `port` — number **(required)**
+
+**`StartCallerEmailVerificationRequestContent`**
+
+- `email` — string **(required)** — The e-mail to send the one-time code to.
+- `language` — string — The language of the e-mail (example: en or it).
+
+**`StartCallerEmailVerificationResponseContent`**
+
+- `resendAfter` — number **(required)** — Seconds until a new code may be requested.
+- `expiresIn` — number **(required)** — Seconds the code is valid.
 
 **`Template`**
 

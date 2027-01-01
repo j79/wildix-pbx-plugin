@@ -65,6 +65,7 @@ Check fetch statistic status
 Refresh statistic usage
 
 - operationId: `FetchStatistic`
+- **Scopes**: `usage:write`
 - **Response 200** (`FetchStatisticResponseContent`)
   - `messageId` — string **(required)**
 - Errors: `400`, `403`, `500`
@@ -74,6 +75,7 @@ Refresh statistic usage
 Get space usage
 
 - operationId: `GetUsage`
+- **Scopes**: `usage:read`
 - **Parameters**
   - `company` (query) — string — The unique identifier of the tenant when a service token is used. _(minLen=3; maxLen=30)_
 - **Response 200** (`GetUsageResponseContent`)
@@ -106,9 +108,10 @@ Get space usage
 
 #### `PUT` `/v1/usage`
 
-Update usage data period
+Update usage data period. Files older than the new period are deleted.
 
 - operationId: `UpdateUsage`
+- **Scopes**: `usage:write`
 - **Request body** (`application/json` — `UpdateUsageRequestContent`) **(required)**
   - `rotation` — array **(required)**
     - _array of_ `RotationItemInfo`
