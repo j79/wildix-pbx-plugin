@@ -12,7 +12,7 @@ Dépôt public contenant le plugin **wildix-pbx** : interroger et administrer n'
 
 Avec cette option, les nouvelles versions ne sont pas reçues automatiquement : il faut télécharger et importer à nouveau le fichier de la dernière release.
 
-### Option avec mises à jour automatiques
+### Option reliée au dépôt GitHub
 
 1. Reliez votre compte GitHub à Claude (Customize › Connectors › GitHub).
 2. Dans Claude, ajoutez ce dépôt comme source de plugins : `j79/wildix-pbx-plugin`.
@@ -20,7 +20,15 @@ Avec cette option, les nouvelles versions ne sont pas reçues automatiquement : 
 
 Dans Claude Code : `/plugin marketplace add j79/wildix-pbx-plugin`, puis `/plugin install wildix-pbx@wildix-tools`.
 
-Les nouvelles versions publiées ici vous parviennent ensuite automatiquement.
+#### Recevoir les nouvelles versions
+
+Les nouvelles versions publiées ici ne sont **pas** installées d'elles-mêmes : la mise à jour automatique des sources de plugins tierces est désactivée par défaut, et elle n'est pas fiable dans Claude Desktop (macOS comme Windows). Pour récupérer la dernière version :
+
+1. mettez à jour la source de plugins : `claude plugin marketplace update wildix-tools` ;
+2. mettez à jour le plugin : `claude plugin update wildix-pbx@wildix-tools` ;
+3. redémarrez Claude pour que la nouvelle version soit prise en compte.
+
+Les nouvelles versions paraissent en général le vendredi. Le plus simple est de demander à Claude de créer une **tâche planifiée** le lundi matin qui exécute ces deux commandes ; il ne reste alors qu'à redémarrer Claude.
 
 ## Mises à jour
 
