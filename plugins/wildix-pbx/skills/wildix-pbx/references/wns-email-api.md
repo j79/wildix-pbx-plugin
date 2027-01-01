@@ -34,7 +34,7 @@ Send email
   - `type` — string **(required)** — Type of result _(default=result)_
   - `result` — SendEmailResult **(required)**
     - `messageId` — string **(required)**
-- Errors: `400`
+- Errors: `400`, `409`
 
 #### `POST` `/api/v2/mail/admin`
 
@@ -54,7 +54,7 @@ Send email to admin
   - `type` — string **(required)** — Type of result _(default=result)_
   - `result` — SendEmailResult **(required)**
     - `messageId` — string **(required)**
-- Errors: `400`
+- Errors: `400`, `409`
 
 #### `POST` `/api/v2/mail/template`
 
@@ -64,18 +64,39 @@ Send templated email
 - **Request body** (`application/json` — `SendTemplatedEmailRequestContent`) **(required)**
   - `companyId` — string **(required)** — The unique identifier of the tenant. _(minLen=3; maxLen=30)_
   - `templateKey` — string **(required)** — Identifier of the email template (e.g., integration_warning, integration_paused).
-  - `emails` — array — The array of the recipients' email addresses. Acceptable formats are john@example.com. Can include multiple contacts, which should be separated by commas. Note: if the emails field is an empty array or is not provided, it means the email will be sent to the company Admin user.
+  - `emails` — array — The array of the recipients' email addresses. Acceptable formats are john@example.com. Can include multiple contacts, which should be separated by commas. Note: if the emails field is an empty array or is not provided, it means the email will be sent to the company Admin user. Mutually exclusive with recipients.
     - _array of_ `string`
   - `params` — array — Dynamic parameters to fill into the template (e.g., integration name, timestamps, error, summary).
     - _array of_ `TemplateParam`
       - `key` — string **(required)**
       - `value` — any **(required)** — The value can be of any type
+  - `recipients` — array — Recipients addressed directly, 1 to 50, without inviting them into the company and without the admin fallback. Mutually exclusive with emails.
+    - _array of_ `TemplatedRecipient`
+      - `email` — string **(required)** — The recipient's email address.
+      - `language` — string — Language of the email: en, de, es, fr or it. Any other value, or none, means en.
+      - `listUnsubscribeUrl` — string — An https URL for the List-Unsubscribe header; WNS also adds List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058). At most 2048 characters.
+  - `attachments` — array — Files attached to every email, uploaded through CreatePresignedUrl; at most 10.
+    - _array of_ `Attachment`
+      - `filename` — string
+      - `fileKey` — string
+  - `inlineImages` — array — Images embedded in the HTML body; at most 20.
+    - _array of_ `InlineImage`
+      - `fileKey` — string **(required)**
+      - `contentId` — string **(required)** — Content-ID of the image: letters, digits, dot, underscore and hyphen, 1 to 128 characters.
+      - `filename` — string
+  - `idempotencyKey` — string — Recipients mode only. A repeated request with the same key and the same templateKey and recipients sends nothing that was already sent and returns the earlier messageIds. Kept for 7 days. 1 to 512 characters.
 - **Response 200** (`SendTemplatedEmailResponseContent`)
   - `type` — string **(required)** — Type of result _(default=result)_
   - `result` — SendEmailsResult **(required)**
     - `messageIds` — array **(required)**
       - _array of_ `string`
-- Errors: `400`
+    - `rejected` — array — Recipients the email was not sent to and will not be sent to by a retry with the same key (recipients mode only).
+      - _array of_ `string`
+    - `unknown` — array — Recipients whose delivery outcome is unknown: the email may have been sent. WNS never sends to them again under the same key (recipients mode only).
+      - _array of_ `string`
+    - `deferred` — array — Recipients the email was not sent to because of throttling; a retry with the same idempotency key sends only to them (recipients mode only).
+      - _array of_ `string`
+- Errors: `400`, `409`
 
 #### `POST` `/api/v2/url`
 
@@ -87,11 +108,11 @@ Create pressigned url for attacments
   - `result` — PresignedUrlResult **(required)**
     - `url` — string **(required)** — Presigned url for upload file
     - `fileKey` — string **(required)** — File id
-- Errors: `400`
+- Errors: `400`, `409`
 
 ### Schemas appendix — WNS Email API
 
-<details><summary>14 component schemas</summary>
+<details><summary>17 component schemas</summary>
 
 **`Attachment`**
 
@@ -114,6 +135,22 @@ Create pressigned url for attacments
 - `reason` — string **(required)** _(default=Invalid request body)_
 - `type` — string **(required)** _(default=error)_
 - `code` — string **(required)** _(default=Error)_
+
+**`IdempotencyConflictExceptionResponseContent`**
+
+_Another request with the same idempotency key is being processed (IdempotencyInProgress, IdempotencyLeaseLost), or the key was used for a different request (IdempotencyKeyReused)._
+
+- `reason` — string **(required)**
+- `type` — string **(required)** _(default=error)_
+- `code` — string **(required)**
+
+**`InlineImage`**
+
+_An image embedded in the HTML body; the template refers to it as cid:<contentId>. Uploaded like an attachment, through CreatePresignedUrl._
+
+- `fileKey` — string **(required)**
+- `contentId` — string **(required)** — Content-ID of the image: letters, digits, dot, underscore and hyphen, 1 to 128 characters.
+- `filename` — string
 
 **`PresignedUrlResult`**
 
@@ -166,17 +203,38 @@ Create pressigned url for attacments
 
 - `messageIds` — array **(required)**
   - _array of_ `string`
+- `rejected` — array — Recipients the email was not sent to and will not be sent to by a retry with the same key (recipients mode only).
+  - _array of_ `string`
+- `unknown` — array — Recipients whose delivery outcome is unknown: the email may have been sent. WNS never sends to them again under the same key (recipients mode only).
+  - _array of_ `string`
+- `deferred` — array — Recipients the email was not sent to because of throttling; a retry with the same idempotency key sends only to them (recipients mode only).
+  - _array of_ `string`
 
 **`SendTemplatedEmailRequestContent`**
 
 - `companyId` — string **(required)** — The unique identifier of the tenant. _(minLen=3; maxLen=30)_
 - `templateKey` — string **(required)** — Identifier of the email template (e.g., integration_warning, integration_paused).
-- `emails` — array — The array of the recipients' email addresses. Acceptable formats are john@example.com. Can include multiple contacts, which should be separated by commas. Note: if the emails field is an empty array or is not provided, it means the email will be sent to the company Admin user.
+- `emails` — array — The array of the recipients' email addresses. Acceptable formats are john@example.com. Can include multiple contacts, which should be separated by commas. Note: if the emails field is an empty array or is not provided, it means the email will be sent to the company Admin user. Mutually exclusive with recipients.
   - _array of_ `string`
 - `params` — array — Dynamic parameters to fill into the template (e.g., integration name, timestamps, error, summary).
   - _array of_ `TemplateParam`
     - `key` — string **(required)**
     - `value` — any **(required)** — The value can be of any type
+- `recipients` — array — Recipients addressed directly, 1 to 50, without inviting them into the company and without the admin fallback. Mutually exclusive with emails.
+  - _array of_ `TemplatedRecipient`
+    - `email` — string **(required)** — The recipient's email address.
+    - `language` — string — Language of the email: en, de, es, fr or it. Any other value, or none, means en.
+    - `listUnsubscribeUrl` — string — An https URL for the List-Unsubscribe header; WNS also adds List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058). At most 2048 characters.
+- `attachments` — array — Files attached to every email, uploaded through CreatePresignedUrl; at most 10.
+  - _array of_ `Attachment`
+    - `filename` — string
+    - `fileKey` — string
+- `inlineImages` — array — Images embedded in the HTML body; at most 20.
+  - _array of_ `InlineImage`
+    - `fileKey` — string **(required)**
+    - `contentId` — string **(required)** — Content-ID of the image: letters, digits, dot, underscore and hyphen, 1 to 128 characters.
+    - `filename` — string
+- `idempotencyKey` — string — Recipients mode only. A repeated request with the same key and the same templateKey and recipients sends nothing that was already sent and returns the earlier messageIds. Kept for 7 days. 1 to 512 characters.
 
 **`SendTemplatedEmailResponseContent`**
 
@@ -184,10 +242,24 @@ Create pressigned url for attacments
 - `result` — SendEmailsResult **(required)**
   - `messageIds` — array **(required)**
     - _array of_ `string`
+  - `rejected` — array — Recipients the email was not sent to and will not be sent to by a retry with the same key (recipients mode only).
+    - _array of_ `string`
+  - `unknown` — array — Recipients whose delivery outcome is unknown: the email may have been sent. WNS never sends to them again under the same key (recipients mode only).
+    - _array of_ `string`
+  - `deferred` — array — Recipients the email was not sent to because of throttling; a retry with the same idempotency key sends only to them (recipients mode only).
+    - _array of_ `string`
 
 **`TemplateParam`**
 
 - `key` — string **(required)**
 - `value` — any **(required)** — The value can be of any type
+
+**`TemplatedRecipient`**
+
+_A recipient of a templated email that is addressed directly: WNS does not invite the address into the company._
+
+- `email` — string **(required)** — The recipient's email address.
+- `language` — string — Language of the email: en, de, es, fr or it. Any other value, or none, means en.
+- `listUnsubscribeUrl` — string — An https URL for the List-Unsubscribe header; WNS also adds List-Unsubscribe-Post: List-Unsubscribe=One-Click (RFC 8058). At most 2048 characters.
 
 </details>

@@ -61,6 +61,11 @@
  },
  {
   "ref": "cloud-pbx-api",
+  "path": "/v1/permissions/use_campaigns/check",
+  "op": "CheckCanUseCampaignsPermission"
+ },
+ {
+  "ref": "cloud-pbx-api",
   "path": "/v1/permissions/use_x_caracal/check",
   "op": "CheckCanUseXCaracalPermission"
  },
@@ -233,6 +238,11 @@
   "ref": "wmp-info-api",
   "path": "/v1/pbx-key/check",
   "op": "CheckPbxKey"
+ },
+ {
+  "ref": "history-api",
+  "path": "/v2/history/calls/aggregations",
+  "op": "ListCallsAggregations"
  },
  {
   "ref": "history-api",

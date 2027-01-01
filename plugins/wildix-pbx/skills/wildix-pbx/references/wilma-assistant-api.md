@@ -157,7 +157,7 @@ Lists the connectors the current user can use in the assistant: every instance t
   - `connectors` — array **(required)**
     - _array of_ `AvailableConnector`
       - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-      - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+      - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
       - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
       - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
         - _oneOf_ — exactly one of:
@@ -182,12 +182,14 @@ Lists the connectors the current user can use in the assistant: every instance t
 
 Starts connecting a `user`-mode connector for the current user. Returns a connect session
     the frontend uses to run the provider's authorization flow; on success the frontend calls
-    ConfirmConnectorAuthorization.
+    ConfirmConnectorAuthorization. A connector on a company credential is refused with a
+    ConflictException: there is nothing for a user to connect.
 
 - operationId: `AuthorizeConnector`
 - **Scopes**: `wilma-assistant:AuthorizeConnector`
 - **Parameters**
   - `key` (path) — string **(required)** — Stable identifier of a connector definition, such as `sentry`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+  - `connectorId` (query) — string — Id of the connector to connect, as listed in `connectors`; it must be a connector of `key`. Several connectors can share one key and differ in credential mode and configuration, so always send it: without it, the first `user`-mode connector of `key` is used. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
   - `company` (query) — string _(minLen=3; maxLen=30)_
   - `user` (query) — string _(minLen=12; maxLen=12)_
 - **Response 201** (`AuthorizeConnectorResponseContent`)
@@ -195,7 +197,7 @@ Starts connecting a `user`-mode connector for the current user. Returns a connec
     - `sessionToken` — string **(required)** — Session token the frontend uses to run the authorization flow.
     - `expiresAt` — string — Absolute expiry of the session.
     - `authorizationUrl` — string — The Nango URL that starts an MCP server's authorization. Present only for an `mcp_*` provider.
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `403`, `404`, `409`
 
 #### `DELETE` `/v2/assistant/connectors/{key}/authorize`
 
@@ -207,12 +209,13 @@ Disconnects a `user`-mode connector for the current user, revoking the stored cr
 - **Scopes**: `wilma-assistant:RevokeConnectorAuthorization`
 - **Parameters**
   - `key` (path) — string **(required)** — Stable identifier of a connector definition, such as `sentry`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+  - `connectorId` (query) — string — Id of the connector to disconnect, as listed in `connectors`; it must be a connector of `key`. Several connectors can share one key and differ in credential mode and configuration, so always send it: without it, the first `user`-mode connector of `key` is used. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
   - `company` (query) — string _(minLen=3; maxLen=30)_
   - `user` (query) — string _(minLen=12; maxLen=12)_
 - **Response 200** (`RevokeConnectorAuthorizationResponseContent`)
   - `connector` — AvailableConnector **(required)** — One configured connector instance the current user can use in the assistant, with their authorization and enablement state. The catalogue lists every instance the company configured and this deployment can execute; an agent's `connectorIds` say which of them that agent calls. Backs the connectors menu and its per-connector Connect button.
     - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
     - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
     - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
       - _oneOf_ — exactly one of:
@@ -231,7 +234,7 @@ Disconnects a `user`-mode connector for the current user, revoking the stored cr
     - `mode` — string **(required)** — Supported credential resolution mode. Mirrors wilma-secrets `ConnectionType`. _(enum: `shared`, `user`)_
     - `authorization` — string **(required)** — The current user's authorization status for a connector. Drives the Connect button: the connector is usable when NOT_REQUIRED or CONNECTED, and prompts the user to connect when NOT_CONNECTED or NEEDS_RECONNECT. _(enum: `not_required`, `not_connected`, `connected`, `needs_reconnect`)_
     - `enabled` — boolean **(required)** — Effective enablement for this user, after applying their disabled preferences.
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `403`, `404`, `409`
 
 #### `POST` `/v2/assistant/connectors/{key}/authorize/complete`
 
@@ -242,6 +245,7 @@ Completes connecting a `user`-mode connector after the authorization flow succee
 - **Scopes**: `wilma-assistant:ConfirmConnectorAuthorization`
 - **Parameters**
   - `key` (path) — string **(required)** — Stable identifier of a connector definition, such as `sentry`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+  - `connectorId` (query) — string — Id of the connector to complete, as listed in `connectors`; it must be a connector of `key`. Several connectors can share one key and differ in credential mode and configuration, so always send it: without it, the first `user`-mode connector of `key` is used. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
   - `company` (query) — string _(minLen=3; maxLen=30)_
   - `user` (query) — string _(minLen=12; maxLen=12)_
 - **Request body** (`application/json` — `ConfirmConnectorAuthorizationRequestContent`) **(required)**
@@ -249,7 +253,7 @@ Completes connecting a `user`-mode connector after the authorization flow succee
 - **Response 200** (`ConfirmConnectorAuthorizationResponseContent`)
   - `connector` — AvailableConnector **(required)** — One configured connector instance the current user can use in the assistant, with their authorization and enablement state. The catalogue lists every instance the company configured and this deployment can execute; an agent's `connectorIds` say which of them that agent calls. Backs the connectors menu and its per-connector Connect button.
     - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
     - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
     - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
       - _oneOf_ — exactly one of:
@@ -268,7 +272,7 @@ Completes connecting a `user`-mode connector after the authorization flow succee
     - `mode` — string **(required)** — Supported credential resolution mode. Mirrors wilma-secrets `ConnectionType`. _(enum: `shared`, `user`)_
     - `authorization` — string **(required)** — The current user's authorization status for a connector. Drives the Connect button: the connector is usable when NOT_REQUIRED or CONNECTED, and prompts the user to connect when NOT_CONNECTED or NEEDS_RECONNECT. _(enum: `not_required`, `not_connected`, `connected`, `needs_reconnect`)_
     - `enabled` — boolean **(required)** — Effective enablement for this user, after applying their disabled preferences.
-- Errors: `400`, `403`, `404`
+- Errors: `400`, `403`, `404`, `409`
 
 ### Other
 
@@ -523,6 +527,7 @@ Starts a durable assistant session and returns the event index from which the ca
   - `agentId` — string _(minLen=12; maxLen=12)_
   - `agentVersion` — number — Published agent version to run. Mutually exclusive with agentDraft. When neither is set, the agent's deployment configuration selects the version. _(min=1)_
   - `agentDraft` — boolean — Run the agent's current draft (for testing). Mutually exclusive with agentVersion.
+  - `useDrafts` — boolean — Run tools and skills the agent references without a pin from their latest drafts, for testing them before they are published. Pinned references keep their pin. Default false. Refused for an end-user token.
   - `options` — any — Runtime options for the session, e.g. `{model: 'google://gemini-3-flash-preview', timeZone: 'Europe/Rome'}`. `timeZone` is the IANA time zone of the person asking: the session shows every time in it, fixed at start, and falls back to the agent's when omitted. Interpreted by the runtime, so only documented keys belong here: put values the client wants back unchanged in `metadata`, and what the session belongs to in `target`.
   - `context` — array — What the client has in view and the server cannot read for itself, such as the page or the agent being edited, as `{id, type, data}` documents.
     - _array of_ `any`
@@ -1263,7 +1268,7 @@ Gets AI assistant settings for the user. Returns personalisation fields (style, 
   - `connectors` — array — Connectors configured for the company that this deployment can execute, one per instance, with this user's authorization and enablement state. Filter by an agent's `connectorIds` for the agent in use. Absent when the connector services could not be answered for: the rest of the settings still apply.
     - _array of_ `AvailableConnector`
       - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-      - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+      - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
       - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
       - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
         - _oneOf_ — exactly one of:
@@ -1391,7 +1396,7 @@ Updates AI assistant settings for the user. Only supplied fields are changed.
   - `connectors` — array — Connectors configured for the company that this deployment can execute, one per instance, with this user's authorization and enablement state. Filter by an agent's `connectorIds` for the agent in use. Absent when the connector services could not be answered for: the rest of the settings still apply.
     - _array of_ `AvailableConnector`
       - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-      - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+      - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
       - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
       - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
         - _oneOf_ — exactly one of:
@@ -2228,7 +2233,7 @@ _An input file supplied with session input and included with a user message. Con
 _One configured connector instance the current user can use in the assistant, with their authorization and enablement state. The catalogue lists every instance the company configured and this deployment can execute; an agent's `connectorIds` say which of them that agent calls. Backs the connectors menu and its per-connector Connect button._
 
 - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-- `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+- `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
 - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
 - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
   - _oneOf_ — exactly one of:
@@ -2290,7 +2295,7 @@ _Emitted before a turn when the conversation history exceeds the model context b
 
 - `connector` — AvailableConnector **(required)** — One configured connector instance the current user can use in the assistant, with their authorization and enablement state. The catalogue lists every instance the company configured and this deployment can execute; an agent's `connectorIds` say which of them that agent calls. Backs the connectors menu and its per-connector Connect button.
   - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-  - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+  - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
   - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
   - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
     - _oneOf_ — exactly one of:
@@ -2878,7 +2883,7 @@ _Where in a conversation's life a copilot resource applies. `before` is the pre-
 - `connectors` — array — Connectors configured for the company that this deployment can execute, one per instance, with this user's authorization and enablement state. Filter by an agent's `connectorIds` for the agent in use. Absent when the connector services could not be answered for: the rest of the settings still apply.
   - _array of_ `AvailableConnector`
     - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
     - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
     - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
       - _oneOf_ — exactly one of:
@@ -3027,7 +3032,7 @@ _Emitted when the model begins one tool invocation, before its input is complete
 - `connectors` — array **(required)**
   - _array of_ `AvailableConnector`
     - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
     - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
     - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
       - _oneOf_ — exactly one of:
@@ -3214,7 +3219,7 @@ _Emitted right after TurnStartedEvent with the user message that triggered the t
 - `connectors` — array — Connectors configured for the company that this deployment can execute, one per instance, with this user's authorization and enablement state. Filter by an agent's `connectorIds` for the agent in use. Absent when the connector services could not be answered for: the rest of the settings still apply.
   - _array of_ `AvailableConnector`
     - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+    - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
     - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
     - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
       - _oneOf_ — exactly one of:
@@ -3292,7 +3297,7 @@ _Handle returned by operations that start or continue a turn: the session, the e
 
 - `connector` — AvailableConnector **(required)** — One configured connector instance the current user can use in the assistant, with their authorization and enablement state. The catalogue lists every instance the company configured and this deployment can execute; an agent's `connectorIds` say which of them that agent calls. Backs the connectors menu and its per-connector Connect button.
   - `id` — string **(required)** — Connector instance id — the id an agent's capabilities and the user's `disabled` preference refer to. For an MCP server, the id of the Tool that registers it. _(pattern=^[0-9A-Za-z]{12}$; minLen=12; maxLen=12)_
-  - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`), which is also what AuthorizeConnector takes. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
+  - `key` — string **(required)** — Connector definition key, e.g. `salesforce`. Several instances may share one. For an MCP server, its provider key (`mcp_…`). AuthorizeConnector takes it together with `id`. _(pattern=^[a-z][a-z0-9._-]*$; minLen=1; maxLen=128)_
   - `kind` — string — The kind of thing an AvailableConnector entry stands for. _(enum: `connector`, `mcp_server`)_
   - `grant` — union **(required)** — Coarse permission grant for a configured connector. The service computes the effective, server-enforced tool set by filtering the pinned definition's tools with this grant (using each tool's `ConnectorToolAccess`), and requests only the scopes the grant implies at connection time.
     - _oneOf_ — exactly one of:
@@ -3633,6 +3638,7 @@ _Summary entry returned by ListSkills._
 - `agentId` — string _(minLen=12; maxLen=12)_
 - `agentVersion` — number — Published agent version to run. Mutually exclusive with agentDraft. When neither is set, the agent's deployment configuration selects the version. _(min=1)_
 - `agentDraft` — boolean — Run the agent's current draft (for testing). Mutually exclusive with agentVersion.
+- `useDrafts` — boolean — Run tools and skills the agent references without a pin from their latest drafts, for testing them before they are published. Pinned references keep their pin. Default false. Refused for an end-user token.
 - `options` — any — Runtime options for the session, e.g. `{model: 'google://gemini-3-flash-preview', timeZone: 'Europe/Rome'}`. `timeZone` is the IANA time zone of the person asking: the session shows every time in it, fixed at start, and falls back to the agent's when omitted. Interpreted by the runtime, so only documented keys belong here: put values the client wants back unchanged in `metadata`, and what the session belongs to in `target`.
 - `context` — array — What the client has in view and the server cannot read for itself, such as the page or the agent being edited, as `{id, type, data}` documents.
   - _array of_ `any`

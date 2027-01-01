@@ -40,7 +40,7 @@ Lists all channels associated with a user. Allows pagination using limit and off
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - `source` — string _(enum: `kite`)_
@@ -88,7 +88,7 @@ Lists all channels associated with a user. Allows pagination using limit and off
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -132,7 +132,7 @@ Retrieves details of a specific channel by its unique identifier.
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -181,7 +181,7 @@ Retrieves details of a specific channel by its unique identifier.
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -225,7 +225,7 @@ Updates the details of an existing channel. This operation can modify channel pr
   - `description` — string — The description of the channel. _(maxLen=160)_
   - `picture` — string — The URL of the channel's picture. _(pattern=^https://[^\s/$.?#].[^\s]*$)_
   - `pictureColor` — string — The dominant color of the channel's picture, represented by a hex value. _(pattern=^#[0-9a-fA-F]{6}$)_
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `broadcast` — boolean — Indicates if the channel is broadcast-only. Default is false.
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -250,7 +250,7 @@ Updates the details of an existing channel. This operation can modify channel pr
   - `whatsapp` — boolean — Indicates if the channel supports WhatsApp. Default is false.
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string — The business side of the conversation: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. A reply has to name the sender it is sent from. On Messenger and Instagram kite writes it from the inbound event, because the channel id hashes the sender's linked service and not the sender; on RCS the channel id includes the brand, and it is written when the channel is created.
-  - `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger and Instagram this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on a channel with no reply window.
+  - `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on Instagram, where classound refuses a reply once Meta's 24 hour window has closed and the channel learns it through messagingStatus, and on a channel with no reply window.
   - `kiteAssign` — string — The unique identifier of the assignee.
   - `serviceTitle` — string
   - `assignee` — User
@@ -282,7 +282,7 @@ Updates the details of an existing channel. This operation can modify channel pr
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -331,7 +331,7 @@ Updates the details of an existing channel. This operation can modify channel pr
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -377,7 +377,7 @@ Partially updates the details of an existing channel. This operation allows for 
     - `description` — string — The description of the channel. _(maxLen=160)_
     - `picture` — string — The URL of the channel's picture. _(pattern=^https://[^\s/$.?#].[^\s]*$)_
     - `pictureColor` — string — The dominant color of the channel's picture, represented by a hex value. _(pattern=^#[0-9a-fA-F]{6}$)_
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `broadcast` — boolean — Indicates if the channel is broadcast-only. Default is false.
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -400,7 +400,7 @@ Partially updates the details of an existing channel. This operation allows for 
     - `whatsapp` — boolean — Indicates if the channel supports WhatsApp. Default is false.
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string — The business side of the conversation: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. A reply has to name the sender it is sent from. On Messenger and Instagram kite writes it from the inbound event, because the channel id hashes the sender's linked service and not the sender; on RCS the channel id includes the brand, and it is written when the channel is created.
-    - `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger and Instagram this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on a channel with no reply window.
+    - `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on Instagram, where classound refuses a reply once Meta's 24 hour window has closed and the channel learns it through messagingStatus, and on a channel with no reply window.
     - `kiteAssign` — string — The unique identifier of the assignee.
     - `serviceTitle` — string
     - `assignee` — User
@@ -433,7 +433,7 @@ Partially updates the details of an existing channel. This operation allows for 
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -482,7 +482,7 @@ Partially updates the details of an existing channel. This operation allows for 
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -614,7 +614,7 @@ Allows a user to hide an existing channel. This operation requires the channel t
 
 #### `POST` `/v2/conversations/channels/{channelId}/join`
 
-Allows a user to join an existing channel. This operation requires the channel to be accessible to the user. The user can join a channel if it is public or if they have the necessary permissions.
+Allows a user to join an existing channel. This operation requires the channel to be accessible to the user. Joining by link depends on the channel `access`: `private` closes it (members are added explicitly); `company` lets anyone of the conversation's company join (the conversation's `company`, else its creator's company; any PBX of that company), while users and bots of other companies and anonymous guests are refused with 403, and joining is refused when the conversation's company is unknown; `public` lets anyone with the link join. Independently of `access`, `private` included, a user who is not a guest and has a Premium license can join an `external` conversation when the PBX intrusion permission allows it against the conversation's assignee (else its previous Kite assignee, else its creator).
 
 **Rate Limits**
 | Authorization Type | Period (seconds) | Requests by period |
@@ -643,7 +643,7 @@ Allows a user to join an existing channel. This operation requires the channel t
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -692,7 +692,7 @@ Allows a user to join an existing channel. This operation requires the channel t
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -944,7 +944,7 @@ Gets the channel ID of an existing or non-existing direct channel between the sp
   - `memberId` — string — A User ID of the member to connect with the direct channel. _(minLen=12; maxLen=12)_
   - `memberToInvite` — UserToInvite
     - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
     - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
     - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 - **Response 200** (`GetDirectChannelIdResponseContent`)
@@ -975,7 +975,7 @@ Gets or creates a direct channel between the specified user and another member.
   - `memberId` — string — A User ID of the member to connect with the direct channel. _(minLen=12; maxLen=12)_
   - `memberToInvite` — UserToInvite
     - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
     - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
     - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 - **Response 200** (`GetOrCreateDirectChannelResponseContent`)
@@ -984,7 +984,7 @@ Gets or creates a direct channel between the specified user and another member.
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -1033,7 +1033,7 @@ Gets or creates a direct channel between the specified user and another member.
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -1076,7 +1076,7 @@ Creates a new group channel with specified members and members to invite.
   - `description` — string — The description of the channel. _(maxLen=160)_
   - `picture` — string — The URL of the channel's picture. _(pattern=^https://[^\s/$.?#].[^\s]*$)_
   - `pictureColor` — string — The dominant color of the channel's picture, represented by a hex value. _(pattern=^#[0-9a-fA-F]{6}$)_
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `broadcast` — boolean — Indicates if the channel is broadcast-only. Default is false.
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -1101,7 +1101,7 @@ Creates a new group channel with specified members and members to invite.
   - `whatsapp` — boolean — Indicates if the channel supports WhatsApp. Default is false.
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string — The business side of the conversation: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. A reply has to name the sender it is sent from. On Messenger and Instagram kite writes it from the inbound event, because the channel id hashes the sender's linked service and not the sender; on RCS the channel id includes the brand, and it is written when the channel is created.
-  - `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger and Instagram this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on a channel with no reply window.
+  - `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on Instagram, where classound refuses a reply once Meta's 24 hour window has closed and the channel learns it through messagingStatus, and on a channel with no reply window.
   - `kiteAssign` — string — The unique identifier of the assignee.
   - `serviceTitle` — string
   - `assignee` — User
@@ -1132,7 +1132,7 @@ Creates a new group channel with specified members and members to invite.
   - `membersToInvite` — array — A list of users to invite to the group channel, identified by their email addresses or phone numbers.
     - _array of_ `UserToInvite`
       - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-      - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+      - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
       - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
       - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
   - `creationEventType` — string — Defines which system event is emitted when a group channel is created. _(enum: `conversation_created`, `conversation_created_with_name`)_
@@ -1142,7 +1142,7 @@ Creates a new group channel with specified members and members to invite.
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -1191,7 +1191,7 @@ Creates a new group channel with specified members and members to invite.
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -1335,8 +1335,8 @@ Creates a new kite channel with specified widget or email.
         - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -1470,8 +1470,8 @@ Creates a new kite channel with specified widget or email.
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -1484,7 +1484,7 @@ Creates a new kite channel with specified widget or email.
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -1533,7 +1533,7 @@ Creates a new kite channel with specified widget or email.
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -1553,7 +1553,7 @@ Creates a new kite channel with specified widget or email.
 
 #### `POST` `/v2/conversations/messaging/get_channel_id`
 
-Gets the channel ID of an existing or non-existing channel on a customer messaging channel (see MessagingChannel). The person is named by recipientId, the x-bees user invited for them; recipientNumber names the same person directly. Either value resolves to the channel's own customer id: the Page Scoped ID on Messenger, an opaque supplier identifier and not a phone number, and the phone number on RCS.
+Gets the channel ID of an existing or non-existing channel on a customer messaging channel (see MessagingChannel). The person is named by recipientId, the x-bees user invited for them; recipientNumber names the same person directly. Either value resolves to the channel's own customer id: the Page Scoped ID on Messenger and the Instagram Scoped ID on Instagram, opaque supplier identifiers and not phone numbers, and the phone number on RCS.
 
 **Rate Limits**
 | Authorization Type | Period (seconds) | Requests by period |
@@ -1575,7 +1575,7 @@ Gets the channel ID of an existing or non-existing channel on a customer messagi
   - `serviceUri` — string **(required)** — The unique identifier of the telephony channel.
   - `recipientId` — string — The unique identifier of the recipient. Required if recipientNumber is not provided. _(minLen=12; maxLen=12)_
   - `recipientNumber` — string — The unique identifier of the recipient. Required if recipientId is not provided.
-  - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `senderId` — string — The business sender the conversation runs from: the brand id on RCS, where it is required and is part of the channel id, so two brands never share a conversation with one person. Messenger and Instagram do not read it. The grammar classound and kite enforce for a brand id. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
 - **Response 200** (`GetMessagingChannelIdResponseContent`)
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
@@ -1583,7 +1583,7 @@ Gets the channel ID of an existing or non-existing channel on a customer messagi
 
 #### `POST` `/v2/conversations/messaging/get_or_create_channel`
 
-Gets or creates a channel on a customer messaging channel (see MessagingChannel). The person is named by recipientId, the x-bees user invited for them; recipientNumber names the same person directly. Either value resolves to the channel's own customer id: the Page Scoped ID on Messenger, an opaque supplier identifier and not a phone number, and the phone number on RCS. The channel id carries the channel, so the same person on two channels, or a number that also has an SMS or WhatsApp chat, gets two conversations.
+Gets or creates a channel on a customer messaging channel (see MessagingChannel). The person is named by recipientId, the x-bees user invited for them; recipientNumber names the same person directly. Either value resolves to the channel's own customer id: the Page Scoped ID on Messenger and the Instagram Scoped ID on Instagram, opaque supplier identifiers and not phone numbers, and the phone number on RCS. The channel id carries the channel, so the same person on two channels, or a number that also has an SMS or WhatsApp chat, gets two conversations.
 
 **Rate Limits**
 | Authorization Type | Period (seconds) | Requests by period |
@@ -1605,7 +1605,7 @@ Gets or creates a channel on a customer messaging channel (see MessagingChannel)
   - `serviceUri` — string **(required)** — The unique identifier of the telephony channel.
   - `recipientId` — string — The unique identifier of the recipient. Required if recipientNumber is not provided. _(minLen=12; maxLen=12)_
   - `recipientNumber` — string — The unique identifier of the recipient. Required if recipientId is not provided.
-  - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `senderId` — string — The business sender the conversation runs from: the brand id on RCS, where it is required and is part of the channel id, so two brands never share a conversation with one person. Messenger and Instagram do not read it. The grammar classound and kite enforce for a brand id. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
   - `outgoing` — boolean — Indicates if the channel is outgoing. It's prevents applying routing settings for the channel. This parameter will be reset to false after 48 hours. Default is false.
 - **Response 200** (`GetOrCreateMessagingChannelResponseContent`)
@@ -1614,7 +1614,7 @@ Gets or creates a channel on a customer messaging channel (see MessagingChannel)
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -1663,7 +1663,7 @@ Gets or creates a channel on a customer messaging channel (see MessagingChannel)
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -1715,7 +1715,7 @@ Query channels matched specified query. Allows pagination using limit and offset
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - `source` — string _(enum: `kite`)_
@@ -1763,7 +1763,7 @@ Query channels matched specified query. Allows pagination using limit and offset
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -1840,7 +1840,7 @@ Gets or creates a SMS channel
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -1889,7 +1889,7 @@ Gets or creates a SMS channel
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -1965,7 +1965,7 @@ Gets or creates a telephony channel
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -2014,7 +2014,7 @@ Gets or creates a telephony channel
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -2091,7 +2091,7 @@ Gets or creates a WhatsApp channel
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -2140,7 +2140,7 @@ Gets or creates a WhatsApp channel
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -2340,7 +2340,7 @@ If the specified member cannot be added because the account is deactivated in Ge
   - `memberId` — string — A User ID of the member to be added to the channel. _(minLen=12; maxLen=12)_
   - `memberToInvite` — UserToInvite
     - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
     - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
     - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
   - `hideHistory` — boolean — Set to true to hide the history of the channel for added member. Default is false.
@@ -2400,7 +2400,7 @@ If some members cannot be added because their accounts are deactivated in GetStr
   - `membersToInvite` — array — A list of users to invite to the channel, identified by their email addresses or phone numbers.
     - _array of_ `UserToInvite`
       - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-      - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+      - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
       - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
       - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
   - `hideHistory` — boolean — Set to true to hide the history of the channel for added member. Default is false.
@@ -2581,7 +2581,7 @@ If an invitee resolves to an account that is currently deactivated in GetStream,
   - `invitees` — array **(required)** — A list of users to invite. The list must contain between 1 and 20 users. _(minItems=1; maxItems=20)_
     - _array of_ `UserToInvite`
       - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-      - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+      - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
       - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
       - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 - **Response 200** (`InviteResponseContent`)
@@ -2727,8 +2727,8 @@ Retrieves a list of messages from a specified channel. Supports pagination throu
         - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -2948,8 +2948,8 @@ Sends a message to a specified channel. This operation requires the channel to b
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -3066,8 +3066,8 @@ Sends a message to a specified channel. This operation requires the channel to b
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -3280,8 +3280,8 @@ Retrieves a specific message from a specified channel.
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -3502,8 +3502,8 @@ Updates an existing message in a specified channel. This operation is idempotent
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -3620,8 +3620,8 @@ Updates an existing message in a specified channel. This operation is idempotent
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -3835,8 +3835,8 @@ Partially updates an existing message in a specified channel. This operation req
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -3955,8 +3955,8 @@ Partially updates an existing message in a specified channel. This operation req
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -4338,8 +4338,8 @@ Retrieves a list of pinned messages from a specified channel. Supports paginatio
         - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -4560,8 +4560,8 @@ Sends a Giphy message to a specified channel. This operation requires the channe
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -4845,8 +4845,8 @@ Sends a system message to a specified channel. This operation available with S2S
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -5092,7 +5092,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -5134,7 +5134,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -5187,7 +5187,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -5229,7 +5229,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -5282,7 +5282,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -5324,7 +5324,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -5375,7 +5375,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -5417,7 +5417,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -5468,7 +5468,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -5510,7 +5510,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -5623,8 +5623,8 @@ Send result of the triggered action.
           - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
         - `sms` — boolean
         - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
         - `markdown` — boolean
@@ -5701,7 +5701,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -5743,7 +5743,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -5832,8 +5832,8 @@ Send result of the triggered action.
           - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
         - `sms` — boolean
         - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
         - `markdown` — boolean
@@ -5910,7 +5910,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -5952,7 +5952,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -6041,8 +6041,8 @@ Send result of the triggered action.
           - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
         - `sms` — boolean
         - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
         - `markdown` — boolean
@@ -6119,7 +6119,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -6161,7 +6161,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -6250,8 +6250,8 @@ Send result of the triggered action.
           - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
         - `sms` — boolean
         - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
         - `markdown` — boolean
@@ -6350,7 +6350,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -6392,7 +6392,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -6481,8 +6481,8 @@ Send result of the triggered action.
           - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
         - `sms` — boolean
         - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
         - `markdown` — boolean
@@ -6581,7 +6581,7 @@ Send result of the triggered action.
         - `description` — string
         - `picture` — string — Picture URL
         - `pictureColor` — string — Picture dominant color represented by a hex value.
-        - `access` — string _(enum: `private`, `public`)_
+        - `access` — string _(enum: `private`, `company`, `public`)_
         - `company` — string
         - `context` — ChannelContext
           - `source` — string _(enum: `kite`)_
@@ -6623,7 +6623,7 @@ Send result of the triggered action.
         - `mms` — boolean
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
         - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
         - `messagingSenderId` — string
         - `messagingReplyUntil` — number
@@ -6712,8 +6712,8 @@ Send result of the triggered action.
           - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
         - `whatsapp` — boolean
         - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+        - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+        - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
         - `sms` — boolean
         - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
         - `markdown` — boolean
@@ -7012,7 +7012,7 @@ Retrieve an authorization token for chat.wildix-chat.com
 - `memberId` — string — A User ID of the member to be added to the channel. _(minLen=12; maxLen=12)_
 - `memberToInvite` — UserToInvite
   - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-  - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+  - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
   - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
   - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 - `hideHistory` — boolean — Set to true to hide the history of the channel for added member. Default is false.
@@ -7050,7 +7050,7 @@ Retrieve an authorization token for chat.wildix-chat.com
 - `membersToInvite` — array — A list of users to invite to the channel, identified by their email addresses or phone numbers.
   - _array of_ `UserToInvite`
     - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
     - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
     - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 - `hideHistory` — boolean — Set to true to hide the history of the channel for added member. Default is false.
@@ -7255,7 +7255,7 @@ _The calendar event as the WIM service returns it, carried unchanged in the card
 - `description` — string
 - `picture` — string — Picture URL
 - `pictureColor` — string — Picture dominant color represented by a hex value.
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `company` — string
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -7303,7 +7303,7 @@ _The calendar event as the WIM service returns it, carried unchanged in the card
 - `mms` — boolean
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string
 - `messagingReplyUntil` — number
@@ -7322,7 +7322,7 @@ _The calendar event as the WIM service returns it, carried unchanged in the card
 
 **`ChannelAccess`**
 
-- string _(enum: `private`, `public`)_
+- string _(enum: `private`, `company`, `public`)_
 
 **`ChannelAlreadyExistExceptionResponseContent`**
 
@@ -7452,7 +7452,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `description` — string — The description of the channel. _(maxLen=160)_
 - `picture` — string — The URL of the channel's picture. _(pattern=^https://[^\s/$.?#].[^\s]*$)_
 - `pictureColor` — string — The dominant color of the channel's picture, represented by a hex value. _(pattern=^#[0-9a-fA-F]{6}$)_
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `broadcast` — boolean — Indicates if the channel is broadcast-only. Default is false.
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -7474,7 +7474,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `whatsapp` — boolean — Indicates if the channel supports WhatsApp. Default is false.
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string — The business side of the conversation: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. A reply has to name the sender it is sent from. On Messenger and Instagram kite writes it from the inbound event, because the channel id hashes the sender's linked service and not the sender; on RCS the channel id includes the brand, and it is written when the channel is created.
-- `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger and Instagram this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on a channel with no reply window.
+- `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on Instagram, where classound refuses a reply once Meta's 24 hour window has closed and the channel learns it through messagingStatus, and on a channel with no reply window.
 - `kiteAssign` — string — The unique identifier of the assignee.
 - `serviceTitle` — string
 - `assignee` — User
@@ -7505,7 +7505,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `membersToInvite` — array — A list of users to invite to the group channel, identified by their email addresses or phone numbers.
   - _array of_ `UserToInvite`
     - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
     - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
     - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 - `creationEventType` — string — Defines which system event is emitted when a group channel is created. _(enum: `conversation_created`, `conversation_created_with_name`)_
@@ -7517,7 +7517,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -7559,7 +7559,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -7626,8 +7626,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -7725,8 +7725,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -7741,7 +7741,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -7783,7 +7783,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -7815,7 +7815,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -7835,7 +7835,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -7870,7 +7870,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -7890,7 +7890,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -7925,7 +7925,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -7945,7 +7945,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -7996,7 +7996,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -8016,7 +8016,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -8067,7 +8067,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -8087,7 +8087,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -8121,8 +8121,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -8157,7 +8157,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -8177,7 +8177,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -8205,8 +8205,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -8241,7 +8241,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -8261,7 +8261,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -8289,8 +8289,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -8325,7 +8325,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -8345,7 +8345,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -8373,8 +8373,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -8415,7 +8415,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -8435,7 +8435,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -8463,8 +8463,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -8505,7 +8505,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `description` — string
       - `picture` — string — Picture URL
       - `pictureColor` — string — Picture dominant color represented by a hex value.
-      - `access` — string _(enum: `private`, `public`)_
+      - `access` — string _(enum: `private`, `company`, `public`)_
       - `company` — string
       - `context` — ChannelContext
         - _(nesting depth limit — see `ChannelContext` in the Schemas appendix)_
@@ -8525,7 +8525,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
       - `mms` — boolean
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
       - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
       - `messagingSenderId` — string
       - `messagingReplyUntil` — number
@@ -8553,8 +8553,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - _(nesting depth limit — see `MessageForward` in the Schemas appendix)_
       - `whatsapp` — boolean
       - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+      - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+      - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
       - `sms` — boolean
       - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
       - `markdown` — boolean
@@ -8674,7 +8674,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -8716,7 +8716,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -8738,7 +8738,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `memberId` — string — A User ID of the member to connect with the direct channel. _(minLen=12; maxLen=12)_
 - `memberToInvite` — UserToInvite
   - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-  - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+  - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
   - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
   - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 
@@ -8846,8 +8846,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -8917,7 +8917,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `serviceUri` — string **(required)** — The unique identifier of the telephony channel.
 - `recipientId` — string — The unique identifier of the recipient. Required if recipientNumber is not provided. _(minLen=12; maxLen=12)_
 - `recipientNumber` — string — The unique identifier of the recipient. Required if recipientId is not provided.
-- `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
 - `senderId` — string — The business sender the conversation runs from: the brand id on RCS, where it is required and is part of the channel id, so two brands never share a conversation with one person. Messenger and Instagram do not read it. The grammar classound and kite enforce for a brand id. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
 
 **`GetMessagingChannelIdResponseContent`**
@@ -8929,7 +8929,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `memberId` — string — A User ID of the member to connect with the direct channel. _(minLen=12; maxLen=12)_
 - `memberToInvite` — UserToInvite
   - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-  - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+  - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
   - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
   - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 
@@ -8940,7 +8940,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -8982,7 +8982,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -9004,7 +9004,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 - `serviceUri` — string **(required)** — The unique identifier of the telephony channel.
 - `recipientId` — string — The unique identifier of the recipient. Required if recipientNumber is not provided. _(minLen=12; maxLen=12)_
 - `recipientNumber` — string — The unique identifier of the recipient. Required if recipientId is not provided.
-- `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
 - `senderId` — string — The business sender the conversation runs from: the brand id on RCS, where it is required and is part of the channel id, so two brands never share a conversation with one person. Messenger and Instagram do not read it. The grammar classound and kite enforce for a brand id. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
 - `outgoing` — boolean — Indicates if the channel is outgoing. It's prevents applying routing settings for the channel. This parameter will be reset to false after 48 hours. Default is false.
 
@@ -9015,7 +9015,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -9057,7 +9057,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -9088,7 +9088,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -9130,7 +9130,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -9160,7 +9160,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -9202,7 +9202,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -9233,7 +9233,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -9275,7 +9275,7 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -9486,8 +9486,8 @@ _Defines which system event is emitted when a group channel is created._
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
@@ -9500,7 +9500,7 @@ _Defines which system event is emitted when a group channel is created._
 - `invitees` — array **(required)** — A list of users to invite. The list must contain between 1 and 20 users. _(minItems=1; maxItems=20)_
   - _array of_ `UserToInvite`
     - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+    - `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
     - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
     - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 
@@ -9546,7 +9546,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -9588,7 +9588,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -9669,7 +9669,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -9710,7 +9710,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -9803,8 +9803,8 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -9885,8 +9885,8 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -10047,8 +10047,8 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
@@ -10163,7 +10163,7 @@ _Reduced user record returned by Invite. Callers receive only the fields they us
 
 **`MessageMessagingStatus`**
 
-_The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier._
+_The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier._
 
 - string _(enum: `trying`, `sent`, `error`, `delivered`)_
 
@@ -10268,7 +10268,7 @@ _The message fields a PartialUpdateMessage may clear. There is deliberately no M
 
 **`MessagingChannel`**
 
-_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
+_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
 
 - string _(enum: `messenger`, `instagram`, `rcs`)_
 
@@ -10285,7 +10285,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string — The description of the channel. _(maxLen=160)_
   - `picture` — string — The URL of the channel's picture. _(pattern=^https://[^\s/$.?#].[^\s]*$)_
   - `pictureColor` — string — The dominant color of the channel's picture, represented by a hex value. _(pattern=^#[0-9a-fA-F]{6}$)_
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `broadcast` — boolean — Indicates if the channel is broadcast-only. Default is false.
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -10301,7 +10301,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `whatsapp` — boolean — Indicates if the channel supports WhatsApp. Default is false.
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string — The business side of the conversation: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. A reply has to name the sender it is sent from. On Messenger and Instagram kite writes it from the inbound event, because the channel id hashes the sender's linked service and not the sender; on RCS the channel id includes the brand, and it is written when the channel is created.
-  - `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger and Instagram this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on a channel with no reply window.
+  - `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on Instagram, where classound refuses a reply once Meta's 24 hour window has closed and the channel learns it through messagingStatus, and on a channel with no reply window.
   - `kiteAssign` — string — The unique identifier of the assignee.
   - `serviceTitle` — string
   - `assignee` — User
@@ -10336,7 +10336,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -10378,7 +10378,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -10401,7 +10401,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 - `description` — string — The description of the channel. _(maxLen=160)_
 - `picture` — string — The URL of the channel's picture. _(pattern=^https://[^\s/$.?#].[^\s]*$)_
 - `pictureColor` — string — The dominant color of the channel's picture, represented by a hex value. _(pattern=^#[0-9a-fA-F]{6}$)_
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `broadcast` — boolean — Indicates if the channel is broadcast-only. Default is false.
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -10423,7 +10423,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 - `whatsapp` — boolean — Indicates if the channel supports WhatsApp. Default is false.
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string — The business side of the conversation: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. A reply has to name the sender it is sent from. On Messenger and Instagram kite writes it from the inbound event, because the channel id hashes the sender's linked service and not the sender; on RCS the channel id includes the brand, and it is written when the channel is created.
-- `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger and Instagram this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on a channel with no reply window.
+- `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on Instagram, where classound refuses a reply once Meta's 24 hour window has closed and the channel learns it through messagingStatus, and on a channel with no reply window.
 - `kiteAssign` — string — The unique identifier of the assignee.
 - `serviceTitle` — string
 - `assignee` — User
@@ -10524,8 +10524,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -10610,8 +10610,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -10776,8 +10776,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
@@ -10804,7 +10804,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -10845,7 +10845,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -10989,8 +10989,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -11159,8 +11159,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
@@ -11243,8 +11243,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -11402,8 +11402,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -11575,7 +11575,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 - `description` — string — The description of the channel. _(maxLen=160)_
 - `picture` — string — The URL of the channel's picture. _(pattern=^https://[^\s/$.?#].[^\s]*$)_
 - `pictureColor` — string — The dominant color of the channel's picture, represented by a hex value. _(pattern=^#[0-9a-fA-F]{6}$)_
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `broadcast` — boolean — Indicates if the channel is broadcast-only. Default is false.
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -11597,7 +11597,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 - `whatsapp` — boolean — Indicates if the channel supports WhatsApp. Default is false.
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string — The business side of the conversation: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. A reply has to name the sender it is sent from. On Messenger and Instagram kite writes it from the inbound event, because the channel id hashes the sender's linked service and not the sender; on RCS the channel id includes the brand, and it is written when the channel is created.
-- `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger and Instagram this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on a channel with no reply window.
+- `messagingReplyUntil` — number — Epoch seconds until which a reply still reaches the person. On Messenger this is Meta's 7 day HUMAN_AGENT deadline, restarted by each inbound message; classound applies the tag itself, so this is the one deadline a client has to show. 0 means the deadline is not known, which is what the inbound event carries when the session row was gone before it could be read back; it does not mean the window has closed, so a client reads the window as closed on `messagingReplyUntil > 0 && now > messagingReplyUntil` and shows nothing at 0. Absent on Instagram, where classound refuses a reply once Meta's 24 hour window has closed and the channel learns it through messagingStatus, and on a channel with no reply window.
 - `kiteAssign` — string — The unique identifier of the assignee.
 - `serviceTitle` — string
 - `assignee` — User
@@ -11631,7 +11631,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -11673,7 +11673,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -11800,8 +11800,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean
@@ -11884,8 +11884,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -11990,7 +11990,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
 **`UserToInvite`**
 
 - `email` — string — The email address of the invited user. If no user exists with the specified email and "colleague" flag is provided, the system will retrieve the colleague's details from the PBX. A phone-user address (`{digits}@phone.wildix.com`) invites the user who signs in via SMS with that number: the user is created before their first sign-in, without a phone, and is never the SMS/WhatsApp contact of the number. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
-- `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. A phone number allows up to 17 digits and a Page Scoped ID is 17, so there is no headroom left, and the Instagram scoped id has to be checked against the same limit. A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
+- `phone` — string — The phone number of the invited SMS/WhatsApp contact: an external customer who never signs in. This phone number is used to create or find the contact if an email address is not provided; it never finds the user who signs in via SMS with that number. On Messenger and Instagram it is not a phone number at all: the caller passes the channel's own customer id, the Page Scoped ID on Messenger or the Instagram Scoped ID on Instagram, so the identity key stays the one the supplier reports. On RCS it is the person's phone number. Up to 17 digits are accepted, which covers the Page Scoped IDs and Instagram Scoped IDs seen so far (16 to 17 digits). A WhatsApp user who hides the number is invited by the BSUID exactly as Meta spells it (see InviteePhone). _(pattern=^(\+?[0-9]{4,17}|[A-Za-z]{2}\.[A-Za-z0-9]{1,128})$)_
 - `name` — string — An optional name for the invited user. If the user logs in later and a different name is provided via SSO or the PBX, the system will update the user's name accordingly.
 - `colleague` — boolean — A flag to indicate that specified email are registered colleague on the PBX. When provided, the system will search for the colleague on the PBX and automatically establish a connection to the organization if one does not already exist. If the specified colleague does not exist on the WMS, a ValidationException will be thrown and no users will be invited.
 
@@ -12012,7 +12012,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -12053,7 +12053,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -12102,8 +12102,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -12175,7 +12175,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -12217,7 +12217,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -12306,8 +12306,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -12406,7 +12406,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -12447,7 +12447,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -12495,7 +12495,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -12537,7 +12537,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -12592,7 +12592,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -12633,7 +12633,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -12688,7 +12688,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -12729,7 +12729,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -12775,7 +12775,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -12817,7 +12817,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -12870,7 +12870,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -12911,7 +12911,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -12964,7 +12964,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -13005,7 +13005,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -13054,8 +13054,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -13114,7 +13114,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -13155,7 +13155,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -13228,8 +13228,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -13281,7 +13281,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -13323,7 +13323,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -13436,8 +13436,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -13516,7 +13516,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -13557,7 +13557,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -13606,8 +13606,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -13659,7 +13659,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -13701,7 +13701,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -13790,8 +13790,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -13870,7 +13870,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -13911,7 +13911,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -13960,8 +13960,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -14042,7 +14042,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -14083,7 +14083,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -14132,8 +14132,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
       - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
     - `sms` — boolean
     - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
     - `markdown` — boolean
@@ -14207,7 +14207,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -14249,7 +14249,7 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -14338,8 +14338,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
     - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
   - `sms` — boolean
   - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
   - `markdown` — boolean
@@ -14530,8 +14530,8 @@ _A customer messaging channel that reaches x-bees through classound and is not S
   - `channelId` — string **(required)** — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `trying`, `sent`, `delivered`, `error`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingStatus` — string — The delivery state of a message an x-bees user sent over a customer messaging channel (see MessagingChannel), the same four states as WhatsApp. TRYING, SENT and ERROR are written by kite around the send; DELIVERED and a late ERROR arrive through the channel's status stream event (MESSENGER.STATUS, INSTAGRAM.STATUS, RCS.STATUS). A READ report is recorded as DELIVERED, as the WhatsApp producer does one hop earlier. _(enum: `trying`, `sent`, `error`, `delivered`)_
 - `sms` — boolean
 - `smsStatus` — string _(enum: `sent`, `delivered`, `trying`, `error`)_
 - `markdown` — boolean

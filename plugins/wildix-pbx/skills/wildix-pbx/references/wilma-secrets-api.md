@@ -134,6 +134,7 @@ Lists the company's connections, SHARED and USER. Filter by `type`, `provider`, 
         - `name` — string — Display name at the time the connection was recorded.
         - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
         - `extension` — string — PBX extension of the owning user.
+      - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
       - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
       - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
   - `nextCursor` — string — Opaque cursor returned by a previous page; pass it back to fetch the next page. _(minLen=1; maxLen=2048)_
@@ -185,6 +186,7 @@ API key). USER connections are not created here — each user authorizes the pro
       - `name` — string — Display name at the time the connection was recorded.
       - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
       - `extension` — string — PBX extension of the owning user.
+    - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
     - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
     - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 - Errors: `400`, `404`, `409`
@@ -226,6 +228,7 @@ Gets a connection by id — SHARED or USER (registry/ownership metadata; never t
       - `name` — string — Display name at the time the connection was recorded.
       - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
       - `extension` — string — PBX extension of the owning user.
+    - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
     - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
     - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 - Errors: `400`, `404`, `409`
@@ -272,6 +275,7 @@ Updates connection metadata (name, description, scopes).
       - `name` — string — Display name at the time the connection was recorded.
       - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
       - `extension` — string — PBX extension of the owning user.
+    - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
     - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
     - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 - Errors: `400`, `404`, `409`
@@ -339,6 +343,7 @@ is what makes this consent rather than a claim.
       - `name` — string — Display name at the time the connection was recorded.
       - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
       - `extension` — string — PBX extension of the owning user.
+    - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
     - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
     - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 - Errors: `400`, `404`, `409`, `503`
@@ -617,6 +622,7 @@ connection, and marks the USER connection ACTIVE.
       - `name` — string — Display name at the time the connection was recorded.
       - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
       - `extension` — string — PBX extension of the owning user.
+    - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
     - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
     - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 - Errors: `400`, `404`, `409`, `503`
@@ -729,6 +735,7 @@ _Who performed an action: an interactive user, an API key or an internal service
     - `name` — string — Display name at the time the connection was recorded.
     - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `extension` — string — PBX extension of the owning user.
+  - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
   - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
   - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 
@@ -765,6 +772,7 @@ _Who performed an action: an interactive user, an API key or an internal service
     - `name` — string — Display name at the time the connection was recorded.
     - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `extension` — string — PBX extension of the owning user.
+  - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
   - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
   - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 
@@ -812,6 +820,7 @@ _A configured connection: a company-wide SHARED credential, or a per-user USER c
   - `name` — string — Display name at the time the connection was recorded.
   - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
   - `extension` — string — PBX extension of the owning user.
+- `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
 - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
 - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 
@@ -896,6 +905,7 @@ _Who a connection's credential belongs to._
     - `name` — string — Display name at the time the connection was recorded.
     - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `extension` — string — PBX extension of the owning user.
+  - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
   - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
   - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 
@@ -972,6 +982,7 @@ _Who a connection's credential belongs to._
     - `name` — string — Display name at the time the connection was recorded.
     - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `extension` — string — PBX extension of the owning user.
+  - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
   - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
   - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 
@@ -1054,6 +1065,7 @@ _Who a connection's credential belongs to._
       - `name` — string — Display name at the time the connection was recorded.
       - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
       - `extension` — string — PBX extension of the owning user.
+    - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
     - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
     - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 - `nextCursor` — string — Opaque cursor returned by a previous page; pass it back to fetch the next page. _(minLen=1; maxLen=2048)_
@@ -1212,6 +1224,7 @@ _The service is temporarily unable to handle the request; retry later._
     - `name` — string — Display name at the time the connection was recorded.
     - `email` — string — Email of the owning user. _(pattern=^(^[\w+-]+(\.[\w+-]+)*)@(([\w-]+\.)+\w{2,}$)$)_
     - `extension` — string — PBX extension of the owning user.
+  - `account` — string — The account at the provider a SHARED connection acts as: its email, or its user name where it has none. Read from the provider when the connection is authorized. Absent when the provider has no way to tell or did not answer, or the connection was authorized before this was recorded; `VerifyConnection` then fills it in.
   - `serverUrl` — string — The remote MCP server this connection is for, as `connectionConfig.mcp_server_url` named it. Present only for an `mcp_*` provider. Read-only: the provider key is a digest of it, so it is what a person reads in place of that key. _(minLen=1; maxLen=2048)_
   - `lastUsedAt` — string — When a runtime last minted a token from this connection, to the minute. Absent means never. Written on the resolve path rather than by a management edit, so it moves independently of the audit fields — reading a credential is not changing it.
 

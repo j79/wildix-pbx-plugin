@@ -63,6 +63,77 @@ Retrieves a list of agents available for Kite-based conversations, filtered by s
       - `updatedAt` — string
 - Errors: `400`, `403`, `404`, `429`
 
+#### `GET` `/v2/kite/calendar/caller-email` 🆕
+
+Returns the caller's verified booking e-mail while it is remembered (1 hour from ConfirmCallerEmailVerification); the e-mail is absent otherwise. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 120 |
+| XBS | 3600 | 3600 |
+| XBS_BOT | 60 | 300 |
+| XBS_BOT | 3600 | 3600 |
+| PBX | 60 | 300 |
+| PBX | 3600 | 3600 |
+| API_KEY | 60 | 300 |
+| API_KEY | 3600 | 3600 |
+
+- operationId: `GetCallerEmail`
+- **Scopes**: `kite:GetCallerEmail`, `kite:read`
+- **Response 200** (`GetCallerEmailResponseContent`)
+  - `email` — string — The verified booking e-mail; absent when none is remembered.
+- Errors: `400`, `403`, `404`, `429`
+
+#### `POST` `/v2/kite/calendar/caller-email/verification` 🆕
+
+Sends a one-time code to the given e-mail so that the caller can book a meeting with it. Only for callers whose own x-bees e-mail is not deliverable (an account signed in by phone); other callers get ValidationException. The code is valid for 10 minutes and allows 5 attempts; a new code may be requested after 60 seconds. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 3 |
+| XBS | 3600 | 10 |
+| XBS_BOT | 60 | 3 |
+| XBS_BOT | 3600 | 10 |
+| PBX | 60 | 3 |
+| PBX | 3600 | 10 |
+| API_KEY | 60 | 3 |
+| API_KEY | 3600 | 10 |
+
+- operationId: `StartCallerEmailVerification`
+- **Scopes**: `kite:StartCallerEmailVerification`
+- **Request body** (`application/json` — `StartCallerEmailVerificationRequestContent`) **(required)**
+  - `email` — string **(required)** — The e-mail to send the one-time code to.
+  - `language` — string — The language of the e-mail (example: en or it).
+- **Response 200** (`StartCallerEmailVerificationResponseContent`)
+  - `resendAfter` — number **(required)** — Seconds until a new code may be requested.
+  - `expiresIn` — number **(required)** — Seconds the code is valid.
+- Errors: `400`, `403`, `404`, `429`
+
+#### `POST` `/v2/kite/calendar/caller-email/verification/confirm` 🆕
+
+Confirms the one-time code sent by StartCallerEmailVerification. On success the address is remembered as the caller's verified booking e-mail for 1 hour. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused.
+
+**Rate Limits**
+| Authorization Type | Period (seconds) | Requests by period |
+| --- | :---: | :---: |
+| XBS | 60 | 10 |
+| XBS | 3600 | 30 |
+| XBS_BOT | 60 | 10 |
+| XBS_BOT | 3600 | 30 |
+| PBX | 60 | 10 |
+| PBX | 3600 | 30 |
+| API_KEY | 60 | 10 |
+| API_KEY | 3600 | 30 |
+
+- operationId: `ConfirmCallerEmailVerification`
+- **Scopes**: `kite:ConfirmCallerEmailVerification`
+- **Request body** (`application/json` — `ConfirmCallerEmailVerificationRequestContent`) **(required)**
+  - `email` — string **(required)** — The e-mail the code was sent to.
+  - `code` — string **(required)** — The one-time code from the e-mail.
+- Errors: `400`, `403`, `404`, `429`
+
 #### `PATCH` `/v2/kite/calendar/channels/{channelId}/events/{eventOwner}/{eventId}`
 
 Reschedules an existing calendar event, updating its time, duration, attendees, or other details. Requires an x-bees user token: anonymous visitor, service-to-service, PBX, API-key and bot tokens are refused. The caller must be a member of the channel; a non-member gets ChannelNotFoundException.
@@ -94,13 +165,14 @@ Reschedules an existing calendar event, updating its time, duration, attendees, 
     - _array of_ `string`
   - `changed` — array
     - _array of_ `string`
+  - `callerEmail` — string — E-mail at which the caller receives the meeting invitation and confirmation when the caller's own x-bees e-mail is not deliverable (an account signed in by phone). It must be an address the caller verified with StartCallerEmailVerification and ConfirmCallerEmailVerification in the last hour; otherwise the request fails with ValidationException. Ignored when the caller's own e-mail is deliverable. An e-mail is not deliverable when it matches ^[0-9]{8,15}@phone\.wildix\.com$ (phone sign-in) or ^anonymous-[0-9A-Za-z]{12}@anonymous\.wildix\.com$ (anonymous visitor).
 - **Response 200** (`RescheduleCalendarEventResponseContent`)
   - `channel` — Channel **(required)**
     - `subject` — string
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -149,7 +221,7 @@ Reschedules an existing calendar event, updating its time, duration, attendees, 
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -207,7 +279,7 @@ Cancels an existing calendar event, optionally providing a reason for cancellati
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -256,7 +328,7 @@ Cancels an existing calendar event, optionally providing a reason for cancellati
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -314,13 +386,14 @@ Schedules a new calendar event for a specific Kite widget or agent, creating a c
   - `summary` — string — Event title _(maxLen=255)_
   - `language` — string
   - `timeZone` — string
+  - `callerEmail` — string — E-mail at which the caller receives the meeting invitation and confirmation when the caller's own x-bees e-mail is not deliverable (an account signed in by phone). It must be an address the caller verified with StartCallerEmailVerification and ConfirmCallerEmailVerification in the last hour; otherwise the request fails with ValidationException. Ignored when the caller's own e-mail is deliverable. An e-mail is not deliverable when it matches ^[0-9]{8,15}@phone\.wildix\.com$ (phone sign-in) or ^anonymous-[0-9A-Za-z]{12}@anonymous\.wildix\.com$ (anonymous visitor).
 - **Response 200** (`ScheduleCalendarEventResponseContent`)
   - `channel` — Channel **(required)**
     - `subject` — string
     - `description` — string
     - `picture` — string — Picture URL
     - `pictureColor` — string — Picture dominant color represented by a hex value.
-    - `access` — string _(enum: `private`, `public`)_
+    - `access` — string _(enum: `private`, `company`, `public`)_
     - `company` — string
     - `context` — ChannelContext
       - `source` — string _(enum: `kite`)_
@@ -369,7 +442,7 @@ Schedules a new calendar event for a specific Kite widget or agent, creating a c
     - `mms` — boolean
     - `whatsapp` — boolean
     - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
     - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
     - `messagingSenderId` — string
     - `messagingReplyUntil` — number
@@ -531,7 +604,7 @@ Retrieves the configuration settings for a specific Kite widget or agent, option
 
 #### `GET` `/v2/kite/messaging/{channel}/senders`
 
-Retrieves the senders the specified company can send from on one customer messaging channel (the Facebook pages on Messenger, the brands on RCS). kite holds no sender inventory of its own: it proxies classound's list for that channel, an s2s operation the console cannot call with a user token, exactly as ListWhatsAppNumbers proxies classound's number list. The answer is the senders bound to the company, configured or not, so a sender that has never been routed still appears here and can be picked on the configuration screen; a sender that is already routed carries its linked service, and one that is not carries no service at all. A channel whose classound list does not exist yet is refused with a validation error. On RCS only, like ListWhatsAppNumbers, it accepts an x-bees user token as well as a service, PBX or API key token, with the company taken from the user token, because x-bees picks the brand when a user starts an RCS conversation by number; on Messenger it stays privileged. The configuration operations beside it stay privileged.
+Retrieves the senders the specified company can send from on one customer messaging channel (the Facebook pages on Messenger, the Instagram accounts on Instagram, the brands on RCS). kite holds no sender inventory of its own: it proxies classound's list for that channel, an s2s operation the console cannot call with a user token, exactly as ListWhatsAppNumbers proxies classound's number list. The answer is the senders bound to the company, configured or not, so a sender that has never been routed still appears here and can be picked on the configuration screen; a sender that is already routed carries its linked service, and one that is not carries no service at all. A channel whose classound list does not exist yet is refused with a validation error. On RCS only, like ListWhatsAppNumbers, it accepts an x-bees user token as well as a service, PBX or API key token, with the company taken from the user token, because x-bees picks the brand when a user starts an RCS conversation by number; on Messenger and Instagram it stays privileged. The configuration operations beside it stay privileged.
 
 **Rate Limits**
 | Authorization Type | Period (seconds) | Requests by period |
@@ -548,13 +621,13 @@ Retrieves the senders the specified company can send from on one customer messag
 - operationId: `ListMessagingSenders`
 - **Scopes**: `kite:ListMessagingSenders`, `kite:read`
 - **Parameters**
-  - `channel` (path) — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `channel` (path) — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `company` (query) — string — The unique identifier of the company when a service token is used.
 - **Response 200** (`ListMessagingSendersResponseContent`)
   - `senders` — array **(required)**
     - _array of_ `MessagingSender`
-      - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
-      - `name` — string **(required)** — The sender name as the supplier holds it (the page name on Messenger, the brand id on RCS, which has no name of its own). The member is required, but the value may be an empty string: classound stores and returns an empty name for a sender that was bound without one, and @required does not exclude the empty string. A caller that lists senders should fall back to the sender id when the name is empty.
+      - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+      - `name` — string **(required)** — The sender name as the supplier holds it (the page name on Messenger, the account name on Instagram, the brand id on RCS, which has no name of its own). The member is required, but the value may be an empty string: classound stores and returns an empty name for a sender that was bound without one, and @required does not exclude the empty string. A caller that lists senders should fall back to the sender id when the name is empty.
       - `url` — string — The public URL of the sender. classound sends an empty string when it holds no URL rather than omitting the value, so the member is optional here and an empty string is equally possible; treat both as no URL.
       - `service` — Service
         - `id` — number **(required)**
@@ -589,8 +662,8 @@ Retrieves the routing configuration of a single sender on a customer messaging c
 - operationId: `GetMessagingSenderConfiguration`
 - **Scopes**: `kite:GetMessagingSenderConfiguration`, `kite:read`
 - **Parameters**
-  - `channel` (path) — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `senderId` (path) — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+  - `channel` (path) — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `senderId` (path) — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
   - `company` (query) — string — The unique identifier of the company when a service token is used.
 - **Response 200** (`GetMessagingSenderConfigurationResponseContent`)
   - `configuration` — MessagingSenderConfig **(required)** — The routing configuration of one sender on a customer messaging channel. It mirrors WhatsAppConfig with the channel and the sender id in place of the service number.
@@ -667,8 +740,8 @@ Retrieves the routing configuration of a single sender on a customer messaging c
                 - _(nesting depth limit — see `RouteNotifyEmail` in the Schemas appendix)_
         - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
     - `companyId` — string **(required)** _(minLen=3; maxLen=30)_
-    - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+    - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
     - `createdAt` — string **(required)**
     - `updatedAt` — string
 - Errors: `400`, `403`, `404`, `429`
@@ -692,8 +765,8 @@ Creates or updates the routing configuration of a single sender on a customer me
 - operationId: `PutMessagingSenderConfiguration`
 - **Scopes**: `kite:PutMessagingSenderConfiguration`
 - **Parameters**
-  - `channel` (path) — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `senderId` (path) — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+  - `channel` (path) — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `senderId` (path) — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
   - `company` (query) — string — The unique identifier of the company when a service token is used.
 - **Request body** (`application/json` — `PutMessagingSenderConfigurationRequestContent`) **(required)**
   - `serviceUri` — string **(required)** — An URI of the service which includes ID, PBX domain and port (example - 1@example.wildixin.com:443). The specified service is used during conversation creation which means that conversation can be linked to the same service as for phone calls. A sender on these channels carries no phone number, so unlike WhatsApp there is nothing to derive this service from: it is always chosen explicitly.
@@ -870,8 +943,8 @@ Creates or updates the routing configuration of a single sender on a customer me
                 - _(nesting depth limit — see `RouteNotifyEmail` in the Schemas appendix)_
         - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
     - `companyId` — string **(required)** _(minLen=3; maxLen=30)_
-    - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-    - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+    - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+    - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
     - `createdAt` — string **(required)**
     - `updatedAt` — string
 - Errors: `400`, `403`, `404`, `429`
@@ -2991,7 +3064,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 
 ### Schemas appendix — Kite API
 
-<details><summary>137 component schemas</summary>
+<details><summary>143 component schemas</summary>
 
 **`ActionElement`**
 
@@ -3116,6 +3189,18 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 
 - `startTime` — string
 
+**`CallerEmailVerificationExceptionResponseContent`**
+
+_The caller e-mail verification failed; reason tells why._
+
+- `message` — string **(required)**
+- `reason` — string **(required)** _(enum: `invalid_code`, `code_expired`, `attempts_exceeded`, `resend_too_early`, `daily_limit_exceeded`)_
+- `retryAfter` — number — Seconds until the request may be repeated.
+
+**`CallerEmailVerificationReason`**
+
+- string _(enum: `invalid_code`, `code_expired`, `attempts_exceeded`, `resend_too_early`, `daily_limit_exceeded`)_
+
 **`CancelCalendarEventResponseContent`**
 
 - `channel` — Channel **(required)**
@@ -3123,7 +3208,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -3165,7 +3250,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -3199,7 +3284,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 - `description` — string
 - `picture` — string — Picture URL
 - `pictureColor` — string — Picture dominant color represented by a hex value.
-- `access` — string _(enum: `private`, `public`)_
+- `access` — string _(enum: `private`, `company`, `public`)_
 - `company` — string
 - `context` — ChannelContext
   - `source` — string _(enum: `kite`)_
@@ -3247,7 +3332,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 - `mms` — boolean
 - `whatsapp` — boolean
 - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
 - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
 - `messagingSenderId` — string
 - `messagingReplyUntil` — number
@@ -3266,7 +3351,7 @@ Deletes an existing widget. This operation is idempotent, meaning that if the wi
 
 **`ChannelAccess`**
 
-- string _(enum: `private`, `public`)_
+- string _(enum: `private`, `company`, `public`)_
 
 **`ChannelContext`**
 
@@ -3372,6 +3457,11 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 **`ComponentType`**
 
 - string _(enum: `HEADER`, `BODY`, `FOOTER`, `BUTTONS`)_
+
+**`ConfirmCallerEmailVerificationRequestContent`**
+
+- `email` — string **(required)** — The e-mail the code was sent to.
+- `code` — string **(required)** — The one-time code from the e-mail.
 
 **`CreateOrUpdateWidgetPreviewRequestContent`**
 
@@ -3753,6 +3843,10 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
     - `duration` — array
       - _array of_ `number`
 
+**`GetCallerEmailResponseContent`**
+
+- `email` — string — The verified booking e-mail; absent when none is remembered.
+
 **`GetConfigResponseContent`**
 
 - `config` — KiteConfig **(required)**
@@ -3849,8 +3943,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
         - _(nesting depth limit — see `RouteActionTask` in the Schemas appendix)_
       - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
   - `companyId` — string **(required)** _(minLen=3; maxLen=30)_
-  - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+  - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
   - `createdAt` — string **(required)**
   - `updatedAt` — string
 
@@ -4150,8 +4244,8 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 
 - `senders` — array **(required)**
   - _array of_ `MessagingSender`
-    - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
-    - `name` — string **(required)** — The sender name as the supplier holds it (the page name on Messenger, the brand id on RCS, which has no name of its own). The member is required, but the value may be an empty string: classound stores and returns an empty name for a sender that was bound without one, and @required does not exclude the empty string. A caller that lists senders should fall back to the sender id when the name is empty.
+    - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+    - `name` — string **(required)** — The sender name as the supplier holds it (the page name on Messenger, the account name on Instagram, the brand id on RCS, which has no name of its own). The member is required, but the value may be an empty string: classound stores and returns an empty name for a sender that was bound without one, and @required does not exclude the empty string. A caller that lists senders should fall back to the sender id when the name is empty.
     - `url` — string — The public URL of the sender. classound sends an empty string when it holds no URL rather than omitting the value, so the member is optional here and an empty string is equally possible; treat both as no URL.
     - `service` — Service
       - `id` — number **(required)**
@@ -4334,16 +4428,16 @@ _How much of a chat turn x-bees shows while the agent works. SMS and WhatsApp al
 
 **`MessagingChannel`**
 
-_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
+_A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number._
 
 - string _(enum: `messenger`, `instagram`, `rcs`)_
 
 **`MessagingSender`**
 
-_One sender the company can send from on a customer messaging channel, as classound reports it (on Messenger, /v1/s2s/messenger/pages; on RCS, /v1/s2s/rcs/brands), with the linked service kite resolves from the sender's own routing configuration._
+_One sender the company can send from on a customer messaging channel, as classound reports it (on Messenger, /v1/s2s/messenger/pages; on Instagram, /v1/s2s/instagram/accounts; on RCS, /v1/s2s/rcs/brands), with the linked service kite resolves from the sender's own routing configuration._
 
-- `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
-- `name` — string **(required)** — The sender name as the supplier holds it (the page name on Messenger, the brand id on RCS, which has no name of its own). The member is required, but the value may be an empty string: classound stores and returns an empty name for a sender that was bound without one, and @required does not exclude the empty string. A caller that lists senders should fall back to the sender id when the name is empty.
+- `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+- `name` — string **(required)** — The sender name as the supplier holds it (the page name on Messenger, the account name on Instagram, the brand id on RCS, which has no name of its own). The member is required, but the value may be an empty string: classound stores and returns an empty name for a sender that was bound without one, and @required does not exclude the empty string. A caller that lists senders should fall back to the sender id when the name is empty.
 - `url` — string — The public URL of the sender. classound sends an empty string when it holds no URL rather than omitting the value, so the member is optional here and an empty string is equally possible; treat both as no URL.
 - `service` — Service
   - `id` — number **(required)**
@@ -4412,8 +4506,8 @@ _The routing configuration of one sender on a customer messaging channel. It mir
           - _(nesting depth limit — inline object, see the parent schema in the Schemas appendix)_
     - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
 - `companyId` — string **(required)** _(minLen=3; maxLen=30)_
-- `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-- `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+- `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+- `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
 - `createdAt` — string **(required)**
 - `updatedAt` — string
 
@@ -4551,8 +4645,8 @@ _The routing configuration of one sender on a customer messaging channel. It mir
         - _(nesting depth limit — see `RouteActionTask` in the Schemas appendix)_
       - `once` — boolean — Indicates whether the action should be run only once, regardless of how many times the conditions are met.
   - `companyId` — string **(required)** _(minLen=3; maxLen=30)_
-  - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
-  - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger: 4 to 32 decimal digits, the grammar classound enforces when a page is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
+  - `channel` — string **(required)** — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `senderId` — string **(required)** — The business side of a customer messaging channel: the Facebook Page ID on Messenger, the Instagram account ID on Instagram, the brand id on RCS. The model only keeps it safe to carry in a URL path; the grammar of each channel is checked by kite against the channel named in the same request (Messenger and Instagram: 4 to 32 decimal digits, the grammar classound enforces when a page or an account is bound to a company; RCS: the whole pattern below, which is the grammar classound enforces when a brand is bound), so a value outside that grammar can never match a configured sender. It is not a phone number: it is never normalised, and no country prefix is ever added to it or stripped from it. _(pattern=^[A-Za-z0-9_.-]{1,64}$)_
   - `createdAt` — string **(required)**
   - `updatedAt` — string
 
@@ -4748,6 +4842,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - _array of_ `string`
 - `changed` — array
   - _array of_ `string`
+- `callerEmail` — string — E-mail at which the caller receives the meeting invitation and confirmation when the caller's own x-bees e-mail is not deliverable (an account signed in by phone). It must be an address the caller verified with StartCallerEmailVerification and ConfirmCallerEmailVerification in the last hour; otherwise the request fails with ValidationException. Ignored when the caller's own e-mail is deliverable. An e-mail is not deliverable when it matches ^[0-9]{8,15}@phone\.wildix\.com$ (phone sign-in) or ^anonymous-[0-9A-Za-z]{12}@anonymous\.wildix\.com$ (anonymous visitor).
 
 **`RescheduleCalendarEventResponseContent`**
 
@@ -4756,7 +4851,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -4798,7 +4893,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -5029,6 +5124,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
 - `summary` — string — Event title _(maxLen=255)_
 - `language` — string
 - `timeZone` — string
+- `callerEmail` — string — E-mail at which the caller receives the meeting invitation and confirmation when the caller's own x-bees e-mail is not deliverable (an account signed in by phone). It must be an address the caller verified with StartCallerEmailVerification and ConfirmCallerEmailVerification in the last hour; otherwise the request fails with ValidationException. Ignored when the caller's own e-mail is deliverable. An e-mail is not deliverable when it matches ^[0-9]{8,15}@phone\.wildix\.com$ (phone sign-in) or ^anonymous-[0-9A-Za-z]{12}@anonymous\.wildix\.com$ (anonymous visitor).
 
 **`ScheduleCalendarEventResponseContent`**
 
@@ -5037,7 +5133,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - `description` — string
   - `picture` — string — Picture URL
   - `pictureColor` — string — Picture dominant color represented by a hex value.
-  - `access` — string _(enum: `private`, `public`)_
+  - `access` — string _(enum: `private`, `company`, `public`)_
   - `company` — string
   - `context` — ChannelContext
     - `source` — string _(enum: `kite`)_
@@ -5079,7 +5175,7 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - `mms` — boolean
   - `whatsapp` — boolean
   - `whatsappStatus` — string _(enum: `24h_channel_closed`)_
-  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
+  - `messagingChannel` — string — A customer messaging channel that reaches x-bees through classound and is not SMS or WhatsApp. One discriminator instead of a boolean per channel, so a new channel adds a member here and not a set of channel fields. An Instagram conversation, like a Messenger one, is not a telephony channel, and its customer id is the Instagram Scoped ID. An RCS conversation is not a telephony channel, and its customer id is the person's phone number. _(enum: `messenger`, `instagram`, `rcs`)_
   - `messagingStatus` — string — Set when classound refused a reply because the person's messaging window is closed (a 409 on the send). Unset by the next inbound message, which is the only thing that reopens the window. _(enum: `window_closed`)_
   - `messagingSenderId` — string
   - `messagingReplyUntil` — number
@@ -5243,6 +5339,16 @@ _The routing configuration of one sender on a customer messaging channel. It mir
   - `pbx` — ServicePbx **(required)**
     - `domain` — string **(required)**
     - `port` — number **(required)**
+
+**`StartCallerEmailVerificationRequestContent`**
+
+- `email` — string **(required)** — The e-mail to send the one-time code to.
+- `language` — string — The language of the e-mail (example: en or it).
+
+**`StartCallerEmailVerificationResponseContent`**
+
+- `resendAfter` — number **(required)** — Seconds until a new code may be requested.
+- `expiresIn` — number **(required)** — Seconds the code is valid.
 
 **`Template`**
 

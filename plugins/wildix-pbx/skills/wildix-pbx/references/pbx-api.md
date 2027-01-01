@@ -378,9 +378,11 @@ Returns the list of all simple token applications.
 
 #### `POST` `/PBX/Applications/SimpleToken/`
 
-**Add new application**
+> ⚠️ Route marquée `deprecated` dans la spécification publiée.
 
-Adds a new simple token application.
+**Add new application (creation disabled)**
+
+**Deprecated (WMS-27622).** Creating new Simple Token applications is no longer supported: this endpoint always responds with `403` and error code `LegacyApplicationCreationDisabled`. Use Company API Keys instead. Existing Simple Token applications keep working until they expire and can still be listed, renamed and deleted.
 <p style="color:red">Available only for user admin (root)</p>
 
 - operationId: `pbxApplicationsSimpleCreate`
@@ -464,9 +466,11 @@ Returns the list of all customers applications.
 
 #### `POST` `/PBX/Applications/s2s/`
 
-**Add a new application**
+> ⚠️ Route marquée `deprecated` dans la spécification publiée.
 
-Adds a new customers application.
+**Add a new application (creation disabled)**
+
+**Deprecated (WMS-27622).** Creating new S2S applications is no longer supported: this endpoint always responds with `403` and error code `LegacyApplicationCreationDisabled`. Use Company API Keys instead. Existing S2S applications keep working until they expire and can still be listed, renamed and deleted.
 <p style="color:red">Available only for user admin (root)</p>
 
 - operationId: `pbxApplicationsCreate`
@@ -619,6 +623,8 @@ Delete OAuth2.0 application settings.
 Returns SIP proxy registrations for all users
 
 - operationId: `getSipRegistrationsForAllUsers`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200** (`ApiResponseSipRegistrations`)
   - `type` — string **(required)** _(enum: `result`)_
   - `result` — object **(required)**
@@ -631,6 +637,8 @@ Returns SIP proxy registrations for all users
 Returns SIP proxy registrations for given user extensions
 
 - operationId: `getSipRegistrationsByUsersExtensions`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `extensions` (path) — string **(required)** — User extensions separated by commas
 - **Response 200** (`ApiResponseSipRegistrations`)
@@ -895,6 +903,8 @@ Returns the PBX version
 Returns settings of the PBX
 
 - operationId: `pbxSettings`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `type` — string _(enum: `result`)_
   - `result` — object
@@ -982,6 +992,8 @@ Only one feature can be updated per request (batch operations are not supported)
 ****Available only for administrators****
 
 - operationId: `pbxSettingsPut`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`) **(required)**
   - `features` — array **(required)** — Array with a single feature object to update _(maxItems=1)_
     - _array of_ `object`
@@ -997,11 +1009,78 @@ Only one feature can be updated per request (batch operations are not supported)
   - `result` — string _(enum: `Success`)_
 - Errors: `400`, `401`, `403`, `501`
 
+#### `GET` `/spoolview/recordings/{path}` 🆕
+
+**Download a call recording file**
+
+Downloads the recording behind a `path` returned by the call history (`attachments.recordings`) or `GET /PBX/recordings/` APIs.
+
+This is the same link browsers use. Company API Keys are accepted on it since WMS-27622, in the `Authorization`
+header only: there is no `token` query parameter form for keys.
+
+Local files are streamed directly (`200`); files already moved to Cloud Data Storage answer with a `302` redirect to a
+short-lived storage link, so follow redirects. Access follows the authenticated user's permissions; a Company API Key
+without an assigned PBX user acts as the PBX administrator and can download every file.
+
+- operationId: `spoolviewRecordingDownload`
+- **Scopes**: `recordings:read`, `pbx:read`
+- **Company API Key scope**: `recordings:read`
+- **Parameters**
+  - `path` (path) — string **(required)** — Everything after `/spoolview/recordings/` in the link returned by the API, e.g. `2023.10.13/13/13/2023.10.13-13.13.11-123-111-6e932-0.wav`.
+- **Response 200** (`audio/mpeg`)
+  - string _(format=binary)_
+- Errors: `302`, `401`, `403`, `404`
+
+#### `GET` `/spoolview/voicemail/{path}` 🆕
+
+**Download a voicemail message file**
+
+Downloads the voicemail message behind a `path` returned by the voicemail API.
+
+This is the same link browsers use. Company API Keys are accepted on it since WMS-27622, in the `Authorization`
+header only: there is no `token` query parameter form for keys.
+
+Local files are streamed directly (`200`); files already moved to Cloud Data Storage answer with a `302` redirect to a
+short-lived storage link, so follow redirects. Access follows the authenticated user's permissions; a Company API Key
+without an assigned PBX user acts as the PBX administrator and can download every file.
+
+- operationId: `spoolviewVoicemailDownload`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
+- **Parameters**
+  - `path` (path) — string **(required)** — Everything after `/spoolview/voicemail/` in the link returned by the API, e.g. `101/INBOX/msg0001.wav`.
+- **Response 200** (`audio/mpeg`)
+  - string _(format=binary)_
+- Errors: `302`, `401`, `403`, `404`
+
+#### `GET` `/spoolview/{folder}/{path}` 🆕
+
+**Download a fax file**
+
+Downloads the fax document behind a `path` returned by the call history (`attachments.faxes`) API.
+
+This is the same link browsers use. Company API Keys are accepted on it since WMS-27622, in the `Authorization`
+header only: there is no `token` query parameter form for keys.
+
+Local files are streamed directly (`200`); files already moved to Cloud Data Storage answer with a `302` redirect to a
+short-lived storage link, so follow redirects. Access follows the authenticated user's permissions; a Company API Key
+without an assigned PBX user acts as the PBX administrator and can download every file.
+
+- operationId: `spoolviewFaxDownload`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
+- **Parameters**
+  - `folder` (path) — string **(required)** — `faxin` for received faxes, `faxout` for sent faxes. _(enum: `faxin`, `faxout`)_
+  - `path` (path) — string **(required)** — Everything after `/spoolview/faxin/` or `/spoolview/faxout/` in the link returned by the API.
+- **Response 200** (`application/pdf`)
+  - string _(format=binary)_
+- Errors: `302`, `401`, `403`, `404`
+
 #### `GET` `/PBX/recordings/`
 
 **Get list of all call recordings**
 
-Returns list of all call recordings
+Returns list of all call recordings. Download a listed file with `GET {path}`, see `/spoolview/recordings/{path}`.
 <p style="color:red">Available only for user admin (root)</p>
 
 - operationId: `pbxRecordings`
@@ -1130,6 +1209,8 @@ Admin can use this endpoint to get all call history from the PBX.
 Get call history for current authorized user
 
 - operationId: `getCallHistory`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `None` (None) — string
 - **Response 200** (`CallHistory`)
@@ -1318,6 +1399,8 @@ Returns call history by user.
 ****Available only for administrators****
 
 - operationId: `getCallHistoryByUser`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `extension` (path) — integer **(required)** — User extension
   - `None` (None) — string
@@ -1376,6 +1459,8 @@ Returns call history by user.
 Get all voicemails from the PBX (available from WMS v. 3.80.30805.52)
 
 - operationId: `getVoiceMail`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -1399,7 +1484,7 @@ Get all voicemails from the PBX (available from WMS v. 3.80.30805.52)
         - `folder` — string
         - `file` — string
         - `path` — string
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `PUT` `/VoiceMail/{id}/`
 
@@ -1408,6 +1493,8 @@ Get all voicemails from the PBX (available from WMS v. 3.80.30805.52)
 Marks voicemail as read
 
 - operationId: `putVoiceMail`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`)
   - `data[folder]` — array
     - _array of_ `any`
@@ -1419,7 +1506,7 @@ Marks voicemail as read
         - `msg1452512084-2115301175` — string
         - `msg1452512018-1778991337` — string
     - `changed` — int _(default=0)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `DELETE` `/VoiceMail/{ids}/`
 
@@ -1566,6 +1653,8 @@ Allows delegated managers to add a dynamic member to a Call Group.
 Available only for users that have the `MANAGE_CALLGROUP` permission on the ACL group linked to the target Call Group via `settings.aclGroup`.
 
 - operationId: `callGroupsAddDynamicMember`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Call Group ID
 - **Request body** (`application/json`) **(required)**
@@ -1591,6 +1680,8 @@ A `400` response can mean either request validation failed (`errors` object) or 
 An unexpected failure while executing the request (for example an exception from the PBX layer) is answered with HTTP `500`. The global error handler then typically exposes `InternalServerError` to the client while the failure is logged server-side.
 
 - operationId: `callGroupsForwardCall`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Parameters**
   - `id` (path) — integer **(required)** — Call Group ID
 - **Request body** (`application/json`) **(required)**
@@ -1870,8 +1961,6 @@ Returns the list of all available Dialplans on the PBX
 
 **Add new a Dialplan**
 
-**Company API Key:** supported.
-
 - operationId: `pbxSettingsCreateDialplan`
 - **Scopes**: `dialplan:*`, `pbx:*`
 - **Company API Key scope**: `dialplan:*`
@@ -1947,8 +2036,6 @@ Returns Dialplan info
 
 **Update Dialplan**
 
-**Company API Key:** supported.
-
 - operationId: `pbxSettingsUpdateDialplan`
 - **Scopes**: `dialplan:*`, `pbx:*`
 - **Company API Key scope**: `dialplan:*`
@@ -2005,8 +2092,6 @@ Returns Dialplan info
 #### `DELETE` `/PBX/Dialplans/{ids}/`
 
 **Delete Dialplans**
-
-**Company API Key:** supported.
 
 - operationId: `pbxSettingsDeleteDialplans`
 - **Scopes**: `dialplan:*`, `pbx:*`
@@ -2225,8 +2310,6 @@ Create a new timetable
 
 **Update timetable**
 
-**Company API Key:** supported.
-
 - operationId: `Timetable update`
 - **Scopes**: `dialplan:*`, `pbx:*`
 - **Company API Key scope**: `dialplan:*`
@@ -2341,8 +2424,6 @@ Create a new switch
 #### `PUT` `/Dialplan/Switches/{id}/`
 
 **Update switch**
-
-**Company API Key:** supported.
 
 - operationId: `switchUpdate`
 - **Scopes**: `dialplan:*`, `pbx:*`
@@ -2672,6 +2753,8 @@ Returns NTP server settings of the PBX.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `ntpGetSettings`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `result` — object
     - `pntp` — string — Primary NTP Server
@@ -2688,6 +2771,8 @@ Updates NTP server settings for the PBX.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `ntpUpdateSettings`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`)
   - `pntp` — string — Primary NTP Server (domain or IP)
   - `sntp` — string — Secondary NTP Server (domain or IP)
@@ -2706,6 +2791,8 @@ Returns HTTP Proxy server settings on the PBX.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `httpProxyGetSettings`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `result` — HttpProxyItem
     - `enable` — boolean — Enable HTTP proxy for Support VPN
@@ -2725,6 +2812,8 @@ Updates HTTP Proxy server settings for the PBX.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `httpProxyUpdateSettings`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`)
   - `enable` — boolean — Enable HTTP proxy for Support VPN
   - `host` — string **(required)** — Proxy host (required if 'enable' parameter is true)
@@ -2981,6 +3070,8 @@ Returns PBX upgrade settings.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `upgradeGetSettings`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `result` — UpgradeSettings
     - `wmsrelease` — object — WMS release section
@@ -3004,6 +3095,8 @@ Returns PBX upgrade settings.
 > **You can save all sections (wmsrelease, customFirmwareServer) separately**
 
 - operationId: `upgradeSetSettings`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`) **(required)**
   - `wmsrelease[repository]` — string **(required)** — Upgrade repository _(default=rel50; enum: `rel50`, `rel50dev`, `rel50alpha`, `rel50beta`, `rel50test`)_
   - `wmsrelease[enabled]` — boolean **(required)** — Enable PBX auto upgrade
@@ -3035,6 +3128,8 @@ Returns the result of the upgrade status.
 ****Available only for administrators with enabled ACL permissions to change settings.****
 
 - operationId: `upgradeCheckGetStatus`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `result` — object
     - `repository` — string — Current upgrade repository
@@ -3059,6 +3154,8 @@ Start checking upgrade script in the background.
 ****Available only for administrators with enabled ACL permissions to change settings****
 
 - operationId: `upgradeCheckStart`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Response 200**
   - `result` — object
     - `status` — boolean — Checking is started
@@ -3077,6 +3174,8 @@ Returns PBX upgrade status.
 > If this script doesn’t return 200 Ok response, you can read the upgrade log from  /upgrade/wmsupgrade.out
 
 - operationId: `upgradeGetStatus`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `result` — object
     - `isRunning` — boolean — Upgrade background process is running ##### **Need wait isRunning = false**
@@ -3105,6 +3204,8 @@ Returns PBX upgrade status.
 - After the upgrade is finished, reboot the PBX: <a href="#operation/systemReboot">PUT /PBX/System/Reboot/</a>
 
 - operationId: `upgradeStart`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Response 200**
   - `result` — object
     - `status` — boolean — Started new upgrade process in background _(default=True)_
@@ -3136,6 +3237,8 @@ Returns PBX upgrade status.
 Make a new call with a user
 
 - operationId: `postCall`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`) **(required)**
   - `number` — string **(required)** — Called number
   - `name` — string — User name _(default=number)_
@@ -3152,6 +3255,8 @@ Make a new call with a user
 Send DTMF to channel
 
 - operationId: `postCallDtmf`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Parameters**
   - `channel` (path) — string **(required)** — SIP channel (URL-encoded)
 - **Request body** (`application/json`) **(required)**
@@ -3167,6 +3272,8 @@ Send DTMF to channel
 Get call status
 
 - operationId: `getCallStatus`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `channel` (path) — string **(required)** — SIP channel (URL-encoded)
 - **Response 200**
@@ -3195,6 +3302,8 @@ Get call status
 Get call recordings
 
 - operationId: `getCallRecordings`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `channel` (path) — string **(required)** — SIP channel (URL-encoded)
 - **Response 200**
@@ -3214,6 +3323,8 @@ Get call recordings
 Get call tags
 
 - operationId: `getCallTags`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `channel` (path) — string **(required)** — SIP channel (URL-encoded)
 - **Response 200**
@@ -3226,6 +3337,8 @@ Get call tags
 Set call tags
 
 - operationId: `setTagsToCall`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Parameters**
   - `channel` (path) — string **(required)** — SIP channel (URL-encoded)
   - `tags` (path) — string **(required)** — The value of tags.
@@ -3239,6 +3352,8 @@ Set call tags
 Call transfer
 
 - operationId: `transferToCall`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Parameters**
   - `channel` (path) — string **(required)** — SIP channel (URL-encoded)
 - **Request body** (`application/json`) **(required)**
@@ -3567,6 +3682,8 @@ Add a contact from Phonebooks
 Get an iOS config
 
 - operationId: `getConfig`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `fields` (query) — string — A list of fields that should be returned. You can use commas to list all required fields. _(default=groups colleagues personalInfo dialplanSettings pbxInfo wideband sip-rtp cdrSettings personalSettings pagingGroups conference env)_
   - `filter` (query) — string — Each of the four filter groups should have relevant ACL permissions to perform the request. Separated by comma ","
@@ -4076,7 +4193,7 @@ Get an iOS config
       - `NOISE_SUPPRESSION` — string
       - `COLLABORATION_COLLEAGUES_CHUNK_LIMIT` — integer
       - `CALL_CONTROL_FEATURE` — boolean
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 ### Video Conference
 
@@ -4087,6 +4204,8 @@ Get an iOS config
 Get the rooms in which the user is a participant
 
 - operationId: `getRooms`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `result` — array
     - _array of_ `getRoom`
@@ -4122,7 +4241,7 @@ Get the rooms in which the user is a participant
       - `password` — string — Conference password
       - `passwordPin` — string — Conference password for HW
   - `type` — string _(format=result)_
-- Errors: `401`
+- Errors: `401`, `403`
 
 #### `POST` `/videoConference/Rooms/`
 
@@ -4132,6 +4251,8 @@ Create a new room
 ****Available for users with enabled ACL permissions - create conferences and the user needs a business, premium or wizyconf license****
 
 - operationId: `postRoom`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Response 200**
   - `result` — getRoom
     - `room` — string — Room ID
@@ -4199,6 +4320,8 @@ Delete the room
 Invite user to conference
 
 - operationId: `videoConferenceInvite`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`) **(required)**
   - `payload` — object **(required)** — payload={"name":"u300 Conference","room":5682708,"join":true,"reinvite":true,"users":[{"name":"Eric Cartman","payload":{"name":"Eric Cartman","jid":"10@wildix","value":"10@wildix"}}]}
 - **Response 200**
@@ -4207,28 +4330,35 @@ Invite user to conference
     - `room` — string _(default=5682708)_
     - `pbxHost` — string _(default=pbx080c295a2942.wildixin.com)_
     - `externalUrl` — string _(default=https:\/\/conference.wildix.com\/conf\/5682708)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 ### Originate
 
-#### `GET` `/originate/AlarmClocks/{id}/`
+#### `GET` `/originate/AlarmClocks/` 🆕
 
-Get an alarm clock
+List alarm clocks
 
 - operationId: `getAlarmClocks`
+- **Scopes**: `callcontrol:read`, `pbx:read`
+- **Company API Key scope**: `callcontrol:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
-    - `id` — string _(default=105851541)_
-    - `postpone` — string _(default=26/01/2015 08:10)_
-    - `number` — string _(default=105)_
-- Errors: `401`, `500`
+    - `total` — integer
+    - `records` — array
+      - _array of_ `object`
+        - `id` — string
+        - `postpone` — string
+        - `number` — string
+- Errors: `401`, `403`, `500`
 
 #### `POST` `/originate/AlarmClocks/`
 
 Make an alarm clock
 
 - operationId: `addAlarmClocks`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
 - **Request body** (`application/json`) **(required)**
   - `number` — int **(required)** — The phone number.
   - `postpone` — string — Date of sending the delayed message.
@@ -4236,23 +4366,43 @@ Make an alarm clock
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — string _(default=105851541)_
-- Errors: `400`, `401`, `500`
+- Errors: `400`, `401`, `403`, `500`
+
+#### `PUT` `/originate/AlarmClocks/{id}` 🆕
+
+Update an alarm clock
+
+- operationId: `editAlarmClocks`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
+- **Request body** (`application/json`) **(required)**
+  - `number` — int **(required)** — The phone number.
+  - `postpone` — string — Date of sending the delayed message.
+  - `dialplan` — string — The dialplan name. _(default=alarmclock)_
+- **Response 200**
+  - `type` — string _(default=result)_
+  - `result` — string _(default=105851541)_
+- Errors: `400`, `401`, `403`, `500`
 
 #### `DELETE` `/originate/AlarmClocks/{id}`
 
 Remove an alarm clock
 
 - operationId: `deleteAlarmClocks`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `POST` `/Originate/`
 
 Make an originate request
 
 - operationId: `addOriginate`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
 - **Request body** (`application/json`) **(required)**
   - `channel` — string **(required)**
   - `exten` — string
@@ -4269,13 +4419,15 @@ Make an originate request
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `400`, `401`, `500`
+- Errors: `400`, `401`, `403`, `500`
 
 #### `POST` `/Originate/Call/`
 
 Make a call
 
 - operationId: `addOriginateCall`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
 - **Request body** (`application/json`) **(required)**
   - `number` — string **(required)** — The phone number.
   - `postpone` — string — Date of sending the delayed message.
@@ -4283,25 +4435,29 @@ Make a call
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `400`, `401`, `500`
+- Errors: `400`, `401`, `403`, `500`
 
 #### `POST` `/Originate/mobility/`
 
 Make a mobility call
 
 - operationId: `addOriginateMobility`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
 - **Request body** (`application/json`) **(required)**
   - `number` — string **(required)** — The phone number.
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `400`, `401`, `500`
+- Errors: `400`, `401`, `403`, `500`
 
 #### `POST` `/Originate/sms/`
 
 Send an SMS
 
 - operationId: `addOriginateSms`
+- **Scopes**: `callcontrol:*`, `pbx:*`
+- **Company API Key scope**: `callcontrol:*`
 - **Request body** (`application/json`) **(required)**
   - `number` — string — The phone number or several numbers separated by commas. Example: +391234567890 or +391234567890,+391234567891,+391234567892,...
   - `message` — string — The body of SMS messages, maximum length is 300 characters.
@@ -4311,7 +4467,7 @@ Send an SMS
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `400`, `401`, `500`
+- Errors: `400`, `401`, `403`, `500`
 
 ### Smart Notifications
 
@@ -4322,6 +4478,8 @@ Send an SMS
 Add either a Regular Notification or a Private Notification
 
 - operationId: `addSmartNotification`
+- **Scopes**: `notifications:*`, `pbx:*`
+- **Company API Key scope**: `notifications:*`
 - **Request body** (`application/json`) **(required)**
   - _oneOf_ — exactly one of:
     - **`Regular Notification`**
@@ -4360,6 +4518,8 @@ Add either a Regular Notification or a Private Notification
 Get user groups
 
 - operationId: `getGroups`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — array
@@ -4368,7 +4528,7 @@ Get user groups
       - `id` — string
       - `name` — string
       - `wcgrp` — string
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 ### Fax
 
@@ -4377,6 +4537,8 @@ Get user groups
 Send the fax
 
 - operationId: `addFax`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`) **(required)**
   - `faxNumbers` — array **(required)** — Extensions from which the fax will be send
     - _array of_ `any`
@@ -4404,7 +4566,7 @@ Send the fax
   - `result` — object
     - `status` — string _(default=success)_
     - `fileExists` — boolean _(default=True)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `POST` `/fax/file/`
 
@@ -4413,12 +4575,14 @@ Send the fax
 Upload the file that should be send via fax
 
 - operationId: `addFile`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/x-www-form-urlencoded`) **(required)**
   - `qqfile` — string **(required)** — file in format PDF or TIFF _(format=binary)_
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — string _(default=example.tiff)_
-- Errors: `400`, `401`, `500`
+- Errors: `400`, `401`, `403`, `500`
 
 ### User
 
@@ -4429,6 +4593,8 @@ Upload the file that should be send via fax
 Returns user presence
 
 - operationId: `getUser`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -4441,13 +4607,15 @@ Returns user presence
       - `address` — string _(default=Località le Basse, 11, 38123 Trento, Italy)_
       - `lat` — string _(default=46)_
       - `lng` — string _(default=11.1261)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `PUT` `/User/{extension}/Presence`
 
 Update user presence
 
 - operationId: `updateUser`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`) **(required)**
   - `status` — string **(required)** — Possible values: available away dnd mur
   - `message` — string _(default=empty)_
@@ -4455,7 +4623,7 @@ Update user presence
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 ### Phonebooks
 
@@ -4554,6 +4722,8 @@ Delete a phonebook
 Get ACL options
 
 - operationId: `getAcl`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `filter` (query) — array **(required)** — Each of the four filter groups should have relevant ACL permissions to perform the request. Separated by comma "," Note: filter param should be an array which contains key, one of four possible values and value must be an ACL list. Possible values: yesno, canuse, canset, cancall
 - **Response 200**
@@ -4571,13 +4741,15 @@ Get ACL options
           - `gid=1711417694,o=com0,dc=wildix` — boolean _(default=True)_
           - `gid=6777911,o=com0,dc=wildix` — boolean _(default=True)_
           - `gid=4873662,o=com0,dc=wildix` — boolean _(default=True)_
-- Errors: `400`, `401`, `500`
+- Errors: `400`, `401`, `403`, `500`
 
 #### `GET` `/Personal/Info/`
 
 Get personal info
 
 - operationId: `getInfo`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `fields` (query) — string — A list of fields that should be returned. You can use commas to list all required fields. Possible values: dn id name extension officePhone mobilePhone faxNumber email pbxDn role groupDn language login picture dialplan faxDialplan department sipPassword _(default=All)_
 - **Response 200**
@@ -4603,13 +4775,15 @@ Get personal info
     - `licenseType` — string _(default=premium)_
     - `jid` — string _(default=@krzhevitskywms4.wildixin.com)_
     - `sipPassword` — string _(default=sipPassword)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `GET` `/Personal/settings/`
 
 Get settings
 
 - operationId: `getSettings`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `fields` (query) — string — A list of fields that should be returned. Items of the list can be separated by commas ",". _(default=All; enum: `features`, `fkeys`, `personal`, `ringtones`, `sharedvm`, `cwtone`, `contactCenter`, `popupUrl`)_
 - **Response 200**
@@ -5088,25 +5262,29 @@ Get settings
       - `url` — string
       - `outgoing` — string _(enum: `click`, `ring`, `up`)_
       - `incoming` — string _(enum: `click`, `ring`, `up`)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `PUT` `/Personal/settings/`
 
 Update settings
 
 - operationId: `updateSettings`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`)
   - `undefined` — object
 - **Response 200**
   - `type` — string
   - `result` — string
-- Errors: `400`, `401`, `500`
+- Errors: `400`, `401`, `403`, `500`
 
 #### `GET` `/Personal/PagingGroups/`
 
 Get paging groups
 
 - operationId: `getPagingGroups`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — object
@@ -5115,7 +5293,7 @@ Get paging groups
       - _array of_ `object`
         - `id` — string
         - `name` — string
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `GET` `/Personal/Token/`
 
@@ -5138,6 +5316,8 @@ PBX token authentication includes two steps: token generation via API and its us
 Update personal presence
 
 - operationId: `updatePresence`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`) **(required)**
   - `status` — string **(required)** — Possible values: available, away, dnd, mur
   - `message` — string _(default=empty)_
@@ -5145,13 +5325,15 @@ Update personal presence
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `PUT` `/Personal/Presence/location/`
 
 Update personal location
 
 - operationId: `updatePresenceLocation`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`)
   - `lat` — string — latitude
   - `lng` — string — longitude
@@ -5159,26 +5341,30 @@ Update personal location
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `PUT` `/personal/roster/`
 
 Update a personal roster
 
 - operationId: `updatePresenceRoster`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`)
   - `users` — array
     - _array of_ `any`
 - **Response 200** (`ApiResponseSuccess`)
   - `type` — string _(enum: `result`)_
   - `result` — string _(enum: `Success`)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `POST` `/personal/login/`
 
 User authentication
 
 - operationId: `login`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Request body** (`application/json`) **(required)**
   - `login` — string **(required)** — The username or extension
   - `password` — string **(required)** — The user password
@@ -5186,17 +5372,19 @@ User authentication
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — string _(default=OK)_
-- Errors: `400`, `500`
+- Errors: `400`, `403`, `500`
 
 #### `GET` `/personal/logout/`
 
 User logout
 
 - operationId: `logout`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `type` — string _(default=result)_
   - `result` — string _(default=OK)_
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `GET` `/api/v2/personal/features/`
 
@@ -5205,6 +5393,8 @@ User logout
 Get user personal features including status, popup URL, web app, two-factor authentication, date/time settings, and predefined statuses.
 
 - operationId: `getPersonalFeatures`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `uid` (query) — string — User ID. If not provided, returns features for the authenticated user. **Root users have full access. Administrators require VIEW permission for cross-user access. Regular users can only access their own features.**
   - `fields` (query) — string — Comma-separated list of feature types to return. Available values: personal, callClasses, telephony, functionKeys, contactCenter, roster, ringtones.
@@ -5288,6 +5478,8 @@ Get user personal features including status, popup URL, web app, two-factor auth
 Update user personal features including status, popup URL, web app, two-factor authentication, date/time settings, and predefined statuses.
 
 - operationId: `updatePersonalFeatures`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Parameters**
   - `uid` (query) — string — User ID or comma-separated list of user IDs. If not provided, updates features for the authenticated user. **Root users have full access. Administrators require VIEW permission for cross-user modification and specific feature ACL permissions. Regular users require feature-specific ACL permissions for self-modification.** For bulk updates, roster features are ignored.
 - **Request body** (`application/json`) **(required)**
@@ -5363,6 +5555,8 @@ Update user personal features including status, popup URL, web app, two-factor a
 **Get list of locations**
 
 - operationId: `trustedIpsGet`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Parameters**
   - `ip` (query) — string — IP address
 - **Response 200**
@@ -5376,19 +5570,21 @@ Update user personal features including status, popup URL, web app, two-factor a
         - `country` — string
         - `fullAddress` — string
         - `updatedAt` — string
-- Errors: `401`, `500`
+- Errors: `401`, `403`, `500`
 
 #### `DELETE` `/personal/locations/{ip}`
 
 **Remove location**
 
 - operationId: `trustedIpsDelete`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Parameters**
   - `ip` (path) — string **(required)** — IP address
 - **Response 200** (`ApiResponseTrue`)
   - `type` — string _(enum: `result`)_
   - `result` — boolean _(enum: `True`)_
-- Errors: `401`, `404`, `500`
+- Errors: `401`, `403`, `404`, `500`
 
 ### Trunk groups
 
@@ -6154,6 +6350,8 @@ Returns information about licenses
 ****Available only for administrators with enabled ACL permissions****
 
 - operationId: `getLicenses`
+- **Scopes**: `pbx:read`
+- **Company API Key scope**: `pbx:read`
 - **Response 200**
   - `result` — object
     - `limitations` — object — Info about limitations
@@ -6238,6 +6436,8 @@ Returns information about licenses
 **Reload broadcasts**
 
 - operationId: `reloadBroadcasts`
+- **Scopes**: `pbx:*`
+- **Company API Key scope**: `pbx:*`
 - **Response 200**
   - `type` — string _(enum: `result`)_
   - `result` — string _(default=broadcasts have been updated)_
@@ -6545,6 +6745,25 @@ Update personal features and settings for the authenticated user or specified us
           - `success` — boolean
           - `error` — string
 - Errors: `400`, `401`, `403`, `500`
+
+### Routes non publiées — deprecated (en cours de décommissionnement)
+
+> ⚠️ Les routes ci-dessous ont figuré dans une révision antérieure de la spécification publiée mais **n'y figurent plus**. Elles sont en cours de décommissionnement et peuvent encore répondre pendant quelques mois : leur description est conservée telle qu'elle était documentée, et la date de retrait est indiquée sur chacune. À ne pas utiliser pour de nouveaux développements.
+
+#### `GET` `/originate/AlarmClocks/{id}/`
+
+> ⚠️ **Statut : deprecated (non publiée)** — absente de la documentation depuis la révision du 2027-01-01 (groupe d'origine : _Originate_). Description conservée telle que publiée au 2026-12-25.
+
+Get an alarm clock
+
+- operationId: `getAlarmClocks`
+- **Response 200**
+  - `type` — string _(default=result)_
+  - `result` — object
+    - `id` — string _(default=105851541)_
+    - `postpone` — string _(default=26/01/2015 08:10)_
+    - `number` — string _(default=105)_
+- Errors: `401`, `500`
 
 ### Schemas appendix — PBX API
 

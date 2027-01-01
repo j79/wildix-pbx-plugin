@@ -8,7 +8,7 @@ _OpenAPI: WMS server service — version —_
 
 ### Colleagues
 
-#### `GET` `/api/v1/Colleagues/` 🆕
+#### `GET` `/api/v1/Colleagues/`
 
 - operationId: `ListColleagues`
 - **Parameters**
@@ -243,6 +243,56 @@ _OpenAPI: WMS server service — version —_
   - `result` — string **(required)** _(default=Success)_
 - Errors: `401`, `403`
 
+### Contacts
+
+#### `GET` `/api/v1/Contacts/`
+
+- operationId: `ListContacts`
+- **Parameters**
+  - `start` (query) — number — The result offset. Default 0.
+  - `count` (query) — number — Maximum number of records. Default 100.
+  - `sort` (query) — string — The field to sort by, e.g. `name`. Default `name`.
+  - `dir` (query) — string _(enum: `asc`, `desc`)_
+  - `fields` (query) — string — Comma-separated field names to return, e.g. `id,name,extension`. Default: all fields.
+  - `withTotal` (query) — boolean — Whether the result carries `total`. Default true.
+  - `search` (query) — string — Words to search for. A query of digits, `*`, `#` and `+` only searches the number fields as well.
+  - `filter[phonebook_id]` (query) — string — Only the contacts of this book.
+  - `filter[phonebook_id][not]` (query) — string — Every book the caller can see but this one.
+  - `filter[id]` (query) — string — Only the contact with this id.
+- **Response 200** (`ListContactsResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — ListContactsResult
+    - `total` — number
+    - `records` — array **(required)**
+      - _array of_ `PbxPhonebookContact`
+        - `id` — string
+        - `source_id` — string
+        - `phonebook_id` — string
+        - `owner_id` — string
+        - `group_id` — string
+        - `type` — string
+        - `name_prefix` — string
+        - `name` — string
+        - `organization` — string
+        - `department` — string
+        - `picture` — string
+        - `extension` — string
+        - `office` — string
+        - `mobile` — string
+        - `phone` — string
+        - `home` — string
+        - `home_mobile` — string
+        - `fax` — string
+        - `shortcut` — string
+        - `email` — string
+        - `address` — string
+        - `city` — string
+        - `postal_code` — string
+        - `province` — string
+        - `country` — string
+        - `note` — string
+- Errors: `400`, `401`, `403`
+
 ### Departments
 
 #### `GET` `/api/v1/Departments/`
@@ -431,7 +481,7 @@ Get the settings of a specific Call group on the PBX.
 
 ### PBX
 
-#### `GET` `/api/v1/PBX/candidates` 🆕
+#### `GET` `/api/v1/PBX/candidates`
 
 - operationId: `GetPbxCandidates`
 - **Response 200** (`GetPbxCandidatesResponseContent`)
@@ -449,7 +499,7 @@ Get the settings of a specific Call group on the PBX.
           - _array of_ `string`
 - Errors: `401`, `403`
 
-#### `GET` `/api/v1/PBX/ping` 🆕
+#### `GET` `/api/v1/PBX/ping`
 
 - operationId: `PingPbx`
 - **Response 200** (`PingPbxResponseContent`)
@@ -457,7 +507,7 @@ Get the settings of a specific Call group on the PBX.
   - `result` — string **(required)** — Always `Pong`.
 - Errors: `401`, `403`
 
-#### `GET` `/api/v1/pbx/settings` 🆕
+#### `GET` `/api/v1/pbx/settings`
 
 - operationId: `GetPbxSettings`
 - **Response 200** (`GetPbxSettingsResponseContent`)
@@ -465,21 +515,34 @@ Get the settings of a specific Call group on the PBX.
   - `result` — any **(required)** — PBX settings keyed by name, e.g. `host`, `customSecurePort`, `tlsVersion`, `wmsNetworkRole`.
 - Errors: `401`, `403`
 
+#### `GET` `/api/v1/pbx/zohocrm/`
+
+Get the state of the Zoho PhoneBridge integration on the PBX.
+
+- operationId: `GetPbxZohoCrmStatus`
+- **Response 200** (`GetPbxZohoCrmStatusResponseContent`)
+  - `type` — object **(required)**
+  - `result` — PbxZohoCrmStatus **(required)**
+    - `isEnabled` — boolean **(required)** — True when the Zoho PhoneBridge integration is enabled on the PBX.
+    - `apiVersion` — string — Zoho PhoneBridge API version, e.g. `3`. Not set if the integration was never enabled.
+- Errors: `401`, `403`
+
 ### Personal
 
-#### `PUT` `/api/v1/Personal/Presence/` 🆕
+#### `PUT` `/api/v1/Personal/Presence/`
 
 - operationId: `SetPersonalPresence`
 - **Request body** (`application/json` — `SetPersonalPresenceRequestContent`) **(required)**
   - `status` — string **(required)** _(enum: `available`, `away`, `dnd`, `mur`)_
   - `message` — string — Free-text status message. Empty or absent clears it.
   - `until` — string — When the status expires, as `dd/MM/yyyy HH:mm` in UTC, e.g. `19/09/2017 11:30`. Must be in the future. Empty or absent means no expiry.
+  - `source` — string — What sets the presence, e.g. `wp` (phone) or the name of an integration: any string of at most 255 bytes (UTF-8), surrounding whitespace removed. Every write sets it: absent or empty clears the stored source, so send it on every write that should keep one. Read back as `source` of the user's presence, `""` when not set.
 - **Response 200** (`SetPersonalPresenceResponseContent`)
   - `type` — string **(required)** _(enum: `result`, `error`)_
   - `result` — string **(required)** _(enum: `Success`)_
 - Errors: `400`, `401`, `403`, `404`
 
-#### `GET` `/api/v1/personal/settings` 🆕
+#### `GET` `/api/v1/personal/settings`
 
 - operationId: `GetPersonalSettings`
 - **Parameters**
@@ -489,7 +552,7 @@ Get the settings of a specific Call group on the PBX.
   - `result` — any **(required)** — Settings groups keyed by name.
 - Errors: `401`, `403`
 
-#### `PUT` `/api/v1/personal/settings` 🆕
+#### `PUT` `/api/v1/personal/settings`
 
 - operationId: `UpdatePersonalSettings`
 - **Request body** (`application/json` — `UpdatePersonalSettingsRequestContent`) **(required)**
@@ -499,7 +562,7 @@ Get the settings of a specific Call group on the PBX.
   - `result` — string **(required)** _(enum: `success`, `fail`)_
 - Errors: `401`, `403`
 
-#### `GET` `/api/v2/personal/features` 🆕
+#### `GET` `/api/v2/personal/features`
 
 - operationId: `GetPersonalFeatures`
 - **Parameters**
@@ -509,7 +572,7 @@ Get the settings of a specific Call group on the PBX.
   - `result` — any **(required)** — Feature groups keyed by name, e.g. `{"personal": {...}, "telephony": {...}}`.
 - Errors: `401`, `403`
 
-#### `POST` `/api/v2/personal/features` 🆕
+#### `POST` `/api/v2/personal/features`
 
 - operationId: `UpdatePersonalFeatures`
 - **Request body** (`application/json` — `UpdatePersonalFeaturesInputPayload`) **(required)**
@@ -519,9 +582,31 @@ Get the settings of a specific Call group on the PBX.
   - `result` — boolean **(required)** — Whether the features were saved. `false` arrives with HTTP 200.
 - Errors: `401`, `403`
 
+### Phonebooks
+
+#### `GET` `/api/v1/Phonebooks/`
+
+- operationId: `ListPhonebooks`
+- **Parameters**
+  - `start` (query) — number — The result offset. Default 0.
+  - `count` (query) — number — Maximum number of records. Default 100.
+  - `fields` (query) — string — Comma-separated field names to return, e.g. `id,name,type`. Default: all fields.
+- **Response 200** (`ListPhonebooksResponseContent`)
+  - `type` — string **(required)** _(enum: `result`, `error`)_
+  - `result` — ListPhonebooksResult
+    - `total` — number **(required)**
+    - `records` — array **(required)** — Sorted by name.
+      - _array of_ `PbxPhonebook`
+        - `id` — string
+        - `name` — string
+        - `type` — string _(enum: `1`, `2`, `3`)_
+        - `owner_id` — string — The owner's user id; `0` for a book with no owner.
+        - `contacts_cnt` — string — How many contacts the book holds.
+- Errors: `401`, `403`
+
 ### Voicemail
 
-#### `GET` `/api/v1/VoiceMail/` 🆕
+#### `GET` `/api/v1/VoiceMail/`
 
 - operationId: `ListVoicemails`
 - **Parameters**
@@ -556,7 +641,7 @@ Get the settings of a specific Call group on the PBX.
         - `url` — string
 - Errors: `401`, `403`
 
-#### `PUT` `/api/v1/VoiceMail/{ids}/` 🆕
+#### `PUT` `/api/v1/VoiceMail/{ids}/`
 
 - operationId: `UpdateVoicemails`
 - **Parameters**
@@ -569,7 +654,7 @@ Get the settings of a specific Call group on the PBX.
   - `result` — any — See PbxVoicemailChangeResult.
 - Errors: `400`, `401`, `403`
 
-#### `DELETE` `/api/v1/VoiceMail/{ids}/` 🆕
+#### `DELETE` `/api/v1/VoiceMail/{ids}/`
 
 - operationId: `DeleteVoicemails`
 - **Parameters**
@@ -579,7 +664,7 @@ Get the settings of a specific Call group on the PBX.
   - `result` — any — See PbxVoicemailChangeResult.
 - Errors: `401`, `403`
 
-#### `GET` `/api/v1/user/{extension}/voicemail/` 🆕
+#### `GET` `/api/v1/user/{extension}/voicemail/`
 
 - operationId: `ListUserVoicemails`
 - **Parameters**
@@ -615,7 +700,7 @@ Get the settings of a specific Call group on the PBX.
         - `url` — string
 - Errors: `401`, `403`, `404`
 
-#### `PUT` `/api/v1/user/{extension}/voicemail/{ids}/` 🆕
+#### `PUT` `/api/v1/user/{extension}/voicemail/{ids}/`
 
 - operationId: `UpdateUserVoicemails`
 - **Parameters**
@@ -629,7 +714,7 @@ Get the settings of a specific Call group on the PBX.
   - `result` — any — See PbxVoicemailChangeResult.
 - Errors: `400`, `401`, `403`, `404`
 
-#### `DELETE` `/api/v1/user/{extension}/voicemail/{ids}/` 🆕
+#### `DELETE` `/api/v1/user/{extension}/voicemail/{ids}/`
 
 - operationId: `DeleteUserVoicemails`
 - **Parameters**
@@ -879,7 +964,7 @@ Update OAuth2 client in the PBX.
     - `jid` — string **(required)**
 - Errors: `401`, `403`
 
-#### `PUT` `/api/v1/user/{extension}/presence/` 🆕
+#### `PUT` `/api/v1/user/{extension}/presence/`
 
 - operationId: `SetUserPresence`
 - **Parameters**
@@ -888,6 +973,7 @@ Update OAuth2 client in the PBX.
   - `status` — string **(required)** _(enum: `available`, `away`, `dnd`, `mur`)_
   - `message` — string — Free-text status message. Empty or absent clears it.
   - `until` — string — When the status expires, as `dd/MM/yyyy HH:mm` in UTC, e.g. `19/09/2017 11:30`. Must be in the future. Empty or absent means no expiry.
+  - `source` — string — What sets the presence, e.g. `wp` (phone) or the name of an integration: any string of at most 255 bytes (UTF-8), surrounding whitespace removed. Every write sets it: absent or empty clears the stored source, so send it on every write that should keep one. Read back as `source` of the user's presence, `""` when not set.
 - **Response 200** (`SetUserPresenceResponseContent`)
   - `type` — string **(required)** _(enum: `result`, `error`)_
   - `result` — string **(required)** _(enum: `Success`)_
@@ -1038,7 +1124,7 @@ Update OAuth2 client in the PBX.
 
 ### Schemas appendix — Cloud PBX Server API
 
-<details><summary>126 component schemas</summary>
+<details><summary>135 component schemas</summary>
 
 **`AclGroup`**
 
@@ -1589,6 +1675,13 @@ Update OAuth2 client in the PBX.
 - `type` — string **(required)** _(enum: `result`, `error`)_
 - `result` — any **(required)** — PBX settings keyed by name, e.g. `host`, `customSecurePort`, `tlsVersion`, `wmsNetworkRole`.
 
+**`GetPbxZohoCrmStatusResponseContent`**
+
+- `type` — object **(required)**
+- `result` — PbxZohoCrmStatus **(required)**
+  - `isEnabled` — boolean **(required)** — True when the Zoho PhoneBridge integration is enabled on the PBX.
+  - `apiVersion` — string — Zoho PhoneBridge API version, e.g. `3`. Not set if the integration was never enabled.
+
 **`GetPbxesResponseContent`**
 
 - `type` — string **(required)** _(enum: `result`, `error`)_
@@ -1711,6 +1804,72 @@ Update OAuth2 client in the PBX.
     - `licenseType` — string _(enum: `basic`, `essential`, `business`, `premium`, `wizyconf`, `pbxService`)_
     - `jid` — string
 
+**`ListContactsResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — ListContactsResult
+  - `total` — number
+  - `records` — array **(required)**
+    - _array of_ `PbxPhonebookContact`
+      - `id` — string
+      - `source_id` — string
+      - `phonebook_id` — string
+      - `owner_id` — string
+      - `group_id` — string
+      - `type` — string
+      - `name_prefix` — string
+      - `name` — string
+      - `organization` — string
+      - `department` — string
+      - `picture` — string
+      - `extension` — string
+      - `office` — string
+      - `mobile` — string
+      - `phone` — string
+      - `home` — string
+      - `home_mobile` — string
+      - `fax` — string
+      - `shortcut` — string
+      - `email` — string
+      - `address` — string
+      - `city` — string
+      - `postal_code` — string
+      - `province` — string
+      - `country` — string
+      - `note` — string
+
+**`ListContactsResult`**
+
+- `total` — number
+- `records` — array **(required)**
+  - _array of_ `PbxPhonebookContact`
+    - `id` — string
+    - `source_id` — string
+    - `phonebook_id` — string
+    - `owner_id` — string
+    - `group_id` — string
+    - `type` — string
+    - `name_prefix` — string
+    - `name` — string
+    - `organization` — string
+    - `department` — string
+    - `picture` — string
+    - `extension` — string
+    - `office` — string
+    - `mobile` — string
+    - `phone` — string
+    - `home` — string
+    - `home_mobile` — string
+    - `fax` — string
+    - `shortcut` — string
+    - `email` — string
+    - `address` — string
+    - `city` — string
+    - `postal_code` — string
+    - `province` — string
+    - `country` — string
+    - `note` — string
+
 **`ListPbxAclGroupsResponseContent`**
 
 - `type` — string **(required)** _(enum: `result`, `error`)_
@@ -1755,6 +1914,30 @@ Update OAuth2 client in the PBX.
     - `id` — string **(required)** — Example: 14082460
     - `name` — string **(required)** — Example: Admin
     - `wcgrp` — string
+
+**`ListPhonebooksResponseContent`**
+
+- `type` — string **(required)** _(enum: `result`, `error`)_
+- `result` — ListPhonebooksResult
+  - `total` — number **(required)**
+  - `records` — array **(required)** — Sorted by name.
+    - _array of_ `PbxPhonebook`
+      - `id` — string
+      - `name` — string
+      - `type` — string _(enum: `1`, `2`, `3`)_
+      - `owner_id` — string — The owner's user id; `0` for a book with no owner.
+      - `contacts_cnt` — string — How many contacts the book holds.
+
+**`ListPhonebooksResult`**
+
+- `total` — number **(required)**
+- `records` — array **(required)** — Sorted by name.
+  - _array of_ `PbxPhonebook`
+    - `id` — string
+    - `name` — string
+    - `type` — string _(enum: `1`, `2`, `3`)_
+    - `owner_id` — string — The owner's user id; `0` for a book with no owner.
+    - `contacts_cnt` — string — How many contacts the book holds.
 
 **`ListUserActiveCallsResponseContent`**
 
@@ -2107,6 +2290,47 @@ Update OAuth2 client in the PBX.
 - `created` — number **(required)**
 - `expireTime` — number **(required)**
 
+**`PbxPhonebook`**
+
+- `id` — string
+- `name` — string
+- `type` — string _(enum: `1`, `2`, `3`)_
+- `owner_id` — string — The owner's user id; `0` for a book with no owner.
+- `contacts_cnt` — string — How many contacts the book holds.
+
+**`PbxPhonebookContact`**
+
+- `id` — string
+- `source_id` — string
+- `phonebook_id` — string
+- `owner_id` — string
+- `group_id` — string
+- `type` — string
+- `name_prefix` — string
+- `name` — string
+- `organization` — string
+- `department` — string
+- `picture` — string
+- `extension` — string
+- `office` — string
+- `mobile` — string
+- `phone` — string
+- `home` — string
+- `home_mobile` — string
+- `fax` — string
+- `shortcut` — string
+- `email` — string
+- `address` — string
+- `city` — string
+- `postal_code` — string
+- `province` — string
+- `country` — string
+- `note` — string
+
+**`PbxPhonebookType`**
+
+- string _(enum: `1`, `2`, `3`)_
+
 **`PbxPresenceStatus`**
 
 - string _(enum: `available`, `away`, `dnd`, `mur`)_
@@ -2176,6 +2400,11 @@ Update OAuth2 client in the PBX.
     - `converted_format` — string — Format of the converted audio, e.g. `mp3` or `wav`, when converted.
     - `url` — string
 
+**`PbxZohoCrmStatus`**
+
+- `isEnabled` — boolean **(required)** — True when the Zoho PhoneBridge integration is enabled on the PBX.
+- `apiVersion` — string — Zoho PhoneBridge API version, e.g. `3`. Not set if the integration was never enabled.
+
 **`PingPbxResponseContent`**
 
 - `type` — string **(required)** _(enum: `result`, `error`)_
@@ -2199,6 +2428,7 @@ Update OAuth2 client in the PBX.
 - `status` — string **(required)** _(enum: `available`, `away`, `dnd`, `mur`)_
 - `message` — string — Free-text status message. Empty or absent clears it.
 - `until` — string — When the status expires, as `dd/MM/yyyy HH:mm` in UTC, e.g. `19/09/2017 11:30`. Must be in the future. Empty or absent means no expiry.
+- `source` — string — What sets the presence, e.g. `wp` (phone) or the name of an integration: any string of at most 255 bytes (UTF-8), surrounding whitespace removed. Every write sets it: absent or empty clears the stored source, so send it on every write that should keep one. Read back as `source` of the user's presence, `""` when not set.
 
 **`SetPersonalPresenceResponseContent`**
 
@@ -2210,6 +2440,7 @@ Update OAuth2 client in the PBX.
 - `status` — string **(required)** _(enum: `available`, `away`, `dnd`, `mur`)_
 - `message` — string — Free-text status message. Empty or absent clears it.
 - `until` — string — When the status expires, as `dd/MM/yyyy HH:mm` in UTC, e.g. `19/09/2017 11:30`. Must be in the future. Empty or absent means no expiry.
+- `source` — string — What sets the presence, e.g. `wp` (phone) or the name of an integration: any string of at most 255 bytes (UTF-8), surrounding whitespace removed. Every write sets it: absent or empty clears the stored source, so send it on every write that should keep one. Read back as `source` of the user's presence, `""` when not set.
 
 **`SetUserPresenceResponseContent`**
 

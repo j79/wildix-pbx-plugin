@@ -10,6 +10,25 @@ _OpenAPI: Classound Service — version —_
 
 ### Other
 
+#### `POST` `/v1/a2s/media`
+
+Prepares the upload of a file for `media` of the company's sends, such as the media header of a WhatsApp template, and returns its mediaId; post the file to upload.url as multipart form data, every field of upload.fields first and the file last, within 5 minutes, with exactly the announced type and size. The file is kept for 90 days and only the caller's company can send it. Authorization: a Company API Key with the scope `classound:UploadMediaA2S`, an OpenID:User token, or an x-bees user token.
+
+- operationId: `UploadMediaA2S`
+- **Scopes**: `classound:UploadMediaA2S`
+- **Request body** (`application/json` — `UploadMediaA2SRequestContent`) **(required)**
+  - `fileName` — string **(required)** — The file's name, shown to the recipient of a document. _(minLen=1; maxLen=256)_
+  - `contentType` — string **(required)** — image/jpeg, image/png, video/mp4, video/3gpp or application/pdf; another type answers 400. Each send also checks the type against what it takes, such as the format of a template's media header.
+  - `size` — number **(required)** — The file's exact size in bytes: at most 5 MiB for an image, 16 MiB for a video and 100 MiB for a document; a size out of range answers 400.
+- **Response 200** (`UploadMediaA2SResponseContent`)
+  - `mediaId` — string **(required)** — The id to send in `media` of a send once the file is uploaded.
+  - `upload` — MediaUploadForm **(required)** — The upload form for the file, valid for 5 minutes.
+    - `url` — string **(required)** — Where the multipart form is posted.
+    - `fields` — MediaUploadFields **(required)**
+      - _map of_ `string`
+  - `expiresAt` — string **(required)** — When the uploaded file is no longer kept, 90 days from now. _(format=date-time)_
+- Errors: `400`, `403`, `404`, `408`, `500`, `503`
+
 #### `POST` `/v1/a2s/sms`
 
 Sends one SMS from a number of the caller's company. Authorization: a Company API Key with the scope `classound:SendSmsFromApplication`, or an OpenID:User token.
@@ -36,7 +55,7 @@ Sends one SMS from a number of the caller's company. Authorization: a Company AP
     - `extension` — string
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
-#### `GET` `/v1/a2s/whatsapp/numbers` 🆕
+#### `GET` `/v1/a2s/whatsapp/numbers`
 
 Lists the WhatsApp sender numbers the caller's company owns, each with Meta's limits on it. Authorization: a Company API Key with the scope `classound:ListWhatsAppNumbersA2S`, an OpenID:User token, or an x-bees user token.
 
@@ -74,6 +93,8 @@ Sends one approved WhatsApp template to up to 5000 recipients, each with its own
   - `extension` — string — The PBX user extension the messages are sent as. Required with a Company API Key and always used as the sender; a user extension set on the key in WMS is not used. With an OpenID:User token the token's extension is the sender: leave this out or send the same value; another value is refused. _(pattern=^[0-9]{1,32}$)_
   - `template` — BroadcastTemplate **(required)**
     - `name` — string **(required)**
+  - `media` — array — The file for the template's media header, sent to every recipient: one mediaId that the caller's company got from UploadMediaA2S. More than one id, an id that is not the company's upload or has expired, a file that is not uploaded or does not match its announced type and size or the header's type, or a template whose header takes no file answers 400, and nothing is sent. Omit it or send an empty list to send the media sample that was approved with the template. _(maxItems=1)_
+    - _array of_ `string`
   - `recipients` — array **(required)** — Per-recipient targets; each may carry its own template body parameters. Max 5000 per call; the server may enforce a lower per-environment cap. _(minItems=1; maxItems=5000)_
     - _array of_ `BroadcastRecipient`
       - `to` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
@@ -462,22 +483,22 @@ Poll the status of an async eSIM order (WMS-26963). CreateEsimOrder provisions i
   - `companyId` — string **(required)**
   - `requestId` — string **(required)**
   - `customerOrderId` — string **(required)**
-  - `webhookUrl` — string **(required)**
+  - `webhookUrl` — string **(required)** — URL where ORDER.STATUS is posted. For GB, DE, CH, ES, IT, AT and LU orders, COMPLETE or PARTIAL ORDER.STATUS also carries registeredAddress, the address the numbers are registered at, with street, houseNumber, postalCode, city, building and country each present only when known; its wording or building may differ from the requested address. FAILED ORDER.STATUS and US or CA orders carry no registeredAddress. ORDER.STATUS for a test order (zip '77777') carries no registeredAddress.
   - `webhookToken` — string **(required)**
   - `data` — OrderSearchCriteria **(required)** — Search criteria for phone number ordering. US and CA: at least one of city, state, zip, or areaCode must be provided; CA does not use zip (see zip). GB, DE, CH, ES, IT, AT and LU: city and state are not used, nor zip except as the test switch (see zip); numbers are selected by areaCode, which LU does not need (see areaCode).
     - `country` — string **(required)** _(default=US)_
     - `state` — string
-    - `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000. GB, DE, CH, ES, IT and LU: 1 to 9. AT: 1, since an AT order gives one main number and the end customer sets its extensions on the PBX; order more AT numbers as separate orders. A larger quantity is refused with VALIDATION_ERROR. _(min=1; max=1000)_
+    - `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000; GB, CH, ES and IT: 1 to 9. DE, AT and LU: the total count of numbers, given as main numbers with extensions (each hundred is one number followed by 00 to 99, each ten one number followed by 0 to 9, a remainder of 2 to 9 one number followed by 0 up to the remainder less 1, a remainder of 1 a plain number), so 125 gives 4 main numbers and 125 numbers in ORDER.STATUS phoneNumbers; above 300, or a count needing more than 9 main numbers (91 to 99, for example), is refused with VALIDATION_ERROR, as is a quantity above the limit of any other country. _(min=1; max=1000)_
     - `city` — string
-    - `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the supplier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR); one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
-    - `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
-    - `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the supplier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The check is server-side and the VALIDATION_ERROR message names the first missing member.
+    - `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the carrier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR), and an order in one of those countries also passes the same address check as a live order and gets the same refusals; one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
+    - `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. GB also accepts 330 and 333 (0330 and 0333) for UK-wide numbers; any other GB code starting with 3 is refused with VALIDATION_ERROR. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
+    - `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the carrier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The field check is server-side and the VALIDATION_ERROR message names the first missing member. Before any number is reserved, the carrier's address register is checked at the supplied postal code; an address it cannot confirm there, or one it rejects with its own reason, is refused with 400 VALIDATION_ERROR naming endCustomer.address. When several records share the postal code, a record is selected if street names its building or houseNumber matches its house number, ignoring case and spaces. If no record matches, 400 VALIDATION_ERROR names endCustomer.address and lists up to 10 building names, or house numbers when the records have no building names. If the register does not answer in time, the order gets 503 SUPPLIER_ERROR and no numbers are reserved; retry with the same customerOrderId. If the register holds the address as one record, the numbers are registered at that record, which may be worded differently from the requested address (see webhookUrl).
       - `name` — string
       - `registrationNumber` — string — Company registration number. Required for ES (CIF/NIF, for example B12345678); spaces, dots and dashes are removed. Not sent to the supplier for the other countries.
       - `address` — OrderEndCustomerAddress
-        - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+        - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent. For a building with a name, put the name in street (for example 'Unit 24, Albert Dock').
         - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
-        - `postalCode` — string
+        - `postalCode` — string — Required for GB, DE, CH, ES, IT, AT and LU orders. Use the building's exact postal code: the carrier's address register is searched at that postal code first, and an address it does not hold there is refused.
         - `city` — string
         - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
 - **Response 200** (`CreateNumbersOrderResponseContent`)
@@ -488,6 +509,95 @@ Poll the status of an async eSIM order (WMS-26963). CreateEsimOrder provisions i
   - `orderStatus` — string
   - `message` — string
   - `testMode` — boolean
+- Errors: `400`, `403`, `404`, `408`, `500`, `503`
+
+#### `GET` `/v1/s2s/instagram/accounts`
+
+Returns the Instagram professional accounts a company can send Instagram direct messages from.
+
+- operationId: `ListInstagramAccounts`
+- **Parameters**
+  - `companyId` (query) — string **(required)** _(minLen=1)_
+- **Response 200** (`ListInstagramAccountsResponseContent`)
+  - `type` — string **(required)** _(default=RESULT)_
+  - `success` — boolean **(required)**
+  - `timestamp` — number **(required)**
+  - `result` — InstagramAccountsResult **(required)**
+    - `companyId` — string **(required)**
+    - `accounts` — array _(default=[])_
+      - _array of_ `InstagramAccount`
+        - `id` — string **(required)**
+        - `name` — string **(required)** — The account's name, entered when the account is bound; an empty string for an account bound without one.
+        - `url` — string **(required)** — The account's public URL; an empty string when none was entered.
+        - `channel` — string **(required)**
+- Errors: `400`, `403`, `404`, `408`, `500`, `503`
+
+#### `POST` `/v1/s2s/instagram/send`
+
+Sends an Instagram direct message from one of the company's Instagram accounts to a person who wrote to it. Only a reply is possible, within 24 hours of the person's last message; after that the request is refused with MessagingWindowClosedError. Text and file go out as separate messages, the first failure stops the rest, and a repeat sends again; an error with messageIds lists the parts the supplier confirmed, and a part whose answer timed out may have been delivered, so a caller must not retry automatically.
+
+- operationId: `SendInstagramMessage`
+- **Request body** (`application/json` — `SendInstagramMessageRequestContent`) **(required)**
+  - `companyId` — string **(required)** _(minLen=1)_
+  - `from` — string **(required)** — The account to send from, an Instagram account id ListInstagramAccounts returns. It must be bound to this company. A String and not a PhoneNumber: an Instagram account id is an opaque Meta identifier and is never normalised the way a number is. _(minLen=1)_
+  - `to` — string **(required)** — The recipient, an Instagram Scoped ID, meaningful only together with that account. A String and not a PhoneNumber: an IGSID is an opaque Meta identifier and is never normalised the way a number is. _(minLen=1)_
+  - `message` — string — The text of the message, at most 1000 characters. A request must carry a message, media, or both. _(maxLen=1000)_
+  - `extension` — string — The extension of the operator sending the message. Recorded on the message detail record, so that a message can be reported per user; nothing is sent with it.
+  - `userId` — string — The x-bees user sending the message. Recorded on the message detail record as channel metadata; nothing is sent with it, and it takes no part in resolving an attachment. _(minLen=12; maxLen=12)_
+  - `channelId` — string — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+  - `messageId` — string _(minLen=32; maxLen=32)_
+  - `media` — array — The storage file id to attach, at most one: an Instagram message carries one media item. Requires channelId and messageId, which are what resolve the file in conversation storage; without them the request is rejected. _(maxItems=1)_
+    - _array of_ `string`
+  - `suggestions` — array — Quick replies shown under the message, at most 13. Shown in the Instagram app only. _(maxItems=13)_
+    - _array of_ `InstagramSuggestion`
+      - `label` — string **(required)** — What the person sees on the button, at most 20 characters. _(minLen=1; maxLen=20)_
+      - `postbackdata` — string **(required)** — Returned on the next inbound message when the button is pressed, as postback. _(minLen=1)_
+- **Response 200** (`SendInstagramMessageResponseContent`)
+  - `type` — string **(required)** _(default=RESULT)_
+  - `success` — boolean **(required)**
+  - `timestamp` — number **(required)**
+  - `result` — InstagramSendResult **(required)** — What the send produced.
+    - `from` — string **(required)** — The account the message was sent from, an Instagram account id, echoed from the request.
+    - `to` — string **(required)** — The recipient, an Instagram Scoped ID, echoed from the request.
+    - `messageId` — string **(required)** — The correlation key of the first message, the one a delivery status carries.
+    - `messageIds` — array **(required)** — Every message the request produced, in the order they were sent.
+      - _array of_ `string`
+    - `simulated` — boolean — True when the request was recorded but nothing was sent to the supplier.
+- Errors: `400`, `403`, `404`, `408`, `409`, `500`, `502`, `503`
+
+#### `POST` `/v1/s2s/media`
+
+Prepares the upload of a file for the sends of the company named in the body, for WDA Campaigns only; any other client answers 403. The file is posted to upload.url within 5 minutes exactly as UploadMediaA2S describes, and its mediaId goes in `media` of SendWhatsAppTemplate for that company.
+
+- operationId: `UploadMedia`
+- **Request body** (`application/json` — `UploadMediaRequestContent`) **(required)**
+  - `fileName` — string **(required)** — The file's name, shown to the recipient of a document. _(minLen=1; maxLen=256)_
+  - `contentType` — string **(required)** — image/jpeg, image/png, video/mp4, video/3gpp or application/pdf; another type answers 400. Each send also checks the type against what it takes, such as the format of a template's media header.
+  - `size` — number **(required)** — The file's exact size in bytes: at most 5 MiB for an image, 16 MiB for a video and 100 MiB for a document; a size out of range answers 400.
+  - `company` — string **(required)** — The company the file is uploaded for; only its sends can use the file. _(pattern=^[A-Za-z0-9_-]+$)_
+- **Response 200** (`UploadMediaResponseContent`)
+  - `mediaId` — string **(required)** — The id to send in `media` of a send once the file is uploaded.
+  - `upload` — MediaUploadForm **(required)** — The upload form for the file, valid for 5 minutes.
+    - `url` — string **(required)** — Where the multipart form is posted.
+    - `fields` — MediaUploadFields **(required)**
+      - _map of_ `string`
+  - `expiresAt` — string **(required)** — When the uploaded file is no longer kept, 90 days from now. _(format=date-time)_
+- Errors: `400`, `403`, `404`, `408`, `500`, `503`
+
+#### `GET` `/v1/s2s/media/{mediaId}`
+
+Returns a file a company uploaded, with a link to view it for one hour; for WDA Campaigns only, any other client answers 403. An id that is not an upload of the company, was never uploaded or is past its 90 days answers 404.
+
+- operationId: `GetMedia`
+- **Parameters**
+  - `mediaId` (path) — string **(required)** — The mediaId the upload returned.
+  - `companyId` (query) — string **(required)** — The company the file was uploaded for; without it the request answers 400.
+- **Response 200** (`GetMediaResponseContent`)
+  - `mediaId` — string **(required)**
+  - `fileName` — string **(required)**
+  - `contentType` — string **(required)**
+  - `url` — string **(required)** — A link to view the file, valid until expiresAt.
+  - `expiresAt` — string **(required)** — When url stops working, one hour after this answer. _(format=date-time)_
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
 #### `GET` `/v1/s2s/messenger/pages`
@@ -827,7 +937,7 @@ Sends an RCS message from one of the company's brands to a phone number. There i
       - _array of_ `string`
 - Errors: `400`, `403`, `404`, `408`, `500`, `503`
 
-#### `GET` `/v1/s2s/whatsapp/senders` 🆕
+#### `GET` `/v1/s2s/whatsapp/senders`
 
 Lists the company's WhatsApp senders with Meta's limits on each, for WDA Campaigns. `limits` is null when the supplier did not answer; Meta's figures are up to 15 minutes old, `daily` is counted at the call.
 
@@ -910,7 +1020,7 @@ Sends one approved WhatsApp template to one recipient. With campaignId and clien
   - `channelId` — string
   - `messageId` — string
   - `userId` — string _(minLen=12; maxLen=12)_
-  - `media` — array — Storage file ids for the template's media header. A header carries exactly one media object, so at most one id is accepted. Requires channelId and messageId, which are what resolve the file in conversation storage; without them the request is rejected. Omit it to send the media sample that was approved with the template: a template whose header is IMAGE, DOCUMENT or VIDEO is never rejected for carrying no file. The file must match the approved header format and Meta's size ceiling for it, or the request is rejected before anything is sent.
+  - `media` — array — The file for the template's media header, at most one id: a mediaId from UploadMedia or UploadMediaA2S of the body's company, whose sender must be that company's number, or a conversation storage file id, which also needs channelId and messageId. Omit it to send the media sample that was approved with the template. A file that is not uploaded, not the company's, not of the header's type or size, or sent with a template whose header takes no file answers 400 before anything is sent.
     - _array of_ `string`
   - `template` — TemplateWithParameters **(required)**
     - `name` — string **(required)**
@@ -942,7 +1052,7 @@ Sends one approved WhatsApp template to one recipient. With campaignId and clien
 
 ### Schemas appendix — Classound API
 
-<details><summary>139 component schemas</summary>
+<details><summary>154 component schemas</summary>
 
 **`BodyTextNamedParam`**
 
@@ -1122,22 +1232,22 @@ _Map of cleanup step names to their result status (e.g. 'move_to_bookin' -> 'suc
 - `companyId` — string **(required)**
 - `requestId` — string **(required)**
 - `customerOrderId` — string **(required)**
-- `webhookUrl` — string **(required)**
+- `webhookUrl` — string **(required)** — URL where ORDER.STATUS is posted. For GB, DE, CH, ES, IT, AT and LU orders, COMPLETE or PARTIAL ORDER.STATUS also carries registeredAddress, the address the numbers are registered at, with street, houseNumber, postalCode, city, building and country each present only when known; its wording or building may differ from the requested address. FAILED ORDER.STATUS and US or CA orders carry no registeredAddress. ORDER.STATUS for a test order (zip '77777') carries no registeredAddress.
 - `webhookToken` — string **(required)**
 - `data` — OrderSearchCriteria **(required)** — Search criteria for phone number ordering. US and CA: at least one of city, state, zip, or areaCode must be provided; CA does not use zip (see zip). GB, DE, CH, ES, IT, AT and LU: city and state are not used, nor zip except as the test switch (see zip); numbers are selected by areaCode, which LU does not need (see areaCode).
   - `country` — string **(required)** _(default=US)_
   - `state` — string
-  - `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000. GB, DE, CH, ES, IT and LU: 1 to 9. AT: 1, since an AT order gives one main number and the end customer sets its extensions on the PBX; order more AT numbers as separate orders. A larger quantity is refused with VALIDATION_ERROR. _(min=1; max=1000)_
+  - `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000; GB, CH, ES and IT: 1 to 9. DE, AT and LU: the total count of numbers, given as main numbers with extensions (each hundred is one number followed by 00 to 99, each ten one number followed by 0 to 9, a remainder of 2 to 9 one number followed by 0 up to the remainder less 1, a remainder of 1 a plain number), so 125 gives 4 main numbers and 125 numbers in ORDER.STATUS phoneNumbers; above 300, or a count needing more than 9 main numbers (91 to 99, for example), is refused with VALIDATION_ERROR, as is a quantity above the limit of any other country. _(min=1; max=1000)_
   - `city` — string
-  - `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the supplier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR); one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
-  - `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
-  - `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the supplier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The check is server-side and the VALIDATION_ERROR message names the first missing member.
+  - `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the carrier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR), and an order in one of those countries also passes the same address check as a live order and gets the same refusals; one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
+  - `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. GB also accepts 330 and 333 (0330 and 0333) for UK-wide numbers; any other GB code starting with 3 is refused with VALIDATION_ERROR. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
+  - `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the carrier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The field check is server-side and the VALIDATION_ERROR message names the first missing member. Before any number is reserved, the carrier's address register is checked at the supplied postal code; an address it cannot confirm there, or one it rejects with its own reason, is refused with 400 VALIDATION_ERROR naming endCustomer.address. When several records share the postal code, a record is selected if street names its building or houseNumber matches its house number, ignoring case and spaces. If no record matches, 400 VALIDATION_ERROR names endCustomer.address and lists up to 10 building names, or house numbers when the records have no building names. If the register does not answer in time, the order gets 503 SUPPLIER_ERROR and no numbers are reserved; retry with the same customerOrderId. If the register holds the address as one record, the numbers are registered at that record, which may be worded differently from the requested address (see webhookUrl).
     - `name` — string
     - `registrationNumber` — string — Company registration number. Required for ES (CIF/NIF, for example B12345678); spaces, dots and dashes are removed. Not sent to the supplier for the other countries.
     - `address` — OrderEndCustomerAddress
-      - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+      - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent. For a building with a name, put the name in street (for example 'Unit 24, Albert Dock').
       - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
-      - `postalCode` — string
+      - `postalCode` — string — Required for GB, DE, CH, ES, IT, AT and LU orders. Use the building's exact postal code: the carrier's address register is searched at that postal code first, and an address it does not hold there is refused.
       - `city` — string
       - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
 
@@ -1292,6 +1402,14 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
 - `esimStatus` — string **(required)** — eSIM status (e.g. INSTALLED, AVAILABLE, RELEASED, ERROR)
 - `subUID` — string — eSIM subscriber UID
 
+**`GetMediaResponseContent`**
+
+- `mediaId` — string **(required)**
+- `fileName` — string **(required)**
+- `contentType` — string **(required)**
+- `url` — string **(required)** — A link to view the file, valid until expiresAt.
+- `expiresAt` — string **(required)** — When url stops working, one hour after this answer. _(format=date-time)_
+
 **`GetSmsHistoryRecord`**
 
 - `from` — string
@@ -1333,6 +1451,43 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
 **`HeaderType`**
 
 - string _(enum: `text`, `image`, `document`, `video`)_
+
+**`InstagramAccount`**
+
+_One Instagram professional account a company can send from. id is the Instagram account id, 4 to 32 decimal digits; channel is always "instagram"._
+
+- `id` — string **(required)**
+- `name` — string **(required)** — The account's name, entered when the account is bound; an empty string for an account bound without one.
+- `url` — string **(required)** — The account's public URL; an empty string when none was entered.
+- `channel` — string **(required)**
+
+**`InstagramAccountsResult`**
+
+- `companyId` — string **(required)**
+- `accounts` — array _(default=[])_
+  - _array of_ `InstagramAccount`
+    - `id` — string **(required)**
+    - `name` — string **(required)** — The account's name, entered when the account is bound; an empty string for an account bound without one.
+    - `url` — string **(required)** — The account's public URL; an empty string when none was entered.
+    - `channel` — string **(required)**
+
+**`InstagramSendResult`**
+
+_What the send produced._
+
+- `from` — string **(required)** — The account the message was sent from, an Instagram account id, echoed from the request.
+- `to` — string **(required)** — The recipient, an Instagram Scoped ID, echoed from the request.
+- `messageId` — string **(required)** — The correlation key of the first message, the one a delivery status carries.
+- `messageIds` — array **(required)** — Every message the request produced, in the order they were sent.
+  - _array of_ `string`
+- `simulated` — boolean — True when the request was recorded but nothing was sent to the supplier.
+
+**`InstagramSuggestion`**
+
+_One quick reply under an Instagram message._
+
+- `label` — string **(required)** — What the person sees on the button, at most 20 characters. _(minLen=1; maxLen=20)_
+- `postbackdata` — string **(required)** — Returned on the next inbound message when the button is pressed, as postback. _(minLen=1)_
 
 **`InteractiveAction`**
 
@@ -1453,8 +1608,9 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
 
 - `type` — string **(required)** _(default=internal-error)_
 - `description` — string **(required)**
-- `messageIds` — array — The messages that did enter the channel before the request failed, when the request was one that could produce several. A Messenger send that runs out of invocation time partway through a set of attachments returns them here, so a caller retrying the request can narrow it to what never arrived instead of sending every attachment again.
+- `messageIds` — array — The messages the supplier confirmed before the request failed, when the request was one that could produce several, such as a Messenger or Instagram send of text and files. A message whose answer timed out is not listed and may still have been delivered.
   - _array of_ `string`
+- `reason` — string — Why a campaign template send answered 500. _(enum: `header-media-unavailable`)_
 
 **`InternalServerExceptionResponseContent`**
 
@@ -1487,6 +1643,20 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
 - `total` — number **(required)** — Total number of subscribers for this company
 - `limit` — number **(required)** — Maximum number of subscribers returned
 - `offset` — number **(required)** — Number of subscribers skipped
+
+**`ListInstagramAccountsResponseContent`**
+
+- `type` — string **(required)** _(default=RESULT)_
+- `success` — boolean **(required)**
+- `timestamp` — number **(required)**
+- `result` — InstagramAccountsResult **(required)**
+  - `companyId` — string **(required)**
+  - `accounts` — array _(default=[])_
+    - _array of_ `InstagramAccount`
+      - `id` — string **(required)**
+      - `name` — string **(required)** — The account's name, entered when the account is bound; an empty string for an account bound without one.
+      - `url` — string **(required)** — The account's public URL; an empty string when none was entered.
+      - `channel` — string **(required)**
 
 **`ListMessengerPagesResponseContent`**
 
@@ -1619,6 +1789,18 @@ _The order result payload carried by GetEsimOrderStatus on COMPLETED. Mirrors th
       - `body` — array **(required)**
         - _array of_ `string`
 
+**`MediaUploadFields`**
+
+- _map of_ `string`
+
+**`MediaUploadForm`**
+
+_The upload form for the file, valid for 5 minutes._
+
+- `url` — string **(required)** — Where the multipart form is posted.
+- `fields` — MediaUploadFields **(required)**
+  - _map of_ `string`
+
 **`MessagingWindowClosedErrorResponseContent`**
 
 _The conversation cannot be answered: the person has not written recently enough._
@@ -1669,22 +1851,22 @@ _One button under a message. Which members are required depends on the action, w
 
 **`OrderEndCustomer`**
 
-_The company the numbers are ordered for, as the supplier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The check is server-side and the VALIDATION_ERROR message names the first missing member._
+_The company the numbers are ordered for, as the carrier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The field check is server-side and the VALIDATION_ERROR message names the first missing member. Before any number is reserved, the carrier's address register is checked at the supplied postal code; an address it cannot confirm there, or one it rejects with its own reason, is refused with 400 VALIDATION_ERROR naming endCustomer.address. When several records share the postal code, a record is selected if street names its building or houseNumber matches its house number, ignoring case and spaces. If no record matches, 400 VALIDATION_ERROR names endCustomer.address and lists up to 10 building names, or house numbers when the records have no building names. If the register does not answer in time, the order gets 503 SUPPLIER_ERROR and no numbers are reserved; retry with the same customerOrderId. If the register holds the address as one record, the numbers are registered at that record, which may be worded differently from the requested address (see webhookUrl)._
 
 - `name` — string
 - `registrationNumber` — string — Company registration number. Required for ES (CIF/NIF, for example B12345678); spaces, dots and dashes are removed. Not sent to the supplier for the other countries.
 - `address` — OrderEndCustomerAddress
-  - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+  - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent. For a building with a name, put the name in street (for example 'Unit 24, Albert Dock').
   - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
-  - `postalCode` — string
+  - `postalCode` — string — Required for GB, DE, CH, ES, IT, AT and LU orders. Use the building's exact postal code: the carrier's address register is searched at that postal code first, and an address it does not hold there is refused.
   - `city` — string
   - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
 
 **`OrderEndCustomerAddress`**
 
-- `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+- `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent. For a building with a name, put the name in street (for example 'Unit 24, Albert Dock').
 - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
-- `postalCode` — string
+- `postalCode` — string — Required for GB, DE, CH, ES, IT, AT and LU orders. Use the building's exact postal code: the carrier's address register is searched at that postal code first, and an address it does not hold there is refused.
 - `city` — string
 - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
 
@@ -1702,17 +1884,17 @@ _Search criteria for phone number ordering. US and CA: at least one of city, sta
 
 - `country` — string **(required)** _(default=US)_
 - `state` — string
-- `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000. GB, DE, CH, ES, IT and LU: 1 to 9. AT: 1, since an AT order gives one main number and the end customer sets its extensions on the PBX; order more AT numbers as separate orders. A larger quantity is refused with VALIDATION_ERROR. _(min=1; max=1000)_
+- `quantity` — number **(required)** — Numbers to order. US and CA: 1 to 1000; GB, CH, ES and IT: 1 to 9. DE, AT and LU: the total count of numbers, given as main numbers with extensions (each hundred is one number followed by 00 to 99, each ten one number followed by 0 to 9, a remainder of 2 to 9 one number followed by 0 up to the remainder less 1, a remainder of 1 a plain number), so 125 gives 4 main numbers and 125 numbers in ORDER.STATUS phoneNumbers; above 300, or a count needing more than 9 main numbers (91 to 99, for example), is refused with VALIDATION_ERROR, as is a quantity above the limit of any other country. _(min=1; max=1000)_
 - `city` — string
-- `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the supplier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR); one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
-- `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
-- `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the supplier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The check is server-side and the VALIDATION_ERROR message names the first missing member.
+- `zip` — string — ZIP code, used for US orders only. A CA order ignores it and is refused with CA_ZIP_NOT_SUPPORTED when it has no city or state. '77777' switches an order of any country to test mode: nothing is ordered from the carrier; the order still passes the same field check (a GB, DE, CH, ES, IT, AT or LU order with a missing or wrong field gets 400 VALIDATION_ERROR), and an order in one of those countries also passes the same address check as a live order and gets the same refusals; one ORDER.STATUS with made-up numbers is posted to webhookUrl, once and without retries, before the 200 answer with orderStatus COMPLETE and testMode true. For GB, DE, CH, ES, IT, AT and LU never put the end customer's postal code here; it goes in endCustomer.address.postalCode. _(pattern=^[A-Za-z0-9\-]{1,10}$)_
+- `areaCode` — string — Requested area code for number selection. US and CA: a NANP NPA (3 digits, first digit 2-9); a leading '+' or country/trunk code '1' is accepted and stripped server-side. GB, DE, CH, ES, IT and AT: the national area code, digits only, without the country code: 1 to 5 digits, after an optional trunk 0 for GB, DE, CH and AT, which is stripped (033203 and 33203 are the same); IT keeps its leading 0 (for example 02), and a code sent without it gets it back (2 is 02); a code of zeros is refused. GB also accepts 330 and 333 (0330 and 0333) for UK-wide numbers; any other GB code starting with 3 is refused with VALIDATION_ERROR. LU has no area codes: omit it or send 0. _(pattern=^(\+?1?[2-9][0-9]{2}|0?[0-9]{1,5})$)_
+- `endCustomer` — OrderEndCustomer — The company the numbers are ordered for, as the carrier registers it. For GB, DE, CH, ES, IT, AT and LU the name and the address street, postalCode and city are required, the house number also for DE, CH, ES, IT, AT and LU, registrationNumber also for ES, province also for IT and ES. The field check is server-side and the VALIDATION_ERROR message names the first missing member. Before any number is reserved, the carrier's address register is checked at the supplied postal code; an address it cannot confirm there, or one it rejects with its own reason, is refused with 400 VALIDATION_ERROR naming endCustomer.address. When several records share the postal code, a record is selected if street names its building or houseNumber matches its house number, ignoring case and spaces. If no record matches, 400 VALIDATION_ERROR names endCustomer.address and lists up to 10 building names, or house numbers when the records have no building names. If the register does not answer in time, the order gets 503 SUPPLIER_ERROR and no numbers are reserved; retry with the same customerOrderId. If the register holds the address as one record, the numbers are registered at that record, which may be worded differently from the requested address (see webhookUrl).
   - `name` — string
   - `registrationNumber` — string — Company registration number. Required for ES (CIF/NIF, for example B12345678); spaces, dots and dashes are removed. Not sent to the supplier for the other countries.
   - `address` — OrderEndCustomerAddress
-    - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent.
+    - `street` — string — Street name (for example 'Via Roma'). A house number written here is used only when houseNumber is absent. For a building with a name, put the name in street (for example 'Unit 24, Albert Dock').
     - `houseNumber` — string — House number (for example '12', '12a', '35-37'; IT also '5 bis'). Required for DE, CH, ES, IT, AT and LU unless the street ends with it. When given it wins: a house number at the end of street is dropped, a road number ('Strada Statale 36', 'Carretera N-340') stays. A street that still holds two numbers ('Via Roma 3 bis 7') is refused with VALIDATION_ERROR naming endCustomer.address.street; a date in the name ('Via 20 Settembre', 'Piazza 2 Giugno 1946') stays.
-    - `postalCode` — string
+    - `postalCode` — string — Required for GB, DE, CH, ES, IT, AT and LU orders. Use the building's exact postal code: the carrier's address register is searched at that postal code first, and an address it does not hold there is refused.
     - `city` — string
     - `province` — string — Province code. Required for IT and ES. IT: 2 letters (for example 'MI'). ES: the ISO 3166-2:ES province code (for example 'M', 'B', 'PM'); 'IB' is also accepted for the Balearic Islands.
 
@@ -1818,6 +2000,36 @@ _One suggested reply under an RCS message._
 
 - `type` — string _(default=request-validation)_
 - `description` — string _(default=Number does not belong to company)_
+
+**`SendInstagramMessageRequestContent`**
+
+- `companyId` — string **(required)** _(minLen=1)_
+- `from` — string **(required)** — The account to send from, an Instagram account id ListInstagramAccounts returns. It must be bound to this company. A String and not a PhoneNumber: an Instagram account id is an opaque Meta identifier and is never normalised the way a number is. _(minLen=1)_
+- `to` — string **(required)** — The recipient, an Instagram Scoped ID, meaningful only together with that account. A String and not a PhoneNumber: an IGSID is an opaque Meta identifier and is never normalised the way a number is. _(minLen=1)_
+- `message` — string — The text of the message, at most 1000 characters. A request must carry a message, media, or both. _(maxLen=1000)_
+- `extension` — string — The extension of the operator sending the message. Recorded on the message detail record, so that a message can be reported per user; nothing is sent with it.
+- `userId` — string — The x-bees user sending the message. Recorded on the message detail record as channel metadata; nothing is sent with it, and it takes no part in resolving an attachment. _(minLen=12; maxLen=12)_
+- `channelId` — string — Direct-channel ids are the 8-4-4-4-8 slices of the two member ids. An `a_` member id puts `_` in a slice, so the pattern allows it. _(pattern=^[0-9a-z_]{8}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{4}\b-[0-9a-z_]{8}$; minLen=32; maxLen=32)_
+- `messageId` — string _(minLen=32; maxLen=32)_
+- `media` — array — The storage file id to attach, at most one: an Instagram message carries one media item. Requires channelId and messageId, which are what resolve the file in conversation storage; without them the request is rejected. _(maxItems=1)_
+  - _array of_ `string`
+- `suggestions` — array — Quick replies shown under the message, at most 13. Shown in the Instagram app only. _(maxItems=13)_
+  - _array of_ `InstagramSuggestion`
+    - `label` — string **(required)** — What the person sees on the button, at most 20 characters. _(minLen=1; maxLen=20)_
+    - `postbackdata` — string **(required)** — Returned on the next inbound message when the button is pressed, as postback. _(minLen=1)_
+
+**`SendInstagramMessageResponseContent`**
+
+- `type` — string **(required)** _(default=RESULT)_
+- `success` — boolean **(required)**
+- `timestamp` — number **(required)**
+- `result` — InstagramSendResult **(required)** — What the send produced.
+  - `from` — string **(required)** — The account the message was sent from, an Instagram account id, echoed from the request.
+  - `to` — string **(required)** — The recipient, an Instagram Scoped ID, echoed from the request.
+  - `messageId` — string **(required)** — The correlation key of the first message, the one a delivery status carries.
+  - `messageIds` — array **(required)** — Every message the request produced, in the order they were sent.
+    - _array of_ `string`
+  - `simulated` — boolean — True when the request was recorded but nothing was sent to the supplier.
 
 **`SendMessengerMessageRequestContent`**
 
@@ -2117,6 +2329,8 @@ _One suggested reply under an RCS message._
 - `extension` — string — The PBX user extension the messages are sent as. Required with a Company API Key and always used as the sender; a user extension set on the key in WMS is not used. With an OpenID:User token the token's extension is the sender: leave this out or send the same value; another value is refused. _(pattern=^[0-9]{1,32}$)_
 - `template` — BroadcastTemplate **(required)**
   - `name` — string **(required)**
+- `media` — array — The file for the template's media header, sent to every recipient: one mediaId that the caller's company got from UploadMediaA2S. More than one id, an id that is not the company's upload or has expired, a file that is not uploaded or does not match its announced type and size or the header's type, or a template whose header takes no file answers 400, and nothing is sent. Omit it or send an empty list to send the media sample that was approved with the template. _(maxItems=1)_
+  - _array of_ `string`
 - `recipients` — array **(required)** — Per-recipient targets; each may carry its own template body parameters. Max 5000 per call; the server may enforce a lower per-environment cap. _(minItems=1; maxItems=5000)_
   - _array of_ `BroadcastRecipient`
     - `to` — string **(required)** _(pattern=^\+[0-9]{10,14}$)_
@@ -2157,7 +2371,7 @@ _One suggested reply under an RCS message._
 - `channelId` — string
 - `messageId` — string
 - `userId` — string _(minLen=12; maxLen=12)_
-- `media` — array — Storage file ids for the template's media header. A header carries exactly one media object, so at most one id is accepted. Requires channelId and messageId, which are what resolve the file in conversation storage; without them the request is rejected. Omit it to send the media sample that was approved with the template: a template whose header is IMAGE, DOCUMENT or VIDEO is never rejected for carrying no file. The file must match the approved header format and Meta's size ceiling for it, or the request is rejected before anything is sent.
+- `media` — array — The file for the template's media header, at most one id: a mediaId from UploadMedia or UploadMediaA2S of the body's company, whose sender must be that company's number, or a conversation storage file id, which also needs channelId and messageId. Omit it to send the media sample that was approved with the template. A file that is not uploaded, not the company's, not of the header's type or size, or sent with a template whose header takes no file answers 400 before anything is sent.
   - _array of_ `string`
 - `template` — TemplateWithParameters **(required)**
   - `name` — string **(required)**
@@ -2214,7 +2428,7 @@ _The messaging supplier refused the message._
 
 - `type` — string **(required)** _(default=supplier-rejected)_
 - `description` — string **(required)**
-- `messageIds` — array — The messages that did enter the channel before the supplier refused one of them. The first refusal stops the rest, so a Messenger send of several attachments can be refused with some already delivered; a caller retrying the request can narrow it to what is missing from this list.
+- `messageIds` — array — The messages the supplier confirmed before it refused one of them. The first refusal stops the rest, so a Messenger or Instagram send of several messages can be refused with some already delivered.
   - _array of_ `string`
 
 **`SyncEsimTransformsRequestContent`**
@@ -2354,11 +2568,42 @@ _Why a campaign template send was answered 429._
 - `updatedFields` — array **(required)** — List of fields that were updated
   - _array of_ `string`
 
+**`UploadMediaA2SRequestContent`**
+
+- `fileName` — string **(required)** — The file's name, shown to the recipient of a document. _(minLen=1; maxLen=256)_
+- `contentType` — string **(required)** — image/jpeg, image/png, video/mp4, video/3gpp or application/pdf; another type answers 400. Each send also checks the type against what it takes, such as the format of a template's media header.
+- `size` — number **(required)** — The file's exact size in bytes: at most 5 MiB for an image, 16 MiB for a video and 100 MiB for a document; a size out of range answers 400.
+
+**`UploadMediaA2SResponseContent`**
+
+- `mediaId` — string **(required)** — The id to send in `media` of a send once the file is uploaded.
+- `upload` — MediaUploadForm **(required)** — The upload form for the file, valid for 5 minutes.
+  - `url` — string **(required)** — Where the multipart form is posted.
+  - `fields` — MediaUploadFields **(required)**
+    - _map of_ `string`
+- `expiresAt` — string **(required)** — When the uploaded file is no longer kept, 90 days from now. _(format=date-time)_
+
+**`UploadMediaRequestContent`**
+
+- `fileName` — string **(required)** — The file's name, shown to the recipient of a document. _(minLen=1; maxLen=256)_
+- `contentType` — string **(required)** — image/jpeg, image/png, video/mp4, video/3gpp or application/pdf; another type answers 400. Each send also checks the type against what it takes, such as the format of a template's media header.
+- `size` — number **(required)** — The file's exact size in bytes: at most 5 MiB for an image, 16 MiB for a video and 100 MiB for a document; a size out of range answers 400.
+- `company` — string **(required)** — The company the file is uploaded for; only its sends can use the file. _(pattern=^[A-Za-z0-9_-]+$)_
+
+**`UploadMediaResponseContent`**
+
+- `mediaId` — string **(required)** — The id to send in `media` of a send once the file is uploaded.
+- `upload` — MediaUploadForm **(required)** — The upload form for the file, valid for 5 minutes.
+  - `url` — string **(required)** — Where the multipart form is posted.
+  - `fields` — MediaUploadFields **(required)**
+    - _map of_ `string`
+- `expiresAt` — string **(required)** — When the uploaded file is no longer kept, 90 days from now. _(format=date-time)_
+
 **`UserNotFoundExceptionResponseContent`**
 
 - `type` — string _(default=user-not-found)_
 - `description` — string _(default=Customer doesn't exist)_
-- `reason` — string — Why a campaign template send was refused. _(enum: `template-not-approved`, `invalid-number`, `sender-not-ready`, `template-not-found`)_
+- `reason` — string — Why a campaign template send was refused. _(enum: `template-not-approved`, `invalid-number`, `sender-not-ready`, `template-not-found`, `header-media-rejected`)_
 
 **`WhatsAppDailyLimit`**
 
@@ -2374,11 +2619,17 @@ _Template sends of the sender's company today (UTC), against its Meta limit. Met
 - `numbers` — array _(default=[])_
   - _array of_ `string`
 
+**`WhatsAppSendFailureReason`**
+
+_Why a campaign template send answered 500._
+
+- string _(enum: `header-media-unavailable`)_
+
 **`WhatsAppSendRefusalReason`**
 
 _Why a campaign template send was refused._
 
-- string _(enum: `template-not-approved`, `invalid-number`, `sender-not-ready`, `template-not-found`)_
+- string _(enum: `template-not-approved`, `invalid-number`, `sender-not-ready`, `template-not-found`, `header-media-rejected`)_
 
 **`WhatsAppSender`**
 
